@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class PostKategori extends Model
+{
+    /** Kategori penampung untuk berita yang kategorinya dihapus. */
+    public const PENAMPUNG = 'Tak Berkategori';
+
+    protected $table = 'post_kategori';
+
+    public $timestamps = false;
+
+    protected $guarded = [];
+
+    /** Ambil kategori penampung; buat otomatis bila belum ada. */
+    public static function penampung(): self
+    {
+        return static::firstOrCreate(
+            ['nama_kategori' => self::PENAMPUNG],
+            ['is_active' => '1'],
+        );
+    }
+}
