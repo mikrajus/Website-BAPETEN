@@ -363,6 +363,151 @@
         .callout-info { background-color: #d9edf7; border-color: #bce8f1; color: #31708f; }
         .callout .close { float: right; color: inherit; background: none; border: none; font-size: 18px; cursor: pointer; }
 
+        /* ── Mode Virtual Login (Impersonation) ────────────────────────────── */
+        body.is-virtual-login .main-header .navbar {
+            background: linear-gradient(90deg, #9a3412 0%, #c2410c 55%, #b45309 100%);
+        }
+        body.is-virtual-login .main-header .logo {
+            background-color: #7c2d12;
+        }
+        .navbar-virtual-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 8px;
+            letter-spacing: 0.2px;
+        }
+        .virtual-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fde047;
+            box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.8);
+            animation: vlogin-pulse 1.6s infinite;
+            display: inline-block;
+        }
+        @keyframes vlogin-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.75); }
+            70% { box-shadow: 0 0 0 7px rgba(253, 224, 71, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0); }
+        }
+        .user-panel.is-impersonating {
+            background: rgba(245, 158, 11, 0.14);
+            border-left: 3px solid #f59e0b;
+        }
+        .user-panel.is-impersonating .img-btn {
+            background-color: #f59e0b;
+            color: #111827;
+        }
+        .user-panel.is-impersonating .role-virtual {
+            color: #fbbf24;
+            font-size: 11px;
+            font-weight: 700;
+            display: block;
+            margin-top: 3px;
+        }
+        .virtual-login-banner {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-bottom: 2px solid #f59e0b;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            color: #78350f;
+            box-shadow: 0 4px 12px -4px rgba(180, 83, 9, 0.18);
+        }
+        .virtual-login-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1 1 320px;
+        }
+        .virtual-login-ico {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #d97706;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px -2px rgba(217, 119, 6, 0.5);
+        }
+        .virtual-login-badge {
+            display: inline-block;
+            background: #b45309;
+            color: #fff;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        .virtual-login-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #78350f;
+            margin-bottom: 2px;
+        }
+        .virtual-login-sub {
+            font-size: 12.5px;
+            color: #92400e;
+        }
+        .virtual-login-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .virtual-timer-chip {
+            background: rgba(180, 83, 9, 0.12);
+            border: 1px solid rgba(180, 83, 9, 0.28);
+            color: #78350f;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-leave-virtual {
+            background: #dc2626;
+            color: #fff;
+            border: 1px solid #b91c1c;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background .15s, transform .1s;
+        }
+        .btn-leave-virtual:hover {
+            background: #b91c1c;
+            color: #fff;
+        }
+        tr.row-virtual-active {
+            background-color: #fffbeb !important;
+            border-left: 4px solid #f59e0b;
+        }
+
         /* ── Toast notifikasi (pojok kanan atas layar) ─────────────────────── */
         .toast-wrap {
             position: fixed;

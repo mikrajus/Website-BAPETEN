@@ -27,6 +27,7 @@ Route::prefix('webgo')->group(function () {
 
     // Auth
     Route::get('/login', [AdminController::class, 'loginForm'])->name('admin.login');
+    Route::get('/captcha', [AdminController::class, 'captcha'])->name('admin.captcha');
     Route::post('/login', [AdminController::class, 'loginProses'])->name('admin.login.proses');
     Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout');
 

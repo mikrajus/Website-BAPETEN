@@ -14,22 +14,11 @@
     @yield('head')
 </head>
 
-<body class="hold-transition skin-blue sidebar-mini">
+<body class="hold-transition skin-blue sidebar-mini {{ session()->has('impersonator_id') ? 'is-virtual-login' : '' }}">
 
     @include('admin.partials.toast')
 
     <div class="wrapper">
-
-        @if(session()->has('impersonator_id'))
-            <div class="alert alert-warning" style="margin:0; border-radius:0;">
-                <i class="fa fa-user-secret"></i>
-                <strong>Mode Impersonasi</strong> &mdash; Anda sedang login sebagai <strong>{{ Auth::user()->username }}</strong> (akun asli: <strong>{{ session('impersonator_name') }}</strong>).
-                <form action="{{ route('admin.impersonate.leave') }}" method="POST" style="display:inline-block; margin-left:10px;">
-                    @csrf
-                    <button type="submit" class="btn btn-xs btn-default"><i class="fa fa-undo"></i> Kembali ke akun asli</button>
-                </form>
-            </div>
-        @endif
 
         {{-- bar atas: logo, tombol buka/tutup menu, link portal, tombol keluar --}}
         <header class="main-header">
@@ -41,6 +30,15 @@
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Alihkan sidebar"></button>
                 <div class="navbar-custom-menu">
                     <ul class="navbar-nav">
+                        @if(session()->has('impersonator_id'))
+                            <li>
+                                <span class="navbar-virtual-pill" title="Superadmin ({{ session('impersonator_name') }}) sedang berada dalam sesi Virtual Login">
+                                    <span class="virtual-pulse"></span>
+                                    <i class="fa fa-user"></i>
+                                    VIRTUAL LOGIN: {{ strtoupper(Auth::user()->username) }}
+                                </span>
+                            </li>
+                        @endif
                         <li class="user-menu">
                             <a href="{{ url('/') }}" target="_blank">
                                 <i class="fa fa-eye"></i> <span class="ml-6">Lihat Portal</span>
@@ -63,13 +61,21 @@
         {{-- menu kiri. di layar kecil dia off-canvas: buka pakai tombol ☰, nutup klik backdrop --}}
         <aside class="main-sidebar">
             <section class="sidebar">
-                <div class="user-panel">
+                <div class="user-panel {{ session()->has('impersonator_id') ? 'is-impersonating' : '' }}">
                     <div class="image">
-                        <span class="img-btn"><i class="fa fa-user"></i></span>
+                        <span class="img-btn">
+                            <i class="fa fa-user"></i>
+                        </span>
                     </div>
                     <div class="info">
                         <span class="username">{{ auth()->user()->username }}</span>
-                        <span class="role">{{ ucfirst(auth()->user()->primary_role ?? 'Administrator') }}</span>
+                        @if(session()->has('impersonator_id'))
+                            <span class="role-virtual">
+                                <i class="fa fa-bolt"></i> Virtual ({{ session('impersonator_name') }})
+                            </span>
+                        @else
+                            <span class="role">{{ ucfirst(auth()->user()->primary_role ?? 'Administrator') }}</span>
+                        @endif
                     </div>
                 </div>
 
@@ -187,6 +193,44 @@
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
         <div class="content-wrapper">
+            @if(session()->has('impersonator_id'))
+                @php
+                    $expiresAt = session('impersonation_expires_at');
+                    $remainingSec = $expiresAt ? max(0, (int) now()->diffInSeconds($expiresAt, false)) : 0;
+                @endphp
+                <div class="virtual-login-banner" role="status" aria-live="polite">
+                    <div class="virtual-login-left">
+                        <div class="virtual-login-ico">
+                            <i class="fa fa-user"></i>
+                        </div>
+                        <div>
+                            <div class="virtual-login-title">
+                                <span class="virtual-login-badge">Mode Virtual Login Aktif</span>
+                                Anda sedang masuk sebagai <strong>{{ Auth::user()->username }}</strong>
+                                <small>({{ ucfirst(Auth::user()->primary_role ?? 'User') }})</small>
+                            </div>
+                            <div class="virtual-login-sub">
+                                Sesi ini dijalankan oleh Superadmin <strong>{{ session('impersonator_name') }}</strong>. Seluruh aktivitas tercatat pada audit log.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="virtual-login-actions">
+                        @if($remainingSec > 0)
+                            <span class="virtual-timer-chip" id="virtual-timer-chip" data-seconds="{{ $remainingSec }}" title="Sisa waktu sebelum sesi Virtual Login berakhir otomatis">
+                                <i class="fa fa-clock-o"></i>
+                                <span id="virtual-timer-text">{{ gmdate('i:s', $remainingSec) }}</span>
+                            </span>
+                        @endif
+                        <form action="{{ route('admin.impersonate.leave') }}" method="POST" style="margin:0;">
+                            @csrf
+                            <button type="submit" class="btn-leave-virtual">
+                                <i class="fa fa-sign-out"></i> Akhiri Virtual Login &amp; Kembali ke Superadmin
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             @yield('content')
         </div>
 
@@ -235,6 +279,23 @@
                     li.classList.add('menu-open');
                 }
             });
+
+            // Hitung mundur waktu Virtual Login
+            var timerChip = document.getElementById('virtual-timer-chip');
+            var timerText = document.getElementById('virtual-timer-text');
+            if (timerChip && timerText) {
+                var sec = parseInt(timerChip.getAttribute('data-seconds'), 10) || 0;
+                var interval = window.setInterval(function () {
+                    sec = Math.max(0, sec - 1);
+                    var m = String(Math.floor(sec / 60)).padStart(2, '0');
+                    var s = String(sec % 60).padStart(2, '0');
+                    timerText.textContent = m + ':' + s;
+                    if (sec <= 0) {
+                        window.clearInterval(interval);
+                        window.location.reload();
+                    }
+                }, 1000);
+            }
         })();
     </script>
 

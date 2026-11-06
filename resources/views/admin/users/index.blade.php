@@ -49,10 +49,23 @@
                                     $roles = $roleMap[(string) $u->id] ?? [];
                                     $waktuBuat = \App\Support\Html::waktu($u->created_at);
                                     $waktuLogin = \App\Support\Html::waktu($u->last_login);
+                                    $isSedangVirtual = session()->has('impersonator_id') && (int) $u->id === (int) auth()->id();
+                                    $isAkunSuperadminAsli = session()->has('impersonator_id') && (int) $u->id === (int) session('impersonator_id');
                                 @endphp
-                                <tr>
+                                <tr class="{{ $isSedangVirtual ? 'row-virtual-active' : '' }}">
                                     <td><code>#{{ $u->id }}</code></td>
-                                    <td class="t-strong">{{ $u->username }}</td>
+                                    <td class="t-strong">
+                                        {{ $u->username }}
+                                        @if ($isSedangVirtual)
+                                            <span class="label label-warning" style="margin-left:6px;">
+                                                <i class="fa fa-user"></i> Sedang Virtual Login
+                                            </span>
+                                        @elseif ($isAkunSuperadminAsli)
+                                            <span class="label label-info" style="margin-left:6px;">
+                                                <i class="fa fa-shield"></i> Akun Superadmin Anda
+                                            </span>
+                                        @endif
+                                    </td>
                                     <td>{{ $u->email ?: '-' }}</td>
                                     <td>
                                         @if ((int) $u->status === 10)
@@ -74,16 +87,23 @@
                                         <a href="{{ route('admin.users.edit', $u->id) }}" class="btn btn-info btn-xs btn-flat">
                                             <i class="fa fa-pencil"></i> Edit
                                         </a>
-                                        @if ((int) $u->id !== (int) auth()->id())
+                                        @if ($isSedangVirtual)
+                                            <form class="d-inline" action="{{ route('admin.impersonate.leave') }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn btn-warning btn-xs btn-flat" title="Akhiri Virtual Login dan kembali ke akun Superadmin">
+                                                    <i class="fa fa-undo"></i> Akhiri Virtual
+                                                </button>
+                                            </form>
+                                        @elseif ((int) $u->id !== (int) auth()->id() && ! $isAkunSuperadminAsli)
                                             <form class="d-inline" action="{{ route('admin.users.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Hapus user ini?');">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-danger btn-xs btn-flat"><i class="fa fa-trash"></i> Hapus</button>
                                             </form>
                                         @endif
-                                        @if(Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin() && $u->id != Auth::id() && (int)$u->status == 10)
+                                        @if(! session()->has('impersonator_id') && Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin() && $u->id != Auth::id() && (int)$u->status == 10)
                                             <button type="button" class="btn btn-warning btn-xs btn-flat" onclick="event.preventDefault(); var pwd=prompt('Konfirmasi password akun Anda (Superadmin):'); if(pwd===null||pwd.trim()==='')return; var f=document.getElementById('impersonate-{{ $u->id }}'); var inp=document.getElementById('imp-pass-{{ $u->id }}'); if(!f||!inp)return; inp.value=pwd; if(confirm('Yakin ingin login sebagai {{ addslashes($u->username) }}?')){ f.submit(); }">
-                                                <i class="fa fa-user-secret"></i> Login sebagai
+                                                <i class="fa fa-user"></i> Virtual Login
                                             </button>
                                             <form id="impersonate-{{ $u->id }}" action="{{ route('admin.users.impersonate', $u->id) }}" method="POST" style="display:none;">
                                                 @csrf
