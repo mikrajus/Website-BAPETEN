@@ -2,38 +2,157 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\DafDocumentGroup;
-use App\Models\Galeri;
-use App\Models\Post;
-use App\Models\PostKategori;
-use App\Models\Slider;
+use App\Services\PublicPortalService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\View;
+use Illuminate\View\View as ViewContract;
 
 class HomeController extends Controller
 {
-    public function index()
+    public function __construct(
+        private readonly PublicPortalService $portalService
+    ) {}
+
+    private function currentLocale(Request $request): string
     {
-        // 1. Data Slider Aktif
-        $sliders = Slider::where('is_active', 1)->get();
+        if ($request->has('lang')) {
+            $requested = strtolower((string) $request->query('lang'));
+            if (in_array($requested, ['id', 'en'], true)) {
+                session(['public_locale' => $requested]);
+            }
+        }
 
-        // 2. 6 Berita/Artikel Terbaru
-        $beritaTerbaru = Post::with('kategori')->orderBy('id', 'desc')->take(6)->get();
+        $locale = (string) session('public_locale', App::getLocale() ?: 'id');
+        if (! in_array($locale, ['id', 'en'], true)) {
+            $locale = 'id';
+        }
 
-        // 3. Daftar Kategori Berita
-        $kategoriList = PostKategori::take(10)->get();
+        View::share('locale', $locale);
+        View::share('isEn', $locale === 'en');
 
-        // 4. 4 Galeri Terbaru
-        $galeriList = Galeri::with('files')->orderBy('id', 'desc')->take(4)->get();
+        return $locale;
+    }
 
-        // 5. Kelompok Dokumen
-        $dokumenGroups = DafDocumentGroup::take(6)->get();
+    public function switchLang(string $locale): RedirectResponse
+    {
+        $normalized = strtolower($locale) === 'en' ? 'en' : 'id';
+        session(['public_locale' => $normalized]);
 
-        // Kirim SEMUA data sekaligus ke view
+        return redirect()->back();
+    }
+
+    public function index(Request $request): ViewContract
+    {
+        $locale = $this->currentLocale($request);
+
+        $sliders = $this->portalService->getActiveSliders(3);
+        $beritaTerbaru = $this->portalService->getLatestNews($locale, 8);
+        $siaranPersList = $this->portalService->getPressReleases($locale, $beritaTerbaru, 4);
+        $kategoriList = $this->portalService->getCategories(10);
+        $galeriList = $this->portalService->getGalleries(4);
+        $dokumenGroups = $this->portalService->getDocumentGroups(6);
+        $visitorStats = $this->portalService->getVisitorStats();
+
         return view('home', compact(
             'sliders',
             'beritaTerbaru',
+            'siaranPersList',
             'kategoriList',
             'galeriList',
-            'dokumenGroups'
+            'dokumenGroups',
+            'visitorStats'
         ));
+    }
+
+    public function profil(Request $request): ViewContract
+    {
+        $this->currentLocale($request);
+
+        return view('public.profil', [
+            'tab' => (string) $request->query('tab', 'tentang'),
+            'sub' => (string) $request->query('sub', 'sejarah'),
+            'visitorStats' => $this->portalService->getVisitorStats(),
+        ]);
+    }
+
+    public function layanan(Request $request): ViewContract
+    {
+        $this->currentLocale($request);
+
+        return view('public.layanan', [
+            'tab' => (string) $request->query('tab', 'perizinan'),
+            'sub' => (string) $request->query('sub', 'frzr'),
+            'visitorStats' => $this->portalService->getVisitorStats(),
+        ]);
+    }
+
+    public function publikasi(Request $request): ViewContract
+    {
+        $locale = $this->currentLocale($request);
+        $kategoriMap = $this->portalService->getPublicationCategories($locale);
+
+        $kategoriSlug = (string) $request->query('kategori', 'berita');
+        if (! isset($kategoriMap[$kategoriSlug])) {
+            $kategoriSlug = 'berita';
+        }
+
+        $q = trim((string) $request->query('q', ''));
+        $activeKategori = $kategoriMap[$kategoriSlug];
+        $posts = $this->portalService->getPaginatedPublications($locale, $kategoriSlug, $q, 10);
+        $visitorStats = $this->portalService->getVisitorStats();
+
+        return view('public.publikasi', compact(
+            'kategoriSlug',
+            'kategoriMap',
+            'activeKategori',
+            'q',
+            'posts',
+            'visitorStats'
+        ));
+    }
+
+    public function beritaDetail(Request $request, string $slug): ViewContract
+    {
+        $locale = $this->currentLocale($request);
+
+        $post = $this->portalService->findPostBySlugOrId($slug, $locale);
+        $this->portalService->incrementPostViews((int) $post->id);
+
+        return view('public.berita-detail', [
+            'post' => $post,
+            'beritaLainnya' => $this->portalService->getRelatedPosts((int) $post->id, $locale, 4),
+            'visitorStats' => $this->portalService->getVisitorStats(),
+        ]);
+    }
+
+    public function iconsep(Request $request): ViewContract
+    {
+        $locale = $this->currentLocale($request);
+
+        return view('public.iconsep', [
+            'tab' => (string) $request->query('tab', 'background'),
+            'beritaLainnya' => $this->portalService->getLatestNews($locale, 4),
+            'visitorStats' => $this->portalService->getVisitorStats(),
+        ]);
+    }
+
+    public function syarat(Request $request): ViewContract
+    {
+        $this->currentLocale($request);
+
+        return view('public.syarat', [
+            'visitorStats' => $this->portalService->getVisitorStats(),
+        ]);
+    }
+
+    public function kontak(Request $request): ViewContract
+    {
+        $this->currentLocale($request);
+
+        return view('public.kontak', [
+            'visitorStats' => $this->portalService->getVisitorStats(),
+        ]);
     }
 }

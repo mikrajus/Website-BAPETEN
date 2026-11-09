@@ -23,7 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         //Terapkan pengecekan timeout impersonasi ke grup web yang dilindungi auth
+        $middleware->appendToGroup('web', \App\Http\Middleware\SetPublicLocale::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\ImpersonationTimeout::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\RecordVisitorLog::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

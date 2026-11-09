@@ -98,4 +98,34 @@ class Post extends Model
     {
         return MediaUrl::src($this->image_news, 'image-news');
     }
+
+    public function getDetailUrlAttribute(): string
+    {
+        return route('public.berita.detail', $this->url ?: $this->id);
+    }
+
+    public function getFormattedDateAttribute(): string
+    {
+        if (! $this->tgl_tayang) {
+            return '17 Maret 2026';
+        }
+
+        return \Carbon\Carbon::parse($this->tgl_tayang)->translatedFormat('d F Y');
+    }
+
+    public function getShortDateAttribute(): string
+    {
+        if (! $this->tgl_tayang) {
+            return '15 Mar 2026';
+        }
+
+        return \Carbon\Carbon::parse($this->tgl_tayang)->translatedFormat('d M Y');
+    }
+
+    public function getExcerptAttribute(): string
+    {
+        $raw = $this->abstrak ?: $this->konten ?: '';
+
+        return \Illuminate\Support\Str::limit(trim(strip_tags((string) $raw)), 210);
+    }
 }

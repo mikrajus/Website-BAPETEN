@@ -16,10 +16,14 @@ class MediaUrl
         return in_array($ext, self::IMAGE_EXT, true);
     }
 
-    public static function src(?string $name, string $subdir = ''): ?string
+    public static function src(?string $name, string $subdir = ''): string
     {
+        $fallback = $subdir === 'thumb'
+            ? asset('assets/img/default-news-thumb.svg')
+            : asset('assets/img/default-news.svg');
+
         if (! $name) {
-            return null;
+            return $fallback;
         }
         $name = basename($name);
         $subdir = trim($subdir, '/');
@@ -36,6 +40,6 @@ class MediaUrl
             return url('uploads/'.$path);
         }
 
-        return null;
+        return $fallback;
     }
 }
