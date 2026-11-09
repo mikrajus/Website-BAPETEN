@@ -54,8 +54,8 @@
                 <h3>{{ ($isEn ?? false) ? 'GPR Articles' : 'Artikel GPR' }}</h3>
                 <div class="gpr-card">
                     <div class="gpr-card-header">
-                        <span><i class="fa fa-rss" style="color:#f59e0b;margin-right:6px;"></i> {{ ($isEn ?? false) ? 'GPR Komdigi — Government Info' : 'GPR Komdigi — Informasi Pemerintah' }}</span>
-                        <span style="font-size:10px;color:#64748b;">{{ ($isEn ?? false) ? 'Latest' : 'Terkini' }}</span>
+                        <span><i class="fa fa-rss gpr-rss-icon"></i> {{ ($isEn ?? false) ? 'GPR Komdigi — Government Info' : 'GPR Komdigi — Informasi Pemerintah' }}</span>
+                        <span class="gpr-status-tag">{{ ($isEn ?? false) ? 'Latest' : 'Terkini' }}</span>
                     </div>
                     <div class="gpr-list">
                         <a href="{{ route('public.publikasi') }}" class="gpr-item">

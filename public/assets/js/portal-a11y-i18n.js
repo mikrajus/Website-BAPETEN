@@ -1,16 +1,3 @@
-/**
- * BAPETEN Public Portal UI & Accessibility Controller
- */
-function openEmergencyModal() {
-    const el = document.getElementById('emergencyModal');
-    if (el) el.classList.add('open');
-}
-
-function closeEmergencyModal() {
-    const el = document.getElementById('emergencyModal');
-    if (el) el.classList.remove('open');
-}
-
 function toggleA11yPanel() {
     const el = document.getElementById('a11yPanel');
     if (el) el.classList.toggle('open');
@@ -19,7 +6,7 @@ function toggleA11yPanel() {
 function toggleA11yMode(cls, enabled) {
     document.body.classList.toggle(cls, enabled);
     if (cls === 'a11y-screenreader' && enabled && 'speechSynthesis' in window) {
-        const isEn = window.IS_ENGLISH === true;
+        const isEn = document.body?.dataset?.locale === 'en';
         const msg = new SpeechSynthesisUtterance(
             isEn
                 ? 'Screen reader mode enabled. Click on any text to listen.'
@@ -42,7 +29,7 @@ document.addEventListener('click', function (e) {
     if (document.body.classList.contains('a11y-screenreader') && 'speechSynthesis' in window) {
         const txt = e.target.innerText || e.target.getAttribute('aria-label');
         if (txt && txt.trim().length > 0 && txt.length < 300) {
-            const isEn = window.IS_ENGLISH === true;
+            const isEn = document.body?.dataset?.locale === 'en';
             const u = new SpeechSynthesisUtterance(txt.trim());
             u.lang = isEn ? 'en-US' : 'id-ID';
             window.speechSynthesis.cancel();
@@ -51,7 +38,6 @@ document.addEventListener('click', function (e) {
     }
 });
 
-// Bilingual Translation Dictionary for Inner Content
 const BAPETEN_EN_DICT = {
     'PROFIL INSTITUSI': 'INSTITUTIONAL PROFILE',
     'Profil Resmi Badan Pengawas Tenaga Nuklir (BAPETEN)': 'Official Profile of the Nuclear Energy Regulatory Agency (BAPETEN)',
@@ -110,54 +96,19 @@ const BAPETEN_EN_DICT = {
     'Loket Perizinan DPFRZR': 'DPFRZR Licensing Desk',
     'Hubungan Masyarakat & PPID': 'Public Relations & PPID',
     'Misi BAPETEN': 'BAPETEN Missions',
-    'Penguatan Regulasi & Standar': 'Strengthening Regulations & Standards',
-    'Perizinan & Inspeksi Prima': 'Excellent Licensing & Inspection',
-    'Kesiapsiagaan Darurat Nuklir': 'Nuclear Emergency Preparedness',
-    'Tata Kelola Birokrasi Bersih': 'Clean Bureaucratic Governance',
-    'Perumusan Kebijakan Nasional': 'National Policy Formulation',
-    'Penyelenggaraan Perizinan': 'Licensing Administration',
-    'Pelaksanaan Inspeksi & Penegakan': 'Inspection & Law Enforcement',
-    'Garda Aman (Safeguards)': 'Nuclear Safeguards',
     'PIMPINAN TERTINGGI': 'TOP LEADERSHIP',
     'KEPALA BAPETEN': 'CHAIRMAN OF BAPETEN',
     'SEKRETARIAT UTAMA': 'MAIN SECRETARIAT',
     'DEPUTI PERIZINAN & INSPEKSI': 'DEPUTY FOR LICENSING & INSPECTION',
     'DEPUTI PENGKAJIAN KESELAMATAN': 'DEPUTY FOR NUCLEAR SAFETY ASSESSMENT',
-    '1. PERATURAN (REGULASI)': '1. REGULATIONS',
-    '2. PERIZINAN (LICENSING)': '2. LICENSING',
-    '3. INSPEKSI (INSPECTION)': '3. INSPECTION',
-    'Bidang Kesehatan (Medik)': 'Healthcare (Medical) Sector',
-    'Bidang Industri & Penelitian': 'Industrial & Research Sector',
     'DATA IZIN BERDASARKAN PROVINSI (AKTIF)': 'ACTIVE LICENSES BY PROVINCE',
     'Total Nasional: 18.420 Izin Aktif': 'National Total: 18,420 Active Licenses',
     'Portal Perizinan Daring B@LIS 2.5': 'B@LIS 2.5 Online Licensing Portal',
-    'Buka Portal B@LIS': 'Open B@LIS Portal',
-    'Inspeksi FRZR (Medik & Industri)': 'FRZR Inspection (Medical & Industrial)',
-    'Inspeksi IBN & Safeguards': 'IBN & Safeguards Inspection',
-    'Lembaga Uji Kesesuaian (LUK)': 'Compliance Testing Institutions (LUK)',
-    'Laboratorium Dosimetri & Kalibrasi': 'Dosimetry & Calibration Laboratories',
-    'PPR Bidang Kesehatan (Medik)': 'Medical Radiation Protection Officer (RPO)',
-    'PPR & Pekerja Radiasi Industri': 'Industrial RPO & Radiation Workers',
-    'Operator & Supervisor Reaktor': 'Reactor Operators & Supervisors',
-    'Petugas Proteksi & Perawatan IBN': 'IBN Protection & Maintenance Officers',
-    'Penerimaan Ketentuan': 'Acceptance of Terms',
-    'Hak Kekayaan Intelektual & Kutipan Informasi': 'Intellectual Property & Information Citation',
-    'Keakuratan Informasi Regulasi': 'Regulatory Information Accuracy',
-    'Keamanan Sistem & Larangan Penyalahgunaan': 'System Security & Prohibition of Misuse',
-    'Tautan ke Situs Eksternal': 'Links to External Websites',
-    'Perlindungan Data Pengunjung': 'Visitor Data Protection',
-    'Perubahan Ketentuan & Hukum yang Berlaku': 'Changes to Terms & Governing Law',
-    'Gedung A (Kuningan)': 'Building A (Kuningan)',
-    'Gedung B & C (Hayam Wuruk)': 'Building B & C (Hayam Wuruk)',
-    'Telepon & Faksimile': 'Telephone & Facsimile',
-    'Lokasi Layanan Tatap Muka & Konsultasi': 'Walk-in Service & Consultation Location',
-    'Jam Pelayanan': 'Service Hours',
-    'Email Resmi': 'Official Email',
-    'Hotline Kedaruratan Nuklir 24 Jam': '24-Hour Nuclear Emergency Hotline'
+    'Buka Portal B@LIS': 'Open B@LIS Portal'
 };
 
 document.addEventListener('DOMContentLoaded', function () {
-    if (!window.IS_ENGLISH) return;
+    if (document.body?.dataset?.locale !== 'en') return;
 
     const root = document.getElementById('publicMainContent') || document.body;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);

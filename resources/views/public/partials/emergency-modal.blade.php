@@ -37,7 +37,7 @@
             </div>
 
             <div class="em-guide-box">
-                <h4><i class="fa fa-info-circle" style="color:#f59e0b;"></i> {{ ($isEn ?? false) ? 'What should you do when finding an orphan radioactive source?' : 'Apa yang harus dilakukan saat menemukan sumber radioaktif tak bertuan?' }}</h4>
+                <h4><i class="fa fa-info-circle em-guide-icon"></i> {{ ($isEn ?? false) ? 'What should you do when finding an orphan radioactive source?' : 'Apa yang harus dilakukan saat menemukan sumber radioaktif tak bertuan?' }}</h4>
                 @if($isEn ?? false)
                     <ol>
                         <li><strong>Stay Away:</strong> Immediately move at least 30–50 meters away from the suspicious object.</li>

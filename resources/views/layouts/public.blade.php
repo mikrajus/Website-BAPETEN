@@ -6,10 +6,12 @@
     <title>@yield('title', ($isEn ?? false) ? 'BAPETEN — Nuclear Energy Regulatory Agency' : 'BAPETEN — Badan Pengawas Tenaga Nuklir')</title>
     <link rel="stylesheet" href="{{ asset('font-awesome/css/font-awesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('fonts/filament/filament/inter/index.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/public-portal.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/portal-layout.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/portal-home.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/portal-pages.css') }}">
     @stack('styles')
 </head>
-<body>
+<body data-locale="{{ ($isEn ?? false) ? 'en' : 'id' }}">
 
     <div id="adhd-guide"></div>
 
@@ -24,10 +26,8 @@
     @include('public.partials.emergency-modal')
     @include('public.partials.accessibility-widget')
 
-    <script>
-        window.IS_ENGLISH = @json($isEn ?? false);
-    </script>
-    <script src="{{ asset('assets/js/public-portal.js') }}"></script>
+    <script src="{{ asset('assets/js/portal-ui.js') }}"></script>
+    <script src="{{ asset('assets/js/portal-a11y-i18n.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

@@ -4,7 +4,7 @@
 
 <div class="a11y-panel" id="a11yPanel">
     <div class="a11y-header">
-        <span><i class="fa fa-universal-access" style="margin-right:6px;"></i> {{ ($isEn ?? false) ? 'Accessibility Menu' : 'Menu Aksesibilitas' }}</span>
+        <span><i class="fa fa-universal-access a11y-head-icon"></i> {{ ($isEn ?? false) ? 'Accessibility Menu' : 'Menu Aksesibilitas' }}</span>
         <button type="button" onclick="toggleA11yPanel()">&times;</button>
     </div>
     <div class="a11y-sub">{{ ($isEn ?? false) ? 'ACCESSIBILITY OPTIONS' : 'PILIHAN AKSESIBILITAS' }}</div>

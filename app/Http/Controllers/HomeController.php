@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Portal\HomeContentService;
+use App\Services\Portal\ProfileContentService;
+use App\Services\Portal\ServiceCatalogContentService;
 use App\Services\PublicPortalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,7 +15,10 @@ use Illuminate\View\View as ViewContract;
 class HomeController extends Controller
 {
     public function __construct(
-        private readonly PublicPortalService $portalService
+        private readonly PublicPortalService $portalService,
+        private readonly HomeContentService $homeContent,
+        private readonly ProfileContentService $profileContent,
+        private readonly ServiceCatalogContentService $catalogContent
     ) {}
 
     private function currentLocale(Request $request): string
@@ -50,20 +56,14 @@ class HomeController extends Controller
         $sliders = $this->portalService->getActiveSliders(3);
         $beritaTerbaru = $this->portalService->getLatestNews($locale, 8);
         $siaranPersList = $this->portalService->getPressReleases($locale, $beritaTerbaru, 4);
-        $kategoriList = $this->portalService->getCategories(10);
-        $galeriList = $this->portalService->getGalleries(4);
-        $dokumenGroups = $this->portalService->getDocumentGroups(6);
-        $visitorStats = $this->portalService->getVisitorStats();
 
-        return view('home', compact(
-            'sliders',
-            'beritaTerbaru',
-            'siaranPersList',
-            'kategoriList',
-            'galeriList',
-            'dokumenGroups',
-            'visitorStats'
-        ));
+        return view('home', [
+            'sliders' => $sliders,
+            'serviceCards' => $this->homeContent->getServiceCards($locale),
+            'strategic' => $this->homeContent->getStrategicInformation($locale, $siaranPersList, $beritaTerbaru),
+            'shortcuts' => $this->homeContent->getShortcuts(),
+            'visitorStats' => $this->portalService->getVisitorStats(),
+        ]);
     }
 
     public function profil(Request $request): ViewContract
@@ -73,6 +73,7 @@ class HomeController extends Controller
         return view('public.profil', [
             'tab' => (string) $request->query('tab', 'tentang'),
             'sub' => (string) $request->query('sub', 'sejarah'),
+            'profilData' => $this->profileContent->getProfilData(),
             'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }
@@ -84,6 +85,8 @@ class HomeController extends Controller
         return view('public.layanan', [
             'tab' => (string) $request->query('tab', 'perizinan'),
             'sub' => (string) $request->query('sub', 'frzr'),
+            'layananData' => $this->catalogContent->getLayananData(),
+            'provinceStats' => $this->catalogContent->getLicenseStatsByProvince(),
             'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }
@@ -99,24 +102,20 @@ class HomeController extends Controller
         }
 
         $q = trim((string) $request->query('q', ''));
-        $activeKategori = $kategoriMap[$kategoriSlug];
-        $posts = $this->portalService->getPaginatedPublications($locale, $kategoriSlug, $q, 10);
-        $visitorStats = $this->portalService->getVisitorStats();
 
-        return view('public.publikasi', compact(
-            'kategoriSlug',
-            'kategoriMap',
-            'activeKategori',
-            'q',
-            'posts',
-            'visitorStats'
-        ));
+        return view('public.publikasi', [
+            'kategoriSlug' => $kategoriSlug,
+            'kategoriMap' => $kategoriMap,
+            'activeKategori' => $kategoriMap[$kategoriSlug],
+            'q' => $q,
+            'posts' => $this->portalService->getPaginatedPublications($locale, $kategoriSlug, $q, 10),
+            'visitorStats' => $this->portalService->getVisitorStats(),
+        ]);
     }
 
     public function beritaDetail(Request $request, string $slug): ViewContract
     {
         $locale = $this->currentLocale($request);
-
         $post = $this->portalService->findPostBySlugOrId($slug, $locale);
         $this->portalService->incrementPostViews((int) $post->id);
 
@@ -133,6 +132,7 @@ class HomeController extends Controller
 
         return view('public.iconsep', [
             'tab' => (string) $request->query('tab', 'background'),
+            'iconsepData' => $this->catalogContent->getIconsepData(),
             'beritaLainnya' => $this->portalService->getLatestNews($locale, 4),
             'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
@@ -143,6 +143,7 @@ class HomeController extends Controller
         $this->currentLocale($request);
 
         return view('public.syarat', [
+            'termsItems' => $this->catalogContent->getTermsItems(),
             'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }
@@ -152,6 +153,7 @@ class HomeController extends Controller
         $this->currentLocale($request);
 
         return view('public.kontak', [
+            'kontakCards' => $this->catalogContent->getKontakCards(),
             'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }

@@ -19,7 +19,7 @@ use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ImpersonationController;
 
-// ─── Route Publik ───────────────────────────────────────────────────────────
+// Route halaman publik
 Route::get('/lang/{locale}', [HomeController::class, 'switchLang'])->name('public.lang');
 Route::get('/', [HomeController::class, 'index'])->name('public.home');
 Route::get('/profil', [HomeController::class, 'profil'])->name('public.profil');
@@ -30,7 +30,7 @@ Route::get('/i-consep', [HomeController::class, 'iconsep'])->name('public.iconse
 Route::get('/syarat-dan-kondisi', [HomeController::class, 'syarat'])->name('public.syarat');
 Route::get('/kontak-kami', [HomeController::class, 'kontak'])->name('public.kontak');
 
-// ─── Route Panel Admin /webgo ────────────────────────────────────────────────
+// Route panel admin /webgo
 Route::prefix('webgo')->group(function () {
 
     // Auth

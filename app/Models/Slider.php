@@ -21,4 +21,25 @@ class Slider extends Model
 
         return MediaUrl::src($this->file, 'slider');
     }
+
+    public function getShortTitleAttribute(): string
+    {
+        return \Illuminate\Support\Str::limit((string) $this->title, 70);
+    }
+
+    public function getShortDescriptionAttribute(): string
+    {
+        $fallback = session('public_locale') === 'en'
+            ? 'Official nuclear regulatory supervision information from BAPETEN.'
+            : 'Informasi resmi pengawasan ketenaganukliran Badan Pengawas Tenaga Nuklir.';
+
+        $raw = $this->description ?: $fallback;
+
+        return \Illuminate\Support\Str::limit(trim(strip_tags((string) $raw)), 170);
+    }
+
+    public function getTargetUrlAttribute(): string
+    {
+        return $this->url ?: route('public.publikasi');
+    }
 }

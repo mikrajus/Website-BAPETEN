@@ -2,7 +2,7 @@
     <div class="container header-inner">
         <a href="{{ route('public.home') }}" class="brand-logo">
             <div class="brand-emblem">
-                <img src="{{ asset('assets/img/logo_bapeten.jpg') }}" alt="Logo BAPETEN" style="width:48px;height:48px;object-fit:contain;border-radius:50%;mix-blend-mode:multiply;">
+                <img src="{{ asset('assets/img/logo_bapeten.jpg') }}" alt="Logo BAPETEN" class="brand-emblem-img">
             </div>
             <div class="brand-text">
                 @if($isEn ?? false)
@@ -63,7 +63,7 @@
             </div>
         </nav>
 
-        <div style="display:flex;align-items:center;gap:10px;">
+        <div class="header-actions-wrap">
             <button type="button" class="btn-emergency-header" onclick="openEmergencyModal()">
                 <span class="siren-dot"><i class="fa fa-bell"></i></span>
                 <span>{{ ($isEn ?? false) ? '24h Emergency' : 'Kedaruratan 24 Jam' }}</span>

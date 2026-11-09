@@ -128,4 +128,14 @@ class Post extends Model
 
         return \Illuminate\Support\Str::limit(trim(strip_tags((string) $raw)), 210);
     }
+
+    public function getShortTitleAttribute(): string
+    {
+        return \Illuminate\Support\Str::limit((string) $this->judul, 75);
+    }
+
+    public function getFormattedViewsAttribute(): string
+    {
+        return number_format((int) ($this->lihat ?? 0));
+    }
 }

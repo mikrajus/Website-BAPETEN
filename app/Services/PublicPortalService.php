@@ -2,13 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\DafDocumentGroup;
-use App\Models\Galeri;
 use App\Models\Post;
-use App\Models\PostKategori;
 use App\Models\Slider;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class PublicPortalService
@@ -24,26 +22,28 @@ class PublicPortalService
 
     public function getVisitorStats(): array
     {
-        try {
-            $today = DB::table('log')
-                ->whereDate('created_at', now()->toDateString())
-                ->count();
-            $thisMonth = DB::table('log')
-                ->whereYear('created_at', now()->year)
-                ->whereMonth('created_at', now()->month)
-                ->count();
-            $total = DB::table('log')->count();
-        } catch (\Throwable $e) {
-            $today = 0;
-            $thisMonth = 0;
-            $total = 0;
-        }
+        return Cache::remember('public_visitor_stats', 120, function (): array {
+            try {
+                $today = DB::table('log')
+                    ->whereDate('created_at', now()->toDateString())
+                    ->count();
+                $thisMonth = DB::table('log')
+                    ->whereYear('created_at', now()->year)
+                    ->whereMonth('created_at', now()->month)
+                    ->count();
+                $total = DB::table('log')->count();
+            } catch (\Throwable $e) {
+                $today = 0;
+                $thisMonth = 0;
+                $total = 0;
+            }
 
-        return [
-            'today' => max(12, $today),
-            'month' => max(340, $thisMonth),
-            'total' => $total,
-        ];
+            return [
+                'today' => max(12, $today),
+                'month' => max(340, $thisMonth),
+                'total' => $total,
+            ];
+        });
     }
 
     public function getActiveSliders(int $limit = 3): Collection
@@ -64,14 +64,9 @@ class PublicPortalService
             ->take($limit)
             ->get();
 
-        if ($posts->isEmpty()) {
-            return Post::with('kategori')
-                ->orderByDesc('id')
-                ->take($limit)
-                ->get();
-        }
-
-        return $posts;
+        return $posts->isNotEmpty()
+            ? $posts
+            : Post::with('kategori')->orderByDesc('id')->take($limit)->get();
     }
 
     public function getPressReleases(string $locale, Collection $fallbackPosts, int $limit = 4): Collection
@@ -101,11 +96,11 @@ class PublicPortalService
         $isEn = $locale === 'en';
 
         return [
-            'berita' => ['label' => $isEn ? 'News' : 'Berita', 'id' => 1],
-            'siaran-pers' => ['label' => $isEn ? 'Press Release' : 'Siaran Pers', 'id' => 8],
-            'pengumuman' => ['label' => $isEn ? 'Announcements' : 'Pengumuman', 'id' => 5],
-            'pojok-literasi' => ['label' => $isEn ? 'Literacy Corner' : 'Pojok Literasi', 'id' => 2],
-            'pojok-pltn' => ['label' => $isEn ? 'NPP Supervision Corner' : 'Pojok Pengawasan PLTN', 'id' => 3],
+            'berita' => ['label' => $isEn ? 'News' : 'Berita', 'id' => 1, 'url' => route('public.publikasi', ['kategori' => 'berita'])],
+            'siaran-pers' => ['label' => $isEn ? 'Press Release' : 'Siaran Pers', 'id' => 8, 'url' => route('public.publikasi', ['kategori' => 'siaran-pers'])],
+            'pengumuman' => ['label' => $isEn ? 'Announcements' : 'Pengumuman', 'id' => 5, 'url' => route('public.publikasi', ['kategori' => 'pengumuman'])],
+            'pojok-literasi' => ['label' => $isEn ? 'Literacy Corner' : 'Pojok Literasi', 'id' => 2, 'url' => route('public.publikasi', ['kategori' => 'pojok-literasi'])],
+            'pojok-pltn' => ['label' => $isEn ? 'NPP Supervision Corner' : 'Pojok Pengawasan PLTN', 'id' => 3, 'url' => route('public.publikasi', ['kategori' => 'pojok-pltn'])],
         ];
     }
 
@@ -129,13 +124,11 @@ class PublicPortalService
             });
         } elseif ($kategoriSlug === 'siaran-pers' && $locale === 'id') {
             $query->where(function ($sub) {
-                $sub->where('kategori_id', 8)
-                    ->orWhere('judul', 'like', '%Siaran Pers%');
+                $sub->where('kategori_id', 8)->orWhere('judul', 'like', '%Siaran Pers%');
             });
         } elseif ($kategoriSlug === 'pengumuman' && $locale === 'id') {
             $query->where(function ($sub) {
-                $sub->where('kategori_id', 5)
-                    ->orWhere('judul', 'like', '%Pengumuman%');
+                $sub->where('kategori_id', 5)->orWhere('judul', 'like', '%Pengumuman%');
             });
         }
 
@@ -165,7 +158,7 @@ class PublicPortalService
         try {
             DB::table('post')->where('id', $postId)->increment('lihat');
         } catch (\Throwable $e) {
-            // Ignore read-only / transient DB errors
+            // Abaikan apabila koneksi database sedang read-only
         }
     }
 
@@ -180,30 +173,8 @@ class PublicPortalService
             ->take($limit)
             ->get();
 
-        if ($related->isEmpty()) {
-            return Post::with('kategori')
-                ->where('id', '!=', $excludePostId)
-                ->orderByDesc('id')
-                ->take($limit)
-                ->get();
-        }
-
-        return $related;
-    }
-
-    public function getCategories(int $limit = 10): Collection
-    {
-        return PostKategori::take($limit)->get();
-    }
-
-    public function getGalleries(int $limit = 4): Collection
-    {
-        return Galeri::with('files')->orderByDesc('id')->take($limit)->get();
-    }
-
-    public function getDocumentGroups(int $limit = 6): Collection
-    {
-        return DafDocumentGroup::take($limit)->get();
+        return $related->isNotEmpty()
+            ? $related
+            : Post::with('kategori')->where('id', '!=', $excludePostId)->orderByDesc('id')->take($limit)->get();
     }
 }
-
