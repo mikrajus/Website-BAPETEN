@@ -58,20 +58,6 @@ function shareArticle(url) {
     }
 }
 
-function filterStrategicSection(mode, btn) {
-    document.querySelectorAll('.s-filter-btn').forEach(function (b) { b.classList.remove('active'); });
-    if (btn) btn.classList.add('active');
-
-    const leftCol = document.getElementById('strategicLeftCol');
-    const rightCol = document.getElementById('strategicRightCol');
-    const grid = document.getElementById('strategicGrid');
-    if (!leftCol || !rightCol || !grid) return;
-
-    leftCol.style.display = mode === 'berita' ? 'none' : 'block';
-    rightCol.style.display = mode === 'siaran' ? 'none' : 'block';
-    grid.style.gridTemplateColumns = mode === 'semua' ? '' : '1fr';
-}
-
 function activateTabGroup(btnSelector, paneSelector, targetId, btn) {
     document.querySelectorAll(btnSelector).forEach(function (b) { b.classList.remove('active'); });
     if (btn) btn.classList.add('active');
@@ -82,6 +68,12 @@ function activateTabGroup(btnSelector, paneSelector, targetId, btn) {
 
 function switchProfilTab(tabName, btn) {
     activateTabGroup('.ptab-btn', '.tab-pane', 'pane-' + tabName, btn);
+    updateBreadcrumb(btn);
+}
+
+function updateBreadcrumb(btn) {
+    const current = document.getElementById('breadcrumbCurrent');
+    if (current && btn) current.textContent = btn.textContent.trim();
 }
 
 function switchSubTab(subName, btn) {
@@ -97,7 +89,7 @@ function switchIcTab(name, btn) {
 }
 
 function switchPerizinanSub(subName, btn) {
-    document.querySelectorAll('.l-side-btn').forEach(function (b) { b.classList.remove('active'); });
+    document.querySelectorAll('#lpane-perizinan .subnav-btn').forEach(function (b) { b.classList.remove('active'); });
     if (btn) btn.classList.add('active');
     const frzr = document.getElementById('perizinan-sub-frzr');
     const ibn = document.getElementById('perizinan-sub-ibn');
@@ -105,36 +97,59 @@ function switchPerizinanSub(subName, btn) {
     if (ibn) ibn.classList.toggle('is-hidden', subName !== 'ibn');
 }
 
-function toggleOrgView(mode, btn) {
-    document.querySelectorAll('.org-mode-btn').forEach(function (b) { b.classList.remove('active'); });
+function setOrgDisplayMode(mode, btn) {
+    document.querySelectorAll('.org-switch-btn').forEach(function (b) { b.classList.remove('active'); });
     if (btn) btn.classList.add('active');
-    const vis = document.getElementById('org-view-visual');
-    const lst = document.getElementById('org-view-list');
-    if (vis) vis.classList.toggle('is-hidden', mode !== 'visual');
-    if (lst) lst.classList.toggle('is-hidden', mode !== 'list');
+    const visual = document.getElementById('orgViewVisual');
+    const list = document.getElementById('orgViewList');
+    if (visual) visual.classList.toggle('is-hidden', mode !== 'visual');
+    if (list) list.classList.toggle('is-hidden', mode !== 'list');
 }
 
-function openPejabatModal(role, name, rank, desc) {
-    const map = { pmRole: role, pmName: name, pmRank: rank, pmDesc: desc };
-    Object.keys(map).forEach(function (id) {
-        const el = document.getElementById(id);
-        if (el) el.innerText = map[id];
+function searchOrgUnits() {
+    const query = (document.getElementById('orgUnitSearch')?.value || '').trim().toLowerCase();
+    if (query.length > 0) {
+        setOrgDisplayMode('list', document.getElementById('btnOrgList'));
+    }
+
+    let visibleCount = 0;
+    document.querySelectorAll('.org-unit-searchable').forEach(function (row) {
+        const match = row.innerText.toLowerCase().includes(query);
+        row.style.display = match ? '' : 'none';
+        if (match) visibleCount++;
     });
-    const m = document.getElementById('pejabatModal');
-    if (m) m.classList.add('open');
+
+    const empty = document.getElementById('orgEmptyState');
+    if (empty) empty.classList.toggle('is-hidden', visibleCount > 0);
 }
 
-function closePejabatModal() {
-    const m = document.getElementById('pejabatModal');
-    if (m) m.classList.remove('open');
+function openPimpinanModal(cardEl) {
+    if (!cardEl) return;
+    const modal = document.getElementById('pimpinanModal');
+    const unit = document.getElementById('pimpinanModalUnit');
+    const name = document.getElementById('pimpinanModalName');
+    const photo = document.getElementById('pimpinanModalPhoto');
+    const content = document.getElementById('pimpinanModalContent');
+    const source = cardEl.querySelector('.pimpinan-konten-source');
+
+    if (unit) unit.textContent = cardEl.dataset.unit || '';
+    if (name) name.textContent = cardEl.dataset.nama || '';
+    if (photo) {
+        photo.src = cardEl.dataset.foto || '';
+        photo.alt = cardEl.dataset.nama || '';
+    }
+    if (content && source) content.innerHTML = source.innerHTML;
+    if (modal) modal.classList.add('open');
 }
 
-function filterUnitList() {
-    const q = (document.getElementById('unitSearchInput')?.value || '').toLowerCase();
-    document.querySelectorAll('.unit-searchable').forEach(function (el) {
-        el.style.display = el.innerText.toLowerCase().includes(q) ? 'flex' : 'none';
-    });
+function closePimpinanModal() {
+    const modal = document.getElementById('pimpinanModal');
+    if (modal) modal.classList.remove('open');
 }
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePimpinanModal();
+});
 
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.hero-slide-dynamic[data-bg]').forEach(function (el) {

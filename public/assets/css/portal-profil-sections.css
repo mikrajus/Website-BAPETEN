@@ -1,0 +1,402 @@
+/* Sub-halaman Visi & Misi BAPETEN */
+.vm-navy-card {
+    background: #0a467a;
+    color: #ffffff;
+    border: 1.5px solid #c5a15a;
+    border-radius: 10px;
+    padding: 20px 24px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(10, 46, 82, 0.14);
+}
+
+.vm-navy-card:last-child {
+    margin-bottom: 0;
+}
+
+.vm-gold-pill {
+    display: inline-block;
+    background: #c5a15a;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 5px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.vm-visi-quote {
+    font-size: 17px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.45;
+    margin-bottom: 12px;
+}
+
+.vm-visi-desc {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.94);
+    line-height: 1.55;
+    margin-bottom: 16px;
+}
+
+.vm-visi-divider {
+    height: 1px;
+    background: rgba(197, 161, 90, 0.65);
+    margin-bottom: 10px;
+}
+
+.vm-visi-source {
+    font-size: 11px;
+    font-style: italic;
+    color: #d7b673;
+}
+
+.vm-block {
+    margin-bottom: 20px;
+}
+
+.vm-block-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 10px;
+}
+
+.vm-block-intro {
+    font-size: 12.8px;
+    color: rgba(255, 255, 255, 0.94);
+    line-height: 1.55;
+    margin-bottom: 6px;
+}
+
+.vm-ordered-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12.8px;
+    color: rgba(255, 255, 255, 0.94);
+    line-height: 1.6;
+}
+
+.vm-sasaran-group {
+    margin-top: 10px;
+}
+
+.vm-sasaran-title,
+.vm-indikator-label {
+    font-size: 12.8px;
+    color: rgba(255, 255, 255, 0.96);
+    line-height: 1.55;
+}
+
+.vm-bullet-list {
+    margin: 2px 0 0;
+    padding-left: 22px;
+    font-size: 12.6px;
+    color: rgba(255, 255, 255, 0.94);
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .vm-navy-card {
+        padding: 18px 16px;
+    }
+
+    .vm-visi-quote {
+        font-size: 15.5px;
+    }
+}
+
+/* Sub-halaman Tugas Pokok dan Fungsi BAPETEN */
+.tf-kicker {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #0b467a;
+    margin-bottom: 4px;
+}
+
+.profil-body .content-card .tf-main-title {
+    font-size: 27px;
+    font-weight: 800;
+    color: #0b467a;
+    margin-bottom: 14px;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.tf-divider {
+    height: 1px;
+    background: #d8ceb6;
+    margin-bottom: 18px;
+}
+
+.tf-section {
+    margin-bottom: 20px;
+}
+
+.tf-section-heading {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0b467a;
+    margin-bottom: 8px;
+}
+
+.profil-body .content-card .tf-paragraph,
+.profil-body .content-card .tf-list-intro {
+    font-size: 13px;
+    color: #0b467a;
+    line-height: 1.65;
+    margin-bottom: 4px;
+}
+
+.tf-ordered-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: #0b467a;
+    line-height: 1.68;
+}
+
+.tf-bullet-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+    color: #0b467a;
+    line-height: 1.65;
+}
+
+/* Bagan Gambar Struktur Organisasi */
+.org-chart-wrap {
+    width: 100%;
+    margin-top: 4px;
+}
+
+.org-chart-img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+/* Sub-halaman Ruang Lingkup */
+.profil-body .content-card.rl-card {
+    padding: 26px 32px;
+}
+
+.rl-section+.rl-section {
+    margin-top: 22px;
+}
+
+.profil-body .content-card .rl-heading {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    color: #111827;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.profil-body .content-card .rl-intro,
+.profil-body .content-card .rl-paragraph {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #1f2937;
+    text-align: justify;
+    margin-bottom: 10px;
+}
+
+.profil-body .content-card .rl-paragraph:last-child {
+    margin-bottom: 0;
+}
+
+.rl-item {
+    margin-top: 14px;
+}
+
+.profil-body .content-card .rl-subheading {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 4px;
+}
+
+/* Sub-halaman Arti Logo */
+.profil-body .content-card.logo-outer-card {
+    padding: 26px 28px;
+}
+
+.logo-meaning-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 20px;
+    align-items: stretch;
+}
+
+.logo-showcase-card {
+    background: #efeae0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.logo-showcase-img {
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ffffff;
+    margin-bottom: 22px;
+}
+
+.logo-showcase-caption {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1.35;
+    letter-spacing: 0.3px;
+}
+
+.logo-meaning-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.logo-meaning-card {
+    background: #efeae0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 11px 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+.profil-body .content-card .logo-meaning-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0b467a;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+}
+
+.profil-body .content-card .logo-meaning-desc {
+    font-size: 12px;
+    line-height: 1.48;
+    color: #0b467a;
+    text-align: justify;
+    margin-bottom: 0;
+}
+
+/* Sub-halaman Program Prioritas */
+.profil-body .content-card.pp-outer-card {
+    padding: 26px 30px;
+}
+
+.profil-body .content-card .pp-main-title {
+    font-size: 27px;
+    font-weight: 800;
+    color: #0b467a;
+    margin-bottom: 4px;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.profil-body .content-card .pp-subtitle {
+    font-size: 12.5px;
+    color: #0b467a;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.pp-section-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #0b467a;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.pp-section-label-spaced {
+    margin-top: 22px;
+}
+
+.pp-policy-grid,
+.pp-national-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px 18px;
+}
+
+.pp-policy-card,
+.pp-national-card {
+    background: #f5f3ec;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 12px 15px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.pp-card-full {
+    grid-column: 1 / -1;
+}
+
+.profil-body .content-card .pp-policy-title,
+.profil-body .content-card .pp-national-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #0b467a;
+    text-transform: uppercase;
+    line-height: 1.4;
+    margin-bottom: 6px;
+}
+
+.profil-body .content-card .pp-policy-desc,
+.profil-body .content-card .pp-national-intro,
+.profil-body .content-card .pp-focus-desc {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #1f2937;
+    margin-bottom: 0;
+}
+
+.profil-body .content-card .pp-national-intro {
+    margin-bottom: 10px;
+}
+
+.pp-focus-item+.pp-focus-item {
+    margin-top: 10px;
+}
+
+.pp-focus-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0b467a;
+    margin-bottom: 2px;
+}
+
+.pp-source-note {
+    font-size: 11.5px;
+    font-style: italic;
+    color: #0b467a;
+    margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+
+    .logo-meaning-layout,
+    .pp-policy-grid,
+    .pp-national-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -23,17 +23,16 @@
     <section class="layanan-body">
         <div class="container">
             <div class="l-pane {{ $tab === 'perizinan' ? 'active' : '' }}" id="lpane-perizinan">
-                <div class="layanan-layout">
-                    <div class="l-side-card">
-                        <button type="button" class="l-side-btn {{ $sub !== 'ibn' ? 'active' : '' }}" onclick="switchPerizinanSub('frzr', this)">
-                            <span>FRZR (Radiasi &amp; Medik)</span> <i class="fa fa-angle-right"></i>
-                        </button>
-                        <button type="button" class="l-side-btn {{ $sub === 'ibn' ? 'active' : '' }}" onclick="switchPerizinanSub('ibn', this)">
-                            <span>IBN (Instalasi Nuklir)</span> <i class="fa fa-angle-right"></i>
-                        </button>
-                    </div>
+                <div class="subnav-pill-group">
+                    <button type="button" class="subnav-btn {{ $sub !== 'ibn' ? 'active' : '' }}" onclick="switchPerizinanSub('frzr', this)">
+                        FRZR (Radiasi &amp; Medik)
+                    </button>
+                    <button type="button" class="subnav-btn {{ $sub === 'ibn' ? 'active' : '' }}" onclick="switchPerizinanSub('ibn', this)">
+                        IBN (Instalasi Nuklir)
+                    </button>
+                </div>
 
-                    <div class="l-main-card">
+                <div class="l-main-card">
                         <div id="perizinan-sub-frzr" class="{{ $sub !== 'ibn' ? '' : 'is-hidden' }}">
                             <h2>Perizinan Fasilitas Radiasi dan Zat Radioaktif (FRZR)</h2>
                             <p>
@@ -87,7 +86,6 @@
                             </a>
                         </div>
                     </div>
-                </div>
             </div>
 
             @foreach($layananData['extra_panes'] as $paneKey => $pane)

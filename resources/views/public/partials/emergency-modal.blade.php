@@ -15,8 +15,8 @@
         <div class="em-body">
             <p class="em-desc">
                 {{ ($isEn ?? false)
-                    ? 'If you find a suspicious object bearing a radiation symbol, experience a radioactive material transport accident, or detect a radiation leak at a medical/industrial facility, immediately contact our emergency response team:'
-                    : 'Jika Anda menemukan benda mencurigakan dengan simbol radiasi, mengalami kecelakaan transportasi bahan radioaktif, atau mendeteksi kebocoran radiasi di fasilitas medis/industri, segera hubungi tim tanggap darurat kami:' }}
+                    ? '24-Hour Hotline BAPETEN:'
+                    : 'Saluran Siaga Respons Cepat BAPETEN:' }} 
             </p>
 
             <div class="em-contact-grid">
@@ -37,26 +37,23 @@
             </div>
 
             <div class="em-guide-box">
-                <h4><i class="fa fa-info-circle em-guide-icon"></i> {{ ($isEn ?? false) ? 'What should you do when finding an orphan radioactive source?' : 'Apa yang harus dilakukan saat menemukan sumber radioaktif tak bertuan?' }}</h4>
+                <h4><i class="fa fa-info-circle em-guide-icon"></i> {{ ($isEn ?? false) ? 'What to do if you find a suspicious object or source?' : 'Yang harus dilakukan jika menemukan benda atau sumber mencurigakan' }}</h4>
                 @if($isEn ?? false)
                     <ol>
-                        <li><strong>Stay Away:</strong> Immediately move at least 30–50 meters away from the suspicious object.</li>
-                        <li><strong>Do Not Touch:</strong> Never hold, open, or move any cylinder/container bearing a radiation trefoil symbol.</li>
-                        <li><strong>Restrict Access:</strong> Place a simple warning marker so nearby residents do not approach.</li>
-                        <li><strong>Report Location:</strong> Contact the hotline above and share the coordinates and description of the object.</li>
+                        <li>Immediately move away from suspicious objects or sources.</li>
+                        <li>Do not touch suspicious objects or sourcesl.</li>
+                        <li>Restrict access around suspicious objects or sources.</li>
+                        <li>Report to the BAPETEN Hotline by stating the location or coordinates.</li>
                     </ol>
                 @else
                     <ol>
-                        <li><strong>Jauhi Sumber:</strong> Segera menjauh minimal radius 30-50 meter dari objek mencurigakan.</li>
-                        <li><strong>Jangan Disentuh:</strong> Jangan pernah memegang, membuka, atau memindahkan tabung/wadah berlogo radiasi (baling-baling tiga daun).</li>
-                        <li><strong>Batasi Akses:</strong> Beri tanda peringatan sederhana agar warga sekitar tidak mendekat.</li>
-                        <li><strong>Laporkan Lokasi:</strong> Hubungi nomor di atas dan berikan titik koordinat (Share Location) serta ciri-ciri benda tersebut.</li>
+                        <li>Segera menjauh dari benda atau sumber mencurigakan.</li>
+                        <li>Jangan sentuh benda atau sumber mencurigakan.</li>
+                        <li>Batasi akses di sekitar benda atau sumber mencurigakan.</li>
+                        <li>Laporkan ke Hotline BAPETEN dengan menyebutkan lokasi atau titik koordinat.</li>
                     </ol>
                 @endif
             </div>
-        </div>
-        <div class="em-footer">
-            {{ ($isEn ?? false) ? 'Official Email: kotaksaran@bapeten.go.id | Emergency Radio Frequency: 145.500 MHz' : 'Email Resmi: kotaksaran@bapeten.go.id | Frekuensi Radio Darurat: 145.500 MHz' }}
         </div>
     </div>
 </div>

@@ -1,42 +1,23 @@
-function toggleA11yPanel() {
-    const el = document.getElementById('a11yPanel');
-    if (el) el.classList.toggle('open');
-}
+// Konfigurasi default TTS untuk Widget Aksesbilitas v2.1.2 (agar aman tanpa API key eksternal)
+var api_key_google_cloud = window.api_key_google_cloud || null;
 
-function toggleA11yMode(cls, enabled) {
-    document.body.classList.toggle(cls, enabled);
-    if (cls === 'a11y-screenreader' && enabled && 'speechSynthesis' in window) {
-        const isEn = document.body?.dataset?.locale === 'en';
-        const msg = new SpeechSynthesisUtterance(
-            isEn
-                ? 'Screen reader mode enabled. Click on any text to listen.'
-                : 'Mode pembaca layar aktif. Klik pada teks untuk mendengarkan.'
-        );
-        msg.lang = isEn ? 'en-US' : 'id-ID';
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(msg);
-    }
-}
-
-document.addEventListener('mousemove', function (e) {
-    if (document.body.classList.contains('a11y-adhd')) {
-        const g = document.getElementById('adhd-guide');
-        if (g) g.style.top = (e.clientY - 18) + 'px';
-    }
-});
-
-document.addEventListener('click', function (e) {
-    if (document.body.classList.contains('a11y-screenreader') && 'speechSynthesis' in window) {
-        const txt = e.target.innerText || e.target.getAttribute('aria-label');
-        if (txt && txt.trim().length > 0 && txt.length < 300) {
-            const isEn = document.body?.dataset?.locale === 'en';
-            const u = new SpeechSynthesisUtterance(txt.trim());
-            u.lang = isEn ? 'en-US' : 'id-ID';
+if (typeof window.responsiveVoice === 'undefined') {
+    window.responsiveVoice = {
+        voiceSupport: function () {
+            return 'speechSynthesis' in window;
+        },
+        speak: function (text) {
+            if (!('speechSynthesis' in window) || !text) return;
             window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(String(text));
+            u.lang = document.body?.dataset?.locale === 'en' ? 'en-US' : 'id-ID';
             window.speechSynthesis.speak(u);
+        },
+        cancel: function () {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         }
-    }
-});
+    };
+}
 
 const BAPETEN_EN_DICT = {
     'PROFIL INSTITUSI': 'INSTITUTIONAL PROFILE',
@@ -51,10 +32,11 @@ const BAPETEN_EN_DICT = {
     'Visi Misi': 'Vision & Mission',
     'Visi dan Misi': 'Vision and Mission',
     'Tugas dan Fungsi': 'Duties and Functions',
+    'Struktur Organisasi BAPETEN': 'BAPETEN Organizational Structure',
+    'Pimpinan Tinggi BAPETEN': 'BAPETEN Senior Leadership',
     'Bagan Visual': 'Visual Chart',
     'Daftar Unit Kerja': 'Organizational Units',
-    'Struktur Organisasi BAPETEN': 'BAPETEN Organizational Structure',
-    'Klik pada unit kerja atau nama pejabat untuk melihat profil lengkap pejabat.': 'Click on any organizational unit or official name to view the complete profile.',
+    'Unit kerja tidak ditemukan.': 'No matching organizational unit found.',
     'Ruang Lingkup Pengawasan BAPETEN': 'BAPETEN Supervision Scope',
     'Makna & Filosofi Lambang BAPETEN': 'Meaning & Philosophy of BAPETEN Emblem',
     'Program Prioritas Strategis BAPETEN': 'BAPETEN Strategic Priority Programs',
@@ -95,12 +77,6 @@ const BAPETEN_EN_DICT = {
     'Kantor BAPETEN': 'BAPETEN Head Office',
     'Loket Perizinan DPFRZR': 'DPFRZR Licensing Desk',
     'Hubungan Masyarakat & PPID': 'Public Relations & PPID',
-    'Misi BAPETEN': 'BAPETEN Missions',
-    'PIMPINAN TERTINGGI': 'TOP LEADERSHIP',
-    'KEPALA BAPETEN': 'CHAIRMAN OF BAPETEN',
-    'SEKRETARIAT UTAMA': 'MAIN SECRETARIAT',
-    'DEPUTI PERIZINAN & INSPEKSI': 'DEPUTY FOR LICENSING & INSPECTION',
-    'DEPUTI PENGKAJIAN KESELAMATAN': 'DEPUTY FOR NUCLEAR SAFETY ASSESSMENT',
     'DATA IZIN BERDASARKAN PROVINSI (AKTIF)': 'ACTIVE LICENSES BY PROVINCE',
     'Total Nasional: 18.420 Izin Aktif': 'National Total: 18,420 Active Licenses',
     'Portal Perizinan Daring B@LIS 2.5': 'B@LIS 2.5 Online Licensing Portal',
@@ -124,8 +100,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const ph = inp.getAttribute('placeholder');
         if (ph && ph.startsWith('Cari dalam')) {
             inp.setAttribute('placeholder', ph.replace('Cari dalam', 'Search in'));
-        } else if (ph && ph.includes('Cari nama')) {
-            inp.setAttribute('placeholder', 'Search unit name or position...');
+        } else if (ph === 'Cari Unit Kerja') {
+            inp.setAttribute('placeholder', 'Search Organizational Unit');
         }
     });
 });

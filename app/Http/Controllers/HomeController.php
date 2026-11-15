@@ -53,7 +53,7 @@ class HomeController extends Controller
     {
         $locale = $this->currentLocale($request);
 
-        $sliders = $this->portalService->getActiveSliders(3);
+        $sliders = $this->portalService->getActiveSliders();
         $beritaTerbaru = $this->portalService->getLatestNews($locale, 8);
         $siaranPersList = $this->portalService->getPressReleases($locale, $beritaTerbaru, 4);
 
@@ -69,11 +69,20 @@ class HomeController extends Controller
     public function profil(Request $request): ViewContract
     {
         $this->currentLocale($request);
+        $profilData = $this->profileContent->getProfilData();
+
+        $tab = (string) $request->query('tab', 'tentang');
+        if (! isset($profilData['tabs'][$tab])) {
+            $tab = 'tentang';
+        }
 
         return view('public.profil', [
-            'tab' => (string) $request->query('tab', 'tentang'),
+            'tab' => $tab,
             'sub' => (string) $request->query('sub', 'sejarah'),
-            'profilData' => $this->profileContent->getProfilData(),
+            'profilData' => $profilData,
+            'pimpinanList' => $this->portalService->getPimpinanList(),
+            'unitKerjaList' => $this->portalService->getUnitKerjaList(),
+            'orgChartImageUrl' => $this->portalService->getOrgChartImageUrl(),
             'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }

@@ -2,12 +2,23 @@
 
 @section('title', 'Profil Institusi — BAPETEN')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/portal-profil.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/portal-profil-sections.css') }}">
+@endpush
+
 @section('content')
-    <x-public.page-hero
-        badge="PROFIL INSTITUSI"
-        title="Profil Resmi Badan Pengawas Tenaga Nuklir (BAPETEN)"
-        subtitle="Lembaga Pemerintah Nonkementerian yang bertugas melaksanakan pengawasan pemanfaatan tenaga nuklir di Indonesia demi keselamatan, keamanan, dan ketenteraman masyarakat."
+    <x-public.breadcrumb
+        :items="[['label' => 'Profil', 'url' => route('public.profil')]]"
+        :current="$profilData['tabs'][$tab]['label']"
     />
+
+    <section class="profil-intro">
+        <div class="container">
+            <h1>Profil Resmi Badan Pengawas Tenaga Nuklir (BAPETEN)</h1>
+            <p>Mengenal lebih dekat sejarah, visi misi, pimpinan, ruang lingkup kedeputian, filosofi logo, dan agenda prioritas pengawasan nuklir di Indonesia.</p>
+        </div>
+    </section>
 
     <x-public.tab-bar
         :tabs="$profilData['tabs']"
@@ -26,5 +37,5 @@
         </div>
     </section>
 
-    @include('public.profil.modal-pejabat')
+    @include('public.profil.modal-pimpinan')
 @endsection

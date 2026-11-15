@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\MainMenuController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PengawasanController;
+use App\Http\Controllers\Admin\PimpinanController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostKategoriController;
 use App\Http\Controllers\Admin\PostKomentarController;
@@ -32,6 +33,12 @@ Route::get('/kontak-kami', [HomeController::class, 'kontak'])->name('public.kont
 
 // Route panel admin /webgo
 Route::prefix('webgo')->group(function () {
+
+    Route::get('/', function () {
+        return auth()->check()
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('admin.login');
+    })->name('admin.index');
 
     // Auth
     Route::get('/login', [AdminController::class, 'loginForm'])->name('admin.login');
@@ -158,6 +165,14 @@ Route::prefix('webgo')->group(function () {
         Route::get('/pengawasan/{id}/edit', [PengawasanController::class, 'edit'])->name('admin.pengawasan.edit');
         Route::put('/pengawasan/{id}', [PengawasanController::class, 'update'])->name('admin.pengawasan.update');
         Route::delete('/pengawasan/{id}', [PengawasanController::class, 'destroy'])->name('admin.pengawasan.destroy');
+
+        // Pimpinan
+        Route::get('/pimpinan', [PimpinanController::class, 'index'])->name('admin.pimpinan.index');
+        Route::get('/pimpinan/create', [PimpinanController::class, 'create'])->name('admin.pimpinan.create');
+        Route::post('/pimpinan', [PimpinanController::class, 'store'])->name('admin.pimpinan.store');
+        Route::get('/pimpinan/{id}/edit', [PimpinanController::class, 'edit'])->name('admin.pimpinan.edit');
+        Route::put('/pimpinan/{id}', [PimpinanController::class, 'update'])->name('admin.pimpinan.update');
+        Route::delete('/pimpinan/{id}', [PimpinanController::class, 'destroy'])->name('admin.pimpinan.destroy');
 
         // User
         Route::get('/users', [UserController::class, 'index'])->name('admin.users.index');

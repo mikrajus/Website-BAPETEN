@@ -10,6 +10,7 @@ use App\Models\PostKomentar;
 use App\Models\Slider;
 use App\Models\User;
 use App\Models\Video;
+use App\Services\Admin\DashboardReportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -166,29 +167,23 @@ SVG;
     }
 
     // Halaman Dashboard CMS Admin (/webgo/dashboard)
-    public function dashboard()
+    public function dashboard(Request $request, DashboardReportService $reportService)
     {
-        $totalPost = Post::count();
-        $totalSlider = Slider::count();
-        $totalGaleri = Galeri::count();
-        $totalDokumen = DafDocumentGroup::count();
-        $totalVideo = Video::count();
-        $totalPengawasan = Pengawasan::count();
-        $totalUser = User::count();
-        $totalKomentarPending = PostKomentar::where('approved', '0')->count();
+        $availableYears = $reportService->getAvailableYears();
+        $requestedYear = (int) $request->query('tahun', 0);
+        $selectedYear = $requestedYear > 0 ? $requestedYear : ($availableYears[0] ?? (int) date('Y'));
 
-        $latestPosts = Post::with('kategori')->orderBy('id', 'desc')->take(5)->get();
+        if (! in_array($selectedYear, $availableYears, true)) {
+            array_unshift($availableYears, $selectedYear);
+            rsort($availableYears);
+        }
+
+        $chartData = $reportService->getDashboardCharts($selectedYear);
 
         return view('admin.dashboard', compact(
-            'totalPost',
-            'totalSlider',
-            'totalGaleri',
-            'totalDokumen',
-            'totalVideo',
-            'totalPengawasan',
-            'totalUser',
-            'totalKomentarPending',
-            'latestPosts'
+            'availableYears',
+            'selectedYear',
+            'chartData'
         ));
     }
 

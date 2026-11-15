@@ -1,0 +1,186 @@
+/* Halaman Profil — mengikuti desain Bener_Cobaweb (halaman Sejarah) */
+
+/* Breadcrumb */
+.page-breadcrumb {
+    background: #3b6a96;
+    color: #ffffff;
+    font-size: 12.5px;
+}
+
+.page-breadcrumb-inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+}
+
+.page-breadcrumb a {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.page-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.page-breadcrumb-sep {
+    opacity: 0.75;
+}
+
+.page-breadcrumb-current {
+    font-weight: 600;
+}
+
+/* Judul halaman tanpa latar biru */
+.profil-intro {
+    background: #f5f2ea;
+    padding: 40px 0 14px;
+}
+
+.profil-intro h1 {
+    font-size: 34px;
+    font-weight: 800;
+    color: #1f5a8c;
+    line-height: 1.25;
+    margin-bottom: 8px;
+}
+
+.profil-intro p {
+    font-size: 20px;
+    color: #2b2b2b;
+    line-height: 1.45;
+    max-width: 980px;
+}
+
+/* Tab utama berbentuk pill outline */
+.profil-tabs-bar {
+    background: #f5f2ea;
+    border: none;
+    box-shadow: none;
+}
+
+.profil-tabs-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 0 18px;
+}
+
+.profil-tabs-bar .ptab-btn {
+    padding: 8px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #ffffff;
+    color: #1f4e79;
+    border: 1.5px solid #1f4e79;
+    box-shadow: none;
+}
+
+.profil-tabs-bar .ptab-btn:hover {
+    background: #eef4fa;
+    color: #1f4e79;
+}
+
+.profil-tabs-bar .ptab-btn.active {
+    background: #1f4e79;
+    color: #ffffff;
+    border-color: #1f4e79;
+    box-shadow: none;
+}
+
+/* Area konten */
+.profil-body {
+    background: #f5f2ea;
+    padding: 0 0 48px;
+}
+
+/* Kartu konten profil */
+.profil-body .content-card {
+    background: #fdfcf8;
+    border: 1px solid #e3dccb;
+    border-radius: 12px;
+    padding: 30px 34px;
+    box-shadow: 0 4px 14px rgba(60, 45, 15, 0.06);
+}
+
+/* Konten Sejarah */
+.section-kicker {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #1e293b;
+    margin-bottom: 2px;
+}
+
+.profil-body .content-card .sejarah-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #111111;
+    margin-bottom: 8px;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.profil-body .content-card .sejarah-intro {
+    font-size: 13.5px;
+    color: #222222;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.sejarah-periods {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-left: -5px;
+    padding-left: 20px;
+    border-left: 3px solid #c2a568;
+}
+
+.sejarah-period-label {
+    display: inline-block;
+    margin-left: -5px;
+    margin-bottom: 8px;
+    padding: 6px 22px;
+    background: #ece5d5;
+    border: 1px solid #d8ceb6;
+    border-radius: 4px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #1e293b;
+}
+
+.sejarah-period-heading {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #111111;
+    margin-bottom: 4px;
+}
+
+.profil-body .content-card .sejarah-period-text {
+    font-size: 13px;
+    color: #222222;
+    line-height: 1.6;
+    text-align: justify;
+    margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+    .profil-intro h1 {
+        font-size: 26px;
+    }
+
+    .profil-intro p {
+        font-size: 16px;
+    }
+
+    .profil-body .content-card {
+        padding: 22px 18px;
+    }
+
+    .sejarah-period-label {
+        margin-left: 0;
+    }
+}

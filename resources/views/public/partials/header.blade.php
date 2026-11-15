@@ -21,11 +21,11 @@
                     {{ ($isEn ?? false) ? 'Profile' : 'Profil' }} <i class="fa fa-chevron-down"></i>
                 </a>
                 <div class="dropdown-menu">
-                    <a href="{{ route('public.profil', ['tab' => 'tentang', 'sub' => 'sejarah']) }}"><i class="fa fa-building-o"></i> {{ ($isEn ?? false) ? 'About BAPETEN' : 'Tentang BAPETEN' }}</a>
-                    <a href="{{ route('public.profil', ['tab' => 'struktur']) }}"><i class="fa fa-sitemap"></i> {{ ($isEn ?? false) ? 'Organizational Structure' : 'Struktur Organisasi' }}</a>
-                    <a href="{{ route('public.profil', ['tab' => 'ruang-lingkup']) }}"><i class="fa fa-shield"></i> {{ ($isEn ?? false) ? 'Scope of Supervision' : 'Ruang Lingkup' }}</a>
-                    <a href="{{ route('public.profil', ['tab' => 'arti-logo']) }}"><i class="fa fa-certificate"></i> {{ ($isEn ?? false) ? 'Logo Meaning' : 'Arti Logo' }}</a>
-                    <a href="{{ route('public.profil', ['tab' => 'program-prioritas']) }}"><i class="fa fa-bullseye"></i> {{ ($isEn ?? false) ? 'Priority Programs' : 'Program Prioritas' }}</a>
+                    <a href="{{ route('public.profil', ['tab' => 'tentang', 'sub' => 'sejarah']) }}">{{ ($isEn ?? false) ? 'About BAPETEN' : 'Tentang BAPETEN' }}</a>
+                    <a href="{{ route('public.profil', ['tab' => 'struktur']) }}">{{ ($isEn ?? false) ? 'Organizational Structure' : 'Struktur Organisasi' }}</a>
+                    <a href="{{ route('public.profil', ['tab' => 'ruang-lingkup']) }}">{{ ($isEn ?? false) ? 'Scope of Supervision' : 'Ruang Lingkup' }}</a>
+                    <a href="{{ route('public.profil', ['tab' => 'arti-logo']) }}">{{ ($isEn ?? false) ? 'Logo Meaning' : 'Arti Logo' }}</a>
+                    <a href="{{ route('public.profil', ['tab' => 'program-prioritas']) }}">{{ ($isEn ?? false) ? 'Priority Programs' : 'Program Prioritas' }}</a>
                 </div>
             </div>
 
@@ -34,12 +34,12 @@
                     {{ ($isEn ?? false) ? 'Public Services' : 'Layanan Publik' }} <i class="fa fa-chevron-down"></i>
                 </a>
                 <div class="dropdown-menu">
-                    <a href="{{ route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']) }}"><i class="fa fa-file-text-o"></i> {{ ($isEn ?? false) ? 'Licensing (FRZR & IBN)' : 'Perizinan (FRZR & IBN)' }}</a>
-                    <a href="{{ route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']) }}"><i class="fa fa-search"></i> {{ ($isEn ?? false) ? 'Nuclear Inspection' : 'Inspeksi Ketenaganukliran' }}</a>
-                    <a href="{{ route('public.layanan', ['tab' => 'penunjukan']) }}"><i class="fa fa-check-square-o"></i> {{ ($isEn ?? false) ? 'Testing Institution Designation' : 'Penunjukan Sertifikasi' }}</a>
-                    <a href="{{ route('public.layanan', ['tab' => 'pekerja-radiasi']) }}"><i class="fa fa-id-badge"></i> {{ ($isEn ?? false) ? 'Radiation Workers' : 'Pekerja Radiasi' }}</a>
-                    <a href="{{ route('public.layanan', ['tab' => 'petugas-ibn']) }}"><i class="fa fa-cogs"></i> {{ ($isEn ?? false) ? 'Nuclear Installation Officers' : 'Petugas IBN' }}</a>
-                    <a href="{{ route('public.layanan', ['tab' => 'sertifikasi']) }}"><i class="fa fa-award"></i> {{ ($isEn ?? false) ? 'Equipment Certification' : 'Sertifikasi' }}</a>
+                    <a href="{{ route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']) }}"></i> {{ ($isEn ?? false) ? 'Licensing (FRZR & IBN)' : 'Perizinan (FRZR & IBN)' }}</a>
+                    <a href="{{ route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']) }}">{{ ($isEn ?? false) ? 'Nuclear Inspection' : 'Inspeksi Ketenaganukliran' }}</a>
+                    <a href="{{ route('public.layanan', ['tab' => 'penunjukan']) }}">{{ ($isEn ?? false) ? 'Testing Institution Designation' : 'Penunjukan Sertifikasi' }}</a>
+                    <a href="{{ route('public.layanan', ['tab' => 'pekerja-radiasi']) }}">{{ ($isEn ?? false) ? 'Radiation Workers' : 'Pekerja Radiasi' }}</a>
+                    <a href="{{ route('public.layanan', ['tab' => 'petugas-ibn']) }}">{{ ($isEn ?? false) ? 'Nuclear Installation Officers' : 'Petugas IBN' }}</a>
+                    <a href="{{ route('public.layanan', ['tab' => 'sertifikasi']) }}">{{ ($isEn ?? false) ? 'Equipment Certification' : 'Sertifikasi' }}</a>
                 </div>
             </div>
 
@@ -64,10 +64,13 @@
         </nav>
 
         <div class="header-actions-wrap">
-            <button type="button" class="btn-emergency-header" onclick="openEmergencyModal()">
-                <span class="siren-dot"><i class="fa fa-bell"></i></span>
-                <span>{{ ($isEn ?? false) ? '24h Emergency' : 'Kedaruratan 24 Jam' }}</span>
-            </button>
+<button type="button" class="btn-emergency-header" onclick="openEmergencyModal()">
+    <span class="siren-dot"><i class="fa fa-bell"></i></span>
+    <span class="btn-text">
+        <span>{{ ($isEn ?? false) ? 'Emergency' : 'Kedaruratan' }}</span>
+        <span>{{ ($isEn ?? false) ? '24 Hours' : '24 Jam' }}</span>
+    </span>
+</button>
             <button type="button" class="mobile-menu-btn" onclick="document.getElementById('mainNav').classList.toggle('mobile-open')">
                 <i class="fa fa-bars"></i>
             </button>

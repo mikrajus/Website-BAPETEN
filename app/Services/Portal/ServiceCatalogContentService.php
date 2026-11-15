@@ -19,12 +19,12 @@ class ServiceCatalogContentService
     {
         return [
             'tabs' => [
-                'perizinan' => ['icon' => 'fa-file-text-o', 'label' => 'Perizinan'],
-                'inspeksi' => ['icon' => 'fa-search', 'label' => 'Inspeksi'],
-                'penunjukan' => ['icon' => 'fa-check-square-o', 'label' => 'Penunjukan Sertifikasi'],
-                'pekerja-radiasi' => ['icon' => 'fa-id-badge', 'label' => 'Pekerja Radiasi'],
-                'petugas-ibn' => ['icon' => 'fa-cogs', 'label' => 'Petugas IBN'],
-                'sertifikasi' => ['icon' => 'fa-certificate', 'label' => 'Sertifikasi'],
+                'perizinan' => ['label' => 'Perizinan'],
+                'inspeksi' => ['label' => 'Inspeksi'],
+                'penunjukan' => ['label' => 'Penunjukan Sertifikasi'],
+                'pekerja-radiasi' => ['label' => 'Pekerja Radiasi'],
+                'petugas-ibn' => ['label' => 'Petugas IBN'],
+                'sertifikasi' => ['label' => 'Sertifikasi'],
             ],
             'frzr_cards' => [
                 ['icon' => 'fa-stethoscope', 'title' => 'Bidang Kesehatan (Medik)', 'desc' => 'Izin pesawat sinar-X radiologi diagnostik/intervensional, CT-Scan, Mammografi, Fluoroskopi, LINAC Radioterapi, dan Brakiterapi.'],

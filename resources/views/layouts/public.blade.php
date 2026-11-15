@@ -13,8 +13,6 @@
 </head>
 <body data-locale="{{ ($isEn ?? false) ? 'en' : 'id' }}">
 
-    <div id="adhd-guide"></div>
-
     @include('public.partials.top-bar')
     @include('public.partials.header')
 
@@ -24,10 +22,12 @@
 
     @include('public.partials.footer')
     @include('public.partials.emergency-modal')
-    @include('public.partials.accessibility-widget')
 
     <script src="{{ asset('assets/js/portal-ui.js') }}"></script>
-    <script src="{{ asset('assets/js/portal-a11y-i18n.js') }}"></script>
+    <script src="{{ asset('assets/js/portal-i18n.js') }}"></script>
+    {{-- Opsional: aktifkan ResponsiveVoice dengan API key Anda dari responsivevoice.org --}}
+    {{-- <script src="https://code.responsivevoice.org/responsivevoice.js?key=YOUR_RESPONSIVEVOICE_KEY"></script> --}}
+    <script src="{{ asset('assets/js/widget-disabilitas.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

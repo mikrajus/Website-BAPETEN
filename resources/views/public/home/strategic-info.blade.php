@@ -5,31 +5,28 @@
                 <h2>{{ ($isEn ?? false) ? 'BAPETEN Strategic Information' : 'Informasi Strategis BAPETEN' }}</h2>
                 <p>{{ ($isEn ?? false) ? 'Official press release channel for nuclear regulatory supervision' : 'Kanal resmi siaran pers pengawasan ketenaganukliran' }}</p>
             </div>
-            <a href="{{ route('public.publikasi', ['kategori' => 'siaran-pers']) }}" class="btn-indeks-lengkap">
-                <span>{{ ($isEn ?? false) ? 'Complete Press Release Index' : 'Indeks Siaran Pers Lengkap' }}</span>
-                <i class="fa fa-arrow-circle-right"></i>
-            </a>
         </div>
 
         <div class="strategic-filter-row">
-            <button type="button" class="s-filter-btn active" onclick="filterStrategicSection('semua', this)">
+            <span class="s-filter-btn active">
                 {{ ($isEn ?? false) ? 'All' : 'Semua' }}
-            </button>
-            <button type="button" class="s-filter-btn" onclick="filterStrategicSection('siaran', this)">
+            </span>
+            <a href="{{ route('public.publikasi', ['kategori' => 'siaran-pers']) }}" class="s-filter-btn">
                 {{ ($isEn ?? false) ? 'Press Release' : 'Siaran Pers' }}
-            </button>
-            <button type="button" class="s-filter-btn" onclick="filterStrategicSection('berita', this)">
+            </a>
+            <a href="{{ route('public.publikasi', ['kategori' => 'berita']) }}" class="s-filter-btn">
                 {{ ($isEn ?? false) ? 'News' : 'Berita' }}
-            </button>
+            </a>
         </div>
 
-        <div class="strategic-grid" id="strategicGrid">
-            <div id="strategicLeftCol">
-                <div class="sp-col-label">{{ ($isEn ?? false) ? 'Press Release' : 'Siaran Pers' }}</div>
+        <div class="strategic-grid">
+            <div>
+                <div class="sp-col-label">
+                    <span class="sp-badge-gold">{{ $strategic['featured']['badge_category'] }}</span>
+                </div>
                 <div class="sp-featured-wrap">
                     <div class="sp-img-box">
                         <div class="sp-img-badges">
-                            <span class="sp-badge-gold">{{ $strategic['featured']['badge_category'] }}</span>
                             <span class="sp-badge-navy">{{ $strategic['featured']['badge_number'] }}</span>
                         </div>
                         <img src="{{ $strategic['featured']['image'] }}"
@@ -74,10 +71,15 @@
                         </div>
                     </div>
                 </div>
-                <div class="sp-bottom-red-bar"></div>
+                <div class="sp-bottom-index-wrap">
+                    <a href="{{ route('public.publikasi', ['kategori' => 'siaran-pers']) }}" class="btn-indeks-lengkap">
+                        <span>{{ ($isEn ?? false) ? 'Complete Press Release Index' : 'Indeks Siaran Pers Lengkap' }}</span>
+                        <i class="fa fa-arrow-circle-right"></i>
+                    </a>
+                </div>
             </div>
 
-            <div id="strategicRightCol">
+            <div>
                 <div class="bt-col-header">
                     <h3>{{ ($isEn ?? false) ? 'Latest News' : 'Berita Terkini' }}</h3>
                     <span>{{ ($isEn ?? false) ? '3 News' : '3 Berita' }}</span>

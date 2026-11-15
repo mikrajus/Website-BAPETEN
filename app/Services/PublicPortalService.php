@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Pimpinan;
 use App\Models\Post;
 use App\Models\Slider;
+use App\Models\UnitKerja;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -46,12 +48,16 @@ class PublicPortalService
         });
     }
 
-    public function getActiveSliders(int $limit = 3): Collection
+    public function getActiveSliders(?int $limit = null): Collection
     {
-        return Slider::where('is_active', 1)
-            ->orderByDesc('id')
-            ->take($limit)
-            ->get();
+        $query = Slider::where('is_active', 1)
+            ->orderByDesc('id');
+
+        if ($limit !== null && $limit > 0) {
+            $query->take($limit);
+        }
+
+        return $query->get();
     }
 
     public function getLatestNews(string $locale, int $limit = 8): Collection
@@ -176,5 +182,62 @@ class PublicPortalService
         return $related->isNotEmpty()
             ? $related
             : Post::with('kategori')->where('id', '!=', $excludePostId)->orderByDesc('id')->take($limit)->get();
+    }
+
+    public function getPimpinanList(): Collection
+    {
+        $items = Pimpinan::with('unitKerjaRel')
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+
+        return $items->sort(function (Pimpinan $a, Pimpinan $b): int {
+            $kepalaCmp = ($b->isKepalaBapeten() ? 1 : 0) <=> ($a->isKepalaBapeten() ? 1 : 0);
+            if ($kepalaCmp !== 0) {
+                return $kepalaCmp;
+            }
+
+            $unitCmp = ($a->unitKerjaRel?->urutan ?? PHP_INT_MAX) <=> ($b->unitKerjaRel?->urutan ?? PHP_INT_MAX);
+            if ($unitCmp !== 0) {
+                return $unitCmp;
+            }
+
+            $unitIdCmp = ($a->unitKerjaRel?->id ?? PHP_INT_MAX) <=> ($b->unitKerjaRel?->id ?? PHP_INT_MAX);
+            if ($unitIdCmp !== 0) {
+                return $unitIdCmp;
+            }
+
+            return ((int) $a->urutan <=> (int) $b->urutan) ?: ((int) $a->id <=> (int) $b->id);
+        })->values();
+    }
+
+    public function getUnitKerjaList(): Collection
+    {
+        return UnitKerja::with('pimpinan')
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+    }
+
+    public function getOrgChartImageUrl(): string
+    {
+        $post = Post::whereRaw('LOWER(TRIM(judul)) = ?', ['struktur organisasi bapeten'])
+            ->orderByDesc('id')
+            ->first()
+            ?? Post::where('judul', 'like', '%Struktur Organisasi BAPETEN%')
+                ->orderByDesc('id')
+                ->first();
+
+        if ($post) {
+            if (is_string($post->konten) && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $post->konten, $match)) {
+                return html_entity_decode($match[1], ENT_QUOTES, 'UTF-8');
+            }
+
+            if (is_string($post->image_news) && $post->image_news !== '') {
+                return $post->image_news_url;
+            }
+        }
+
+        return asset('assets/img/struktur-organisasi.jpeg');
     }
 }

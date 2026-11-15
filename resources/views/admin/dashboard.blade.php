@@ -1,197 +1,157 @@
-@use('App\Support\Html')
 @extends('admin.layout')
 
-@section('title', 'Dashboard')
+@section('title', 'Administrator BAPETEN.GO.ID')
+
+@section('head')
+    <style>
+        .dash-header-title {
+            font-size: 22px;
+            font-weight: 500;
+            color: #222d32;
+            margin: 0 0 12px;
+        }
+        .dash-welcome {
+            font-size: 13.5px;
+            color: #333333;
+            margin: 0 0 8px;
+        }
+        .dash-filter-form {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+        .dash-year-select {
+            height: 26px;
+            padding: 2px 6px;
+            font-size: 12.5px;
+            border: 1px solid #9ca3af;
+            border-radius: 2px;
+            background: #ffffff;
+            color: #111827;
+        }
+        .dash-search-btn {
+            height: 26px;
+            padding: 0 10px;
+            font-size: 12.5px;
+            border: 1px solid #9ca3af;
+            border-radius: 2px;
+            background: #f3f4f6;
+            color: #111827;
+            cursor: pointer;
+        }
+        .dash-search-btn:hover {
+            background: #e5e7eb;
+        }
+        .dash-chart-box {
+            background: #ffffff;
+            border: 1px solid #3c8dbc;
+            border-radius: 3px;
+            padding: 8px 12px;
+            margin-bottom: 16px;
+        }
+        .dash-chart-canvas {
+            width: 100%;
+            height: 360px;
+        }
+    </style>
+@endsection
 
 @section('content')
-        <x-admin.page-header title="Dashboard" />
+    <section class="content-header">
+        <h1 class="dash-header-title">Administrator BAPETEN.GO.ID</h1>
+    </section>
 
-        <section class="content">
-            <div class="row">
-                <div class="col-md-3 col-sm-6 col-xs-6">
-                    <div class="small-box bg-blue">
-                        <div class="inner">
-                            <h3>{{ number_format($totalPost) }}</h3>
-                            <p>Total Berita</p>
-                        </div>
-                        <div class="icon"><i class="fa fa-file-text-o"></i></div>
-                        <a href="{{ route('admin.posts.index') }}" class="small-box-footer">
-                            Lihat daftar <i class="fa fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-6 col-xs-6">
-                    <div class="small-box bg-green">
-                        <div class="inner">
-                            <h3>{{ number_format($totalSlider) }}</h3>
-                            <p>Banner Slider</p>
-                        </div>
-                        <div class="icon"><i class="fa fa-play"></i></div>
-                        <a href="{{ route('admin.sliders.index') }}" class="small-box-footer">
-                            Lihat daftar <i class="fa fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-6 col-xs-6">
-                    <div class="small-box bg-aqua">
-                        <div class="inner">
-                            <h3>{{ number_format($totalGaleri) }}</h3>
-                            <p>Album Galeri</p>
-                        </div>
-                        <div class="icon"><i class="fa fa-image"></i></div>
-                        <a href="{{ route('admin.galeri.index') }}" class="small-box-footer">
-                            Lihat daftar <i class="fa fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-6 col-xs-6">
-                    <div class="small-box bg-yellow">
-                        <div class="inner">
-                            <h3>{{ number_format($totalVideo) }}</h3>
-                            <p>Video</p>
-                        </div>
-                        <div class="icon"><i class="fa fa-video-camera"></i></div>
-                        <a href="{{ route('admin.video.index') }}" class="small-box-footer">
-                            Lihat daftar <i class="fa fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
+    <section class="content">
+        <p class="dash-welcome">Selamat datang di Halaman Administrator</p>
 
-            <div class="row">
-                <div class="col-md-3 col-sm-6 col-xs-6">
-                    <div class="small-box bg-red">
-                        <div class="inner">
-                            <h3>{{ number_format($totalKomentarPending) }}</h3>
-                            <p>Komentar Perlu Moderasi</p>
-                        </div>
-                        <div class="icon"><i class="fa fa-comments"></i></div>
-                        <a href="{{ route('admin.post-komentar.index', ['filter' => 'pending']) }}" class="small-box-footer">
-                            Moderasi <i class="fa fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-6 col-xs-6">
-                    <div class="small-box bg-maroon">
-                        <div class="inner">
-                            <h3>{{ number_format($totalPengawasan) }}</h3>
-                            <p>Data Pengawasan</p>
-                        </div>
-                        <div class="icon"><i class="fa fa-search"></i></div>
-                        <a href="{{ route('admin.pengawasan.index') }}" class="small-box-footer">
-                            Lihat daftar <i class="fa fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-6 col-xs-6">
-                    <div class="small-box bg-navy">
-                        <div class="inner">
-                            <h3>{{ number_format($totalDokumen) }}</h3>
-                            <p>Kelompok Dokumen</p>
-                        </div>
-                        <div class="icon"><i class="fa fa-file"></i></div>
-                        <a href="{{ route('admin.dokumen.index') }}" class="small-box-footer">
-                            Lihat daftar <i class="fa fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-6 col-xs-6">
-                    <div class="small-box bg-yellow">
-                        <div class="inner">
-                            <h3>{{ number_format($totalUser) }}</h3>
-                            <p>Pengguna Terdaftar</p>
-                        </div>
-                        <div class="icon"><i class="fa fa-user"></i></div>
-                        <a href="{{ route('admin.users.index') }}" class="small-box-footer">
-                            Kelola user <i class="fa fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
+        <form method="GET" action="{{ route('admin.dashboard') }}" class="dash-filter-form">
+            <select name="tahun" class="dash-year-select" aria-label="Pilih Tahun">
+                <option value="">--Pilih Tahun--</option>
+                @foreach ($availableYears as $year)
+                    <option value="{{ $year }}" {{ (int) $selectedYear === (int) $year ? 'selected' : '' }}>
+                        {{ $year }}
+                    </option>
+                @endforeach
+            </select>
+            <button type="submit" class="dash-search-btn">cari</button>
+        </form>
 
-            <div class="row">
-                <div class="col-md-8">
-                    <div class="box box-primary">
-                        <div class="box-header with-border">
-                            <h3 class="box-title"><i class="fa fa-file-text-o"></i> Berita Terbaru</h3>
-                            <div class="box-tools">
-                                <a href="{{ route('admin.posts.index') }}" class="btn btn-sm btn-flat">Lihat Semua <i class="fa fa-arrow-circle-right"></i></a>
-                            </div>
-                        </div>
-                        <div class="box-body no-padding">
-                            <div class="table-responsive">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th class="w-70">ID</th>
-                                            <th>Judul</th>
-                                            <th class="w-160">Kategori</th>
-                                            <th class="w-90 t-align-c">Status</th>
-                                            <th class="w-110 t-align-c">Tayang</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @forelse ($latestPosts as $post)
-                                            <tr>
-                                                <td><code>#{{ $post->id }}</code></td>
-                                                <td class="t-strong">{{ Html::excerpt($post->judul, 50) }}</td>
-                                                <td>{{ $post->kategori->nama_kategori ?? '-' }}</td>
-                                                <td class="t-align-c">
-                                                    @php
-                                                        $sts = $post->status->nama_status ?? '';
-                                                    @endphp
-                                                    @if ($sts === 'Publish')
-                                                        <span class="label label-success">Publish</span>
-                                                    @else
-                                                        <span class="label label-warning">{{ $sts ?: '-' }}</span>
-                                                    @endif
-                                                </td>
-                                                <td class="t-align-c">{{ $post->tgl_tayang ?? '-' }}</td>
-                                            </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="5" class="t-align-c">Belum ada berita.</td>
-                                            </tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div class="box-footer small">
-                            <span class="pull-right muted-12">5 data terbaru dari tabel <code>post</code></span>
-                        </div>
-                    </div>
-                </div>
+        <div class="dash-chart-box">
+            <div id="chartLogReport" class="dash-chart-canvas"></div>
+        </div>
 
-                <div class="col-md-4">
-                    <div class="box box-success">
-                        <div class="box-header with-border">
-                            <h3 class="box-title"><i class="fa fa-bolt"></i> Aksi Cepat</h3>
-                        </div>
-                        <div class="box-body pt-6">
-                            <div class="btn-group d-flex flex-col gap-8">
-                                <a href="{{ route('admin.posts.create') }}" class="btn btn-success btn-flat btn-block">
-                                    <i class="fa fa-plus"></i> Tambah Berita Baru
-                                </a>
-                                <a href="{{ route('admin.sliders.create') }}" class="btn btn-success btn-flat btn-block">
-                                    <i class="fa fa-plus"></i> Tambah Banner Slider
-                                </a>
-                                <a href="{{ route('admin.galeri.create') }}" class="btn btn-success btn-flat btn-block">
-                                    <i class="fa fa-plus"></i> Tambah Album Galeri
-                                </a>
-                                <a href="{{ route('admin.video.create') }}" class="btn btn-success btn-flat btn-block">
-                                    <i class="fa fa-video-camera"></i> Tambah Video
-                                </a>
-                                <a href="{{ route('admin.pengawasan.create') }}" class="btn btn-success btn-flat btn-block">
-                                    <i class="fa fa-search"></i> Tambah Data Pengawasan
-                                </a>
-                                <a href="{{ route('admin.users.create') }}" class="btn btn-success btn-flat btn-block">
-                                    <i class="fa fa-user"></i> Tambah User
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <div class="dash-chart-box">
+            <div id="chartUnitKerja" class="dash-chart-canvas"></div>
+        </div>
+    </section>
+@endsection
+
+@section('scripts')
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/exporting.js"></script>
+    <script>
+        (function () {
+            const months = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            const palette = ['#008fd5', '#50b432', '#ed561b', '#dddf00', '#24cbe5', '#64e572', '#ff9655', '#6af9c4'];
+            const selectedYear = @json($selectedYear);
+            const categorySeries = @json($chartData['categories']);
+            const unitSeries = @json($chartData['units']);
+
+            function renderMonthlyChart(containerId, titleText, series) {
+                if (typeof Highcharts === 'undefined') return;
+
+                Highcharts.chart(containerId, {
+                    chart: {
+                        type: 'column',
+                        backgroundColor: '#ffffff'
+                    },
+                    colors: palette,
+                    title: {
+                        text: titleText,
+                        style: { fontSize: '13.5px', fontWeight: 'bold', color: '#333333' }
+                    },
+                    xAxis: {
+                        categories: months,
+                        gridLineWidth: 1,
+                        gridLineColor: '#e6e6e6',
+                        labels: { style: { fontSize: '10.5px', color: '#444444' } }
+                    },
+                    yAxis: {
+                        min: 0,
+                        allowDecimals: false,
+                        title: {
+                            text: 'Nilai',
+                            style: { fontSize: '11px', color: '#444444' }
+                        },
+                        gridLineColor: '#e6e6e6'
+                    },
+                    legend: {
+                        align: 'center',
+                        verticalAlign: 'bottom',
+                        itemStyle: { fontSize: '11px', fontWeight: 'bold', color: '#333333' }
+                    },
+                    tooltip: {
+                        shared: true
+                    },
+                    plotOptions: {
+                        column: {
+                            borderWidth: 0,
+                            pointPadding: 0.12,
+                            groupPadding: 0.18
+                        }
+                    },
+                    credits: { enabled: false },
+                    exporting: { enabled: true },
+                    series: series.length ? series : [{ name: 'Tidak ada data', data: new Array(12).fill(0) }]
+                });
+            }
+
+            renderMonthlyChart('chartLogReport', 'Log Report Berita Tahun ' + selectedYear, categorySeries);
+            renderMonthlyChart('chartUnitKerja', 'Presentase Berita Unit Kerja Tahun ' + selectedYear, unitSeries);
+        })();
+    </script>
 @endsection

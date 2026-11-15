@@ -4,6 +4,10 @@ namespace App\Services\Portal;
 
 class ProfileContentService
 {
+    public function __construct(
+        private readonly ProfileAboutContentService $aboutContent
+    ) {}
+
     public function getProfilData(): array
     {
         return [
@@ -13,11 +17,10 @@ class ProfileContentService
                 'visi-misi' => 'Visi Misi',
                 'tugas-fungsi' => 'Tugas dan Fungsi',
             ],
-            'timeline' => $this->timeline(),
-            'misi' => $this->misi(),
-            'tugas_fungsi' => $this->tugasFungsi(),
-            'org_branches' => $this->orgBranches(),
-            'org_unit_list' => $this->orgUnitList(),
+            'sejarah' => $this->aboutContent->sejarah(),
+            'visi_misi' => $this->aboutContent->visiMisi(),
+            'tugas_fungsi' => $this->aboutContent->tugasFungsi(),
+            'org_units' => $this->orgUnits(),
             'ruang_lingkup' => $this->ruangLingkup(),
             'arti_logo' => $this->artiLogo(),
             'program_prioritas' => $this->programPrioritas(),
@@ -27,114 +30,180 @@ class ProfileContentService
     private function tabs(): array
     {
         return [
-            'tentang' => ['icon' => 'fa-building-o', 'label' => 'Tentang BAPETEN'],
-            'struktur' => ['icon' => 'fa-sitemap', 'label' => 'Struktur Organisasi'],
-            'ruang-lingkup' => ['icon' => 'fa-shield', 'label' => 'Ruang Lingkup'],
-            'arti-logo' => ['icon' => 'fa-certificate', 'label' => 'Arti Logo'],
-            'program-prioritas' => ['icon' => 'fa-bullseye', 'label' => 'Program Prioritas'],
+            'tentang' => ['label' => 'Tentang BAPETEN'],
+            'struktur' => ['label' => 'Struktur Organisasi'],
+            'ruang-lingkup' => ['label' => 'Ruang Lingkup'],
+            'arti-logo' => ['label' => 'Arti Logo'],
+            'program-prioritas' => ['label' => 'Program Prioritas'],
         ];
     }
 
-    private function timeline(): array
+    private function orgUnits(): array
     {
         return [
-            ['year' => '1954 — Panitia Negara Penyelidikan Radioaktivitet', 'text' => 'Pembentukan tim nasional pertama pemantau radioaktivitas lingkungan di Indonesia.'],
-            ['year' => '1964 — UU No. 31 Tahun 1964 tentang Ketentuan-Ketentuan Pokok Tenaga Atom', 'text' => 'Payung hukum awal pemanfaatan dan pengaturan tenaga atom nasional.'],
-            ['year' => '1997 — UU No. 10 Tahun 1997 tentang Ketenaganukliran', 'text' => 'Pemisahan kelembagaan antara badan pelaksana (promosi/riset) dan badan pengawas independen.'],
-            ['year' => '1998 — Berdirinya BAPETEN (Keppres No. 76 Tahun 1998)', 'text' => 'BAPETEN resmi berdiri sebagai LPND/LPNK yang bertanggung jawab langsung kepada Presiden RI.'],
-        ];
-    }
-
-    private function misi(): array
-    {
-        return [
-            ['badge' => '1', 'title' => 'Penguatan Regulasi & Standar', 'desc' => 'Menyusun dan menetapkan regulasi ketenaganukliran yang komprehensif, adaptif, dan selaras dengan standar keselamatan internasional.'],
-            ['badge' => '2', 'title' => 'Perizinan & Inspeksi Prima', 'desc' => 'Melaksanakan layanan perizinan berbasis risiko (B@LIS) dan inspeksi pengawasan yang objektif, transparan, serta tepat waktu.'],
-            ['badge' => '3', 'title' => 'Kesiapsiagaan Darurat Nuklir', 'desc' => 'Meningkatkan infrastruktur deteksi dini, keamanan sumber radioaktif, dan kesiapsiagaan tanggap darurat nuklir nasional.'],
-            ['badge' => '4', 'title' => 'Tata Kelola Birokrasi Bersih', 'desc' => 'Mewujudkan tata kelola pemerintahan yang bersih, akuntabel, dan bebas korupsi melalui pembangunan Zona Integritas WBK/WBBM.'],
-        ];
-    }
-
-    private function tugasFungsi(): array
-    {
-        return [
-            ['icon' => 'fa-gavel', 'title' => 'Perumusan Kebijakan Nasional', 'desc' => 'Perumusan kebijakan dan strategi nasional di bidang pengawasan pemanfaatan tenaga nuklir.'],
-            ['icon' => 'fa-check-square-o', 'title' => 'Penyelenggaraan Perizinan', 'desc' => 'Evaluasi keselamatan dan penerbitan izin bagi instalasi nuklir serta fasilitas radiasi di bidang medis dan industri.'],
-            ['icon' => 'fa-search', 'title' => 'Pelaksanaan Inspeksi & Penegakan', 'desc' => 'Pemeriksaan kepatuhan fasilitas terhadap syarat keselamatan radiasi dan keamanan bahan nuklir.'],
-            ['icon' => 'fa-shield', 'title' => 'Garda Aman (Safeguards)', 'desc' => 'Pelaksanaan verifikasi dan akuntansi bahan nuklir untuk memastikan pemanfaatan semata-mata bagi tujuan damai.'],
-        ];
-    }
-
-    private function orgBranches(): array
-    {
-        return [
-            [
-                'icon' => 'fa-building',
-                'title' => 'SEKRETARIAT UTAMA',
-                'units' => [
-                    ['code' => 'BIRO PIK', 'name' => 'Biro Perencanaan, Informasi & Keuangan', 'modal_role' => 'Biro Perencanaan, Informasi, dan Keuangan', 'modal_head' => 'Kepala Biro PIK', 'modal_rank' => 'Eselon II.a', 'modal_desc' => 'Koordinasi perencanaan strategis, pengelolaan anggaran, dan sistem informasi pengawasan.'],
-                    ['code' => 'BIRO BHKK', 'name' => 'Biro Hukum, Kerja Sama & Komunikasi Publik', 'modal_role' => 'Biro Hukum, Kerja Sama, dan Komunikasi Publik', 'modal_head' => 'Kepala Biro BHKK', 'modal_rank' => 'Eselon II.a', 'modal_desc' => 'Penyusunan produk hukum, hubungan internasional, dan kehumasan BAPETEN.'],
-                    ['code' => 'BIRO BOU', 'name' => 'Biro Organisasi dan Umum', 'modal_role' => 'Biro Organisasi dan Umum', 'modal_head' => 'Kepala Biro BOU', 'modal_rank' => 'Eselon II.a', 'modal_desc' => 'Pengelolaan SDM aparatur, tata laksana organisasi, dan layanan umum.'],
-                ],
-            ],
-            [
-                'icon' => 'fa-check-circle',
-                'title' => 'DEPUTI PERIZINAN & INSPEKSI',
-                'units' => [
-                    ['code' => 'DIREKTORAT DPFRZR', 'name' => 'Direktorat Perizinan Fasilitas Radiasi & Zat Radioaktif', 'modal_role' => 'Direktorat Perizinan FRZR (DPFRZR)', 'modal_head' => 'Direktur DPFRZR', 'modal_rank' => 'Eselon II.a', 'modal_desc' => 'Pelayanan perizinan fasilitas radiasi dan zat radioaktif bidang kesehatan dan industri.'],
-                    ['code' => 'DIREKTORAT DPIBN', 'name' => 'Direktorat Perizinan Instalasi & Bahan Nuklir', 'modal_role' => 'Direktorat Perizinan IBN (DPIBN)', 'modal_head' => 'Direktur DPIBN', 'modal_rank' => 'Eselon II.a', 'modal_desc' => 'Evaluasi dan perizinan tapak, konstruksi, komisioning, dan operasi instalasi nuklir.'],
-                    ['code' => 'DIREKTORAT INSPEKSI', 'name' => 'Direktorat Inspeksi FRZR & IBN', 'modal_role' => 'Direktorat Inspeksi FRZR & IBN', 'modal_head' => 'Direktur Inspeksi', 'modal_rank' => 'Eselon II.a', 'modal_desc' => 'Inspeksi keselamatan radiasi, pengamanan sumber radioaktif, dan verifikasi safeguards.'],
-                ],
-            ],
-            [
-                'icon' => 'fa-flask',
-                'title' => 'DEPUTI PENGKAJIAN KESELAMATAN',
-                'units' => [
-                    ['code' => 'DIREKTORAT PENGATURAN', 'name' => 'Direktorat Pengaturan Fasilitas Radiasi & Instalasi Nuklir', 'modal_role' => 'Direktorat Pengaturan Pengawasan (DP2FRZR & DP2IBN)', 'modal_head' => 'Direktur Pengaturan', 'modal_rank' => 'Eselon II.a', 'modal_desc' => 'Perumusan peraturan Badan (Perba) dan standar keselamatan ketenaganukliran.'],
-                    ['code' => 'DIREKTORAT DKKN', 'name' => 'Direktorat Keteknikan & Kesiapsiagaan Nuklir', 'modal_role' => 'Direktorat Keteknikan dan Kesiapsiagaan Nuklir (DKKN)', 'modal_head' => 'Direktur DKKN', 'modal_rank' => 'Eselon II.a', 'modal_desc' => 'Pengelolaan pusat tanggap darurat nuklir nasional (NDSC) dan portal deteksi radiasi RPM.'],
-                    ['code' => 'PUSAT PENGKAJIAN', 'name' => 'Pusat Pengkajian Sistem & Teknologi Pengawasan', 'modal_role' => 'Pusat Pengkajian (P2STPIBN & P2STPFRZR)', 'modal_head' => 'Kepala Pusat Pengkajian', 'modal_rank' => 'Eselon II.a', 'modal_desc' => 'Pengkajian ilmiah dan teknis keselamatan reaktor, limbah radioaktif, dan paparan radiasi.'],
-                ],
-            ],
-        ];
-    }
-
-    private function orgUnitList(): array
-    {
-        return [
-            ['icon' => 'fa-user-tie', 'title' => 'Sekretariat Utama', 'desc' => 'Koordinasi Administrasi, Hukum, Perencanaan & SDM', 'modal_role' => 'Sekretariat Utama', 'modal_head' => 'Sekretaris Utama BAPETEN', 'modal_rank' => 'Eselon I.a', 'modal_desc' => 'Koordinasi pelaksanaan tugas, pembinaan, dan pemberian dukungan administrasi kepada seluruh unit organisasi di lingkungan BAPETEN.'],
-            ['icon' => 'fa-check', 'title' => 'Deputi Bidang Perizinan dan Inspeksi', 'desc' => 'DPFRZR, DPIBN, Direktorat Inspeksi FRZR & IBN', 'modal_role' => 'Deputi Bidang Perizinan dan Inspeksi', 'modal_head' => 'Deputi Perizinan & Inspeksi', 'modal_rank' => 'Eselon I.a', 'modal_desc' => 'Perumusan dan pelaksanaan kebijakan di bidang perizinan dan inspeksi instalasi nuklir serta fasilitas radiasi.'],
-            ['icon' => 'fa-flask', 'title' => 'Deputi Bidang Pengkajian Keselamatan Nuklir', 'desc' => 'P2STPIBN, P2STPFRZR, DP2IBN, DP2FRZR, DKKN', 'modal_role' => 'Deputi Bidang Pengkajian Keselamatan Nuklir', 'modal_head' => 'Deputi Pengkajian Keselamatan Nuklir', 'modal_rank' => 'Eselon I.a', 'modal_desc' => 'Penyelenggaraan pengkajian ilmiah, perumusan regulasi, dan kesiapsiagaan darurat nuklir.'],
-            ['icon' => 'fa-graduation-cap', 'title' => 'Inspektorat & Balai Pendidikan dan Pelatihan', 'desc' => 'Pengawasan Intern & Pengembangan Kompetensi SDM', 'modal_role' => 'Inspektorat & Balai Diklat', 'modal_head' => 'Inspektur & Kepala BDL', 'modal_rank' => 'Eselon II.a', 'modal_desc' => 'Pengawasan intern akuntabilitas kinerja serta penyelenggaraan pendidikan dan pelatihan ketenaganukliran.'],
+            ['code' => 'PIMPINAN', 'name' => 'Kepala BAPETEN', 'parent' => 'Pimpinan Tertinggi', 'duty' => 'Memimpin pelaksanaan tugas dan fungsi pengawasan tenaga nuklir nasional secara keseluruhan.'],
+            ['code' => 'SETAMA', 'name' => 'Sekretariat Utama', 'parent' => 'Kepala BAPETEN', 'duty' => 'Koordinasi pelaksanaan tugas, pembinaan, dan pemberian dukungan administrasi kepada seluruh unit organisasi.'],
+            ['code' => 'BIRO PIK', 'name' => 'Biro Perencanaan, Informasi, dan Keuangan', 'parent' => 'Sekretariat Utama', 'duty' => 'Koordinasi perencanaan strategis, pengelolaan anggaran, dan sistem informasi pengawasan.'],
+            ['code' => 'BIRO BHKK', 'name' => 'Biro Hukum, Kerja Sama, dan Komunikasi Publik', 'parent' => 'Sekretariat Utama', 'duty' => 'Penyusunan produk hukum, hubungan internasional, layanan informasi publik (PPID), dan kehumasan.'],
+            ['code' => 'BIRO BOU', 'name' => 'Biro Organisasi dan Umum', 'parent' => 'Sekretariat Utama', 'duty' => 'Pengelolaan SDM aparatur, tata laksana organisasi, kearsipan, dan layanan umum.'],
+            ['code' => 'DEPUTI PI', 'name' => 'Deputi Bidang Perizinan dan Inspeksi', 'parent' => 'Kepala BAPETEN', 'duty' => 'Perumusan dan pelaksanaan kebijakan di bidang perizinan serta inspeksi fasilitas radiasi dan instalasi nuklir.'],
+            ['code' => 'DPFRZR', 'name' => 'Direktorat Perizinan Fasilitas Radiasi dan Zat Radioaktif', 'parent' => 'Deputi Perizinan & Inspeksi', 'duty' => 'Pelayanan evaluasi dan penerbitan izin fasilitas radiasi serta zat radioaktif bidang kesehatan dan industri.'],
+            ['code' => 'DPIBN', 'name' => 'Direktorat Perizinan Instalasi dan Bahan Nuklir', 'parent' => 'Deputi Perizinan & Inspeksi', 'duty' => 'Evaluasi dan perizinan tapak, konstruksi, komisioning, operasi, dan dekomisioning instalasi nuklir.'],
+            ['code' => 'DIFRZR / DIIBN', 'name' => 'Direktorat Inspeksi Fasilitas Radiasi dan Instalasi Nuklir', 'parent' => 'Deputi Perizinan & Inspeksi', 'duty' => 'Pemeriksaan keselamatan radiasi, pengamanan sumber radioaktif, dan verifikasi safeguards.'],
+            ['code' => 'DEPUTI PKN', 'name' => 'Deputi Bidang Pengkajian Keselamatan Nuklir', 'parent' => 'Kepala BAPETEN', 'duty' => 'Penyelenggaraan pengkajian ilmiah keselamatan nuklir, penyusunan peraturan, dan kesiapsiagaan darurat.'],
+            ['code' => 'DP2FRZR / DP2IBN', 'name' => 'Direktorat Pengaturan Pengawasan Fasilitas Radiasi & Instalasi Nuklir', 'parent' => 'Deputi Pengkajian Keselamatan Nuklir', 'duty' => 'Perumusan peraturan Badan (Perba) dan standar keselamatan ketenaganukliran.'],
+            ['code' => 'DKKN', 'name' => 'Direktorat Keteknikan dan Kesiapsiagaan Nuklir', 'parent' => 'Deputi Pengkajian Keselamatan Nuklir', 'duty' => 'Pengelolaan pusat tanggap darurat nuklir nasional (NDSC) dan jaringan deteksi radiasi RPM / I-CoNSEP.'],
+            ['code' => 'P2STPIBN / P2STPFRZR', 'name' => 'Pusat Pengkajian Sistem dan Teknologi Pengawasan', 'parent' => 'Deputi Pengkajian Keselamatan Nuklir', 'duty' => 'Pengkajian ilmiah dan teknis keselamatan reaktor, limbah radioaktif, serta proteksi paparan radiasi.'],
+            ['code' => 'INSPEKTORAT', 'name' => 'Inspektorat BAPETEN', 'parent' => 'Kepala BAPETEN', 'duty' => 'Pelaksanaan pengawasan intern terhadap kinerja dan akuntabilitas pengelolaan organisasi.'],
+            ['code' => 'BDL', 'name' => 'Balai Pendidikan dan Pelatihan', 'parent' => 'Sekretariat Utama', 'duty' => 'Penyelenggaraan pendidikan dan pelatihan peningkatan kompetensi SDM pengawasan ketenaganukliran.'],
         ];
     }
 
     private function ruangLingkup(): array
     {
         return [
-            ['title' => '1. PERATURAN (REGULASI)', 'desc' => 'Penyusunan Peraturan Pemerintah dan Peraturan BAPETEN (Perba) mengenai keselamatan radiasi, keamanan zat radioaktif, pertanggungjawaban kerugian nuklir, serta pengelolaan limbah radioaktif.'],
-            ['title' => '2. PERIZINAN (LICENSING)', 'desc' => 'Setiap pemanfaatan tenaga nuklir wajib memiliki izin BAPETEN melalui evaluasi keselamatan yang ketat dan sertifikasi kompetensi bagi Petugas Proteksi Radiasi (PPR) serta pekerja radiasi.'],
-            ['title' => '3. INSPEKSI (INSPECTION)', 'desc' => 'Pemeriksaan berkala maupun sewaktu-waktu oleh Inspektur Keselamatan Nuklir untuk memastikan pemegang izin mematuhi seluruh persyaratan keselamatan, keamanan, dan safeguards.'],
+            [
+                'heading' => 'LINGKUP KEGIATAN',
+                'intro' => 'Undang-Undang Nomor 10 Tahun 1997 tentang Ketenaganukliran mengamanatkan pelaksanaan pengawasan terhadap pemanfaatan tenaga nuklir untuk menjamin keselamatan dan keamanan, serta melindungi pekerja, masyarakat, dan lingkungan hidup. Pengawasan tersebut dilaksanakan oleh Badan Pengawas Tenaga Nuklir (BAPETEN) melalui tiga fungsi utama, yaitu pembuatan peraturan, perizinan, dan inspeksi.',
+                'items' => [
+                    [
+                        'title' => 'Pembuatan Peranturan',
+                        'paragraphs' => [
+                            'BAPETEN menyusun dan menetapkan ketentuan di bidang keselamatan dan keamanan pemanfaatan tenaga nuklir sesuai dengan kewenangannya. Penyusunan regulasi dilakukan untuk memastikan bahwa setiap kegiatan pemanfaatan tenaga nuklir memenuhi persyaratan keselamatan, keamanan, dan proteksi radiasi. Dalam pelaksanaannya, BAPETEN juga berperan dalam proses pembentukan peraturan perundang-undangan terkait ketenaganukliran sesuai dengan ketentuan yang berlaku.',
+                        ],
+                    ],
+                    [
+                        'title' => 'Perizinan',
+                        'paragraphs' => [
+                            'Setiap pemanfaatan tenaga nuklir yang diwajibkan memiliki izin harus memperoleh perizinan dari BAPETEN sesuai dengan ketentuan peraturan perundang-undangan. Proses perizinan bertujuan memastikan bahwa pemanfaatan tenaga nuklir dilakukan oleh pihak yang memenuhi persyaratan keselamatan dan memiliki kompetensi serta sarana yang sesuai.',
+                            'BAPETEN juga terus meningkatkan kesadaran dan kepatuhan masyarakat serta pengguna tenaga nuklir terhadap ketentuan perizinan, termasuk kewajiban yang berkaitan dengan penggunaan sumber radiasi pengion dan peralatan yang memanfaatkan tenaga nuklir.',
+                        ],
+                    ],
+                    [
+                        'title' => 'Inspeksi',
+                        'paragraphs' => [
+                            'BAPETEN melaksanakan inspeksi untuk memastikan kepatuhan pemegang izin terhadap peraturan keselamatan dan persyaratan yang ditetapkan dalam izin. Kegiatan inspeksi mencakup pemeriksaan terhadap aspek keselamatan, fasilitas, peralatan, sumber radiasi, serta pelaksanaan prosedur dan ketentuan proteksi radiasi.',
+                            'Melalui inspeksi, BAPETEN mengidentifikasi potensi ketidaksesuaian dan memastikan bahwa tindakan perbaikan yang diperlukan dilaksanakan guna menjaga keselamatan dalam pemanfaatan tenaga nuklir.',
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'heading' => 'KEGIATAN PENUNJANG PENGAWASAN',
+                'intro' => 'Selain melaksanakan tiga fungsi utama pengawasan, BAPETEN melakukan sejumlah kegiatan penunjang untuk memperkuat efektivitas pengawasan dan memastikan penerapan ketentuan keselamatan secara berkelanjutan.',
+                'items' => [
+                    [
+                        'title' => 'Penegakan Peraturan',
+                        'paragraphs' => [
+                            'BAPETEN melaksanakan penegakan peraturan terhadap pelanggaran ketentuan di bidang ketenaganukliran sesuai dengan kewenangan dan peraturan perundang-undangan yang berlaku. Penegakan peraturan bertujuan meningkatkan kepatuhan pemegang izin, mencegah terulangnya pelanggaran, serta melindungi pekerja, masyarakat, dan lingkungan dari potensi bahaya radiasi maupun risiko pemanfaatan tenaga nuklir.',
+                        ],
+                    ],
+                    [
+                        'title' => 'Pengkajian Sistem Pengawasan',
+                        'paragraphs' => [
+                            'BAPETEN secara berkelanjutan melakukan pengkajian dan evaluasi terhadap sistem pengawasan, yang meliputi aspek peraturan, perizinan, dan inspeksi. Kegiatan ini bertujuan mengidentifikasi kebutuhan penyempurnaan kebijakan, meningkatkan efektivitas pelaksanaan pengawasan, serta memastikan sistem pengawasan tetap relevan dengan perkembangan ilmu pengetahuan, teknologi, dan praktik keselamatan nuklir.',
+                        ],
+                    ],
+                    [
+                        'title' => 'Kesiapsiagaan Nuklir',
+                        'paragraphs' => [
+                            'BAPETEN mengembangkan dan melaksanakan kesiapsiagaan nuklir untuk mengantisipasi serta merespons kedaruratan nuklir dan radiologis. Dalam menghadapi kejadian tersebut, BAPETEN berkoordinasi dengan instansi terkait untuk mendukung penilaian situasi, pemantauan radiasi, penyampaian informasi teknis, dan pelaksanaan langkah penanggulangan sesuai dengan kewenangannya.',
+                            'Upaya kesiapsiagaan ini bertujuan meminimalkan dampak kedaruratan terhadap pekerja, masyarakat, dan lingkungan, sekaligus mendukung pelaksanaan respons yang cepat, terkoordinasi, dan efektif.',
+                        ],
+                    ],
+                ],
+            ],
         ];
     }
 
     private function artiLogo(): array
     {
         return [
-            ['badge' => 'A', 'tone' => 'badge-tone-amber', 'title' => 'Lintasan Orbit Elektron & Inti Atom', 'desc' => 'Melambangkan ilmu pengetahuan dan teknologi ketenaganukliran yang diawasi secara presisi demi kesejahteraan bangsa.'],
-            ['badge' => 'B', 'tone' => 'badge-tone-navy', 'title' => 'Perisai Lingkaran Pelindung', 'desc' => 'Melambangkan fungsi perlindungan terhadap pekerja, masyarakat, dan lingkungan hidup dari potensi bahaya radiasi.'],
-            ['badge' => 'C', 'tone' => 'badge-tone-blue', 'title' => 'Warna Biru Tua (Navy)', 'desc' => 'Melambangkan kedalaman ilmu pengetahuan, kewibawaan institusi, ketenangan, dan keandalan pengawasan.'],
-            ['badge' => 'D', 'tone' => 'badge-tone-gold', 'title' => 'Warna Kuning Emas & Putih', 'desc' => 'Melambangkan keluhuran pengabdian, integritas moral yang bersih (WBK/WBBM), dan energi yang bermanfaat.'],
+            [
+                'title' => 'GARUDA PANCASILA',
+                'desc' => 'Garuda Pancasila merupakan lambang negara Republik Indonesia yang menegaskan kedudukan BAPETEN sebagai lembaga pemerintah yang menjalankan tugas pengawasan pemanfaatan tenaga nuklir sesuai dengan peraturan perundang-undangan.',
+            ],
+            [
+                'title' => 'WARNA DASAR PUTIH',
+                'desc' => 'Warna putih melambangkan kesucian, ketulusan, dan integritas. Warna ini mencerminkan komitmen BAPETEN untuk melaksanakan tugas pengawasan secara independen, objektif, dan profesional.',
+            ],
+            [
+                'title' => 'LINGKARAN WARNA HITAM',
+                'desc' => 'Warna hitam melambangkan ketegasan, kewibawaan, dan profesionalisme. Lingkaran ini merepresentasikan karakter pengawasan BAPETEN yang bersifat cross-cutting, yaitu mencakup berbagai sektor pemanfaatan tenaga nuklir, mulai dari industri, kesehatan, dan lingkungan hingga pertahanan.',
+            ],
+            [
+                'title' => 'LINGKARAN GANDA',
+                'desc' => 'Merupakan paduan antara makro dan mikro kosmos yaitu lingkaran kecil melambangkan individu yang profesional dan lingkaran besar melambangkan lembaga sebagai satu kesatuan siklus yang harus sejalan. Sekaligus lingkaran merupakan pelindung negara dari penyimpangan dan penyalahgunaan dari pemanfaatan radioaktif di Indonesia.',
+            ],
+            [
+                'title' => 'INTI ATOM',
+                'desc' => 'Inti atom merupakan simbol utama bidang ketenaganukliran yang menjadi objek pengawasan BAPETEN. Simbol ini merepresentasikan tanggung jawab BAPETEN dalam mengawasi pemanfaatan tenaga nuklir agar memenuhi ketentuan keselamatan, keamanan, dan proteksi radiasi demi melindungi pekerja, masyarakat, dan lingkungan hidup.',
+            ],
         ];
     }
 
     private function programPrioritas(): array
     {
         return [
-            ['badge' => '01', 'title' => 'Kesiapan Pengawasan PLTN Pertama Indonesia', 'desc' => 'Penyempurnaan regulasi tapak, desain, dan konstruksi Pembangkit Listrik Tenaga Nuklir (PLTN) termasuk Small Modular Reactor (SMR).'],
-            ['badge' => '02', 'title' => 'Modernisasi Sistem Perizinan Terintegrasi B@LIS 2.5', 'desc' => 'Integrasi penuh perizinan berbasis risiko dengan sistem OSS Kementerian Investasi/BKPM untuk kemudahan berusaha yang tetap menjamin keselamatan.'],
-            ['badge' => '03', 'title' => 'Jaringan Deteksi Radiasi Nasional (RPM & I-CoNSEP)', 'desc' => 'Pemasangan dan pemeliharaan Radiation Portal Monitor di pelabuhan utama serta pemantauan radiasi lingkungan secara waktu nyata (real-time).'],
-            ['badge' => '04', 'title' => 'Pengawasan Fasilitas Radioterapi & Kedokteran Nuklir', 'desc' => 'Percepatan evaluasi keselamatan untuk mendukung pemerataan layanan rumah sakit rujukan kanker di seluruh provinsi Indonesia.'],
+            'title' => 'Program Prioritas BAPETEN',
+            'subtitle' => 'Arah kebijakan dan program prioritas BAPETEN diselaraskan dengan Rencana Pembangunan Jangka Menengah Nasional (RPJMN 2025–2029) dan Rencana Kerja Pemerintah (RKP).',
+            'arah_kebijakan' => [
+                [
+                    'title' => 'PENINGKATAN SISTEM PENGAWASAN PEMANFAATAN TENAGA NUKLIR YANG MENDUKUNG INVESTASI',
+                    'desc' => 'Memperkuat sistem pengawasan tenaga nuklir yang efektif, transparan, dan memberikan kepastian bagi investasi.',
+                    'full' => false,
+                ],
+                [
+                    'title' => 'PEMBANGUNAN SISTEM PENGAWASAN DALAM RANGKA MENYONGSONG PLTN DI INDONESIA',
+                    'desc' => 'Membangun sistem pengawasan yang andal untuk mendukung rencana pembangunan dan pengoperasian PLTN di Indonesia.',
+                    'full' => false,
+                ],
+                [
+                    'title' => 'PENINGKATAN SISTEM PENGELOLAAN SUMBER RADIASI PENGION BIDANG KESEHATAN DAN INDUSTRI',
+                    'desc' => 'Meningkatkan pengawasan pemanfaatan sumber radiasi pengion di sektor kesehatan dan industri untuk menjamin keselamatan dan keamanan.',
+                    'full' => false,
+                ],
+                [
+                    'title' => 'PENINGKATAN SISTEM PEMANTAUAN LINGKUNGAN, KEAMANAN, DAN KESIAPSIAGAAN NUKLIR NASIONAL',
+                    'desc' => 'Memperkuat pemantauan lingkungan, keamanan, dan kesiapsiagaan nuklir guna mengantisipasi serta menanggulangi kedaruratan nuklir dan radiologis.',
+                    'full' => false,
+                ],
+                [
+                    'title' => 'PELAKSANAAN REFORMASI BIROKRASI BERKELANJUTAN',
+                    'desc' => 'Mewujudkan tata kelola kelembagaan yang efektif, akuntabel, profesional, dan berorientasi pada peningkatan kualitas pelayanan publik.',
+                    'full' => true,
+                ],
+            ],
+            'prioritas_nasional' => [
+                [
+                    'title' => 'PRIORITAS NASIONAL 2',
+                    'intro' => 'Dukungan terhadap Prioritas Nasional 2 diwujudkan melalui dua fokus utama:',
+                    'items' => [
+                        [
+                            'title' => 'Pengembangan Energi Bersih melalui Tenaga Nuklir',
+                            'desc' => 'Menyiapkan regulasi, kebijakan, sistem informasi dan pengawasan, sumber daya manusia, teknologi, serta infrastruktur untuk mendukung pembangunan dan pengoperasian PLTN di Indonesia.',
+                        ],
+                        [
+                            'title' => 'Penguatan Pengelolaan Limbah B3 dan Zat Radioaktif',
+                            'desc' => 'Menyempurnakan regulasi dan sistem pengelolaan limbah radioaktif sesuai perkembangan teknologi dan kondisi terkini, sekaligus mendorong penyelesaian permasalahan limbah radioaktif tak bertuan.',
+                        ],
+                    ],
+                ],
+                [
+                    'title' => 'PRIORITAS NASIONAL 4',
+                    'intro' => 'Dukungan terhadap Prioritas Nasional 4 difokuskan pada optimalisasi pemanfaatan ilmu pengetahuan, teknologi, dan inovasi, khususnya di bidang ketenaganukliran, melalui dua aspek berikut:',
+                    'items' => [
+                        [
+                            'title' => 'Penguatan Pengawasan Pemanfaatan Tenaga Nuklir',
+                            'desc' => 'Mengoptimalkan penyusunan regulasi, perizinan, dan inspeksi untuk memastikan pemanfaatan tenaga nuklir yang aman dan damai di sektor kesehatan, industri, penelitian, serta instalasi dan bahan nuklir di seluruh wilayah Indonesia.',
+                        ],
+                        [
+                            'title' => 'Peningkatan Pengawasan Tenaga Nuklir di Bidang Kesehatan',
+                            'desc' => 'Memperkuat pengawasan perizinan dan inspeksi terhadap fasilitas, bahan, instalasi, serta petugas di bidang radiologi, kedokteran nuklir, dan radioterapi guna mendukung peningkatan kualitas pelayanan kesehatan, termasuk di daerah terpencil dan sulit dijangkau.',
+                        ],
+                    ],
+                ],
+            ],
         ];
     }
 }
-

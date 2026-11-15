@@ -1,50 +1,77 @@
 <div class="tab-pane {{ $tab === 'ruang-lingkup' ? 'active' : '' }}" id="pane-ruang-lingkup">
-    <div class="content-card">
-        <h2>Ruang Lingkup Pengawasan BAPETEN</h2>
-        <p>
-            Sesuai Undang-Undang Nomor 10 Tahun 1997 tentang Ketenaganukliran, pengawasan BAPETEN dilaksanakan melalui <strong>3 Pilar Utama Pengawasan</strong> terhadap seluruh instalasi nuklir, fasilitas radiasi kesehatan (radiodiagnostik, radioterapi, kedokteran nuklir), serta fasilitas radiasi industri dan penelitian:
-        </p>
-        <div class="org-branches-grid mt-24">
-            @foreach($profilData['ruang_lingkup'] as $pilar)
-                <div class="org-branch-col">
-                    <div class="org-branch-title">{{ $pilar['title'] }}</div>
-                    <p class="pilar-desc">{{ $pilar['desc'] }}</p>
-                </div>
-            @endforeach
-        </div>
+    <div class="content-card rl-card">
+        @foreach($profilData['ruang_lingkup'] as $section)
+            <section class="rl-section">
+                <h2 class="rl-heading">{{ $section['heading'] }}</h2>
+                <p class="rl-intro">{{ $section['intro'] }}</p>
+
+                @foreach($section['items'] as $item)
+                    <div class="rl-item">
+                        <h3 class="rl-subheading">{{ $item['title'] }}</h3>
+                        @foreach($item['paragraphs'] as $paragraph)
+                            <p class="rl-paragraph">{{ $paragraph }}</p>
+                        @endforeach
+                    </div>
+                @endforeach
+            </section>
+        @endforeach
     </div>
 </div>
 
 <div class="tab-pane {{ $tab === 'arti-logo' ? 'active' : '' }}" id="pane-arti-logo">
-    <div class="content-card">
-        <h2>Makna &amp; Filosofi Lambang BAPETEN</h2>
-        <div class="logo-philosophy-head">
-            <div class="logo-preview-frame">
-                <img src="{{ asset('assets/img/logo_bapeten.jpg') }}" alt="Lambang BAPETEN" class="logo-preview-img">
+    <div class="content-card logo-outer-card">
+        <div class="logo-meaning-layout">
+            <div class="logo-showcase-card">
+                <img src="{{ asset('assets/img/logo_bapeten.jpg') }}" alt="Lambang BAPETEN" class="logo-showcase-img">
+                <div class="logo-showcase-caption">BADAN PENGAWAS<br>TENAGA NUKLIR</div>
             </div>
-            <div class="logo-philosophy-intro">
-                <p>
-                    Lambang BAPETEN merepresentasikan keteguhan, kewaspadaan, dan profesionalisme dalam mengawasi pemanfaatan tenaga nuklir di seluruh wilayah Negara Kesatuan Republik Indonesia.
-                </p>
+
+            <div class="logo-meaning-stack">
+                @foreach($profilData['arti_logo'] as $logo)
+                    <div class="logo-meaning-card">
+                        <h3 class="logo-meaning-title">{{ $logo['title'] }}</h3>
+                        <p class="logo-meaning-desc">{{ $logo['desc'] }}</p>
+                    </div>
+                @endforeach
             </div>
-        </div>
-        <div class="misi-list">
-            @foreach($profilData['arti_logo'] as $logo)
-                <x-public.info-card :badge="$logo['badge']" :tone="$logo['tone']" :title="$logo['title']" :desc="$logo['desc']" />
-            @endforeach
         </div>
     </div>
 </div>
 
 <div class="tab-pane {{ $tab === 'program-prioritas' ? 'active' : '' }}" id="pane-program-prioritas">
-    <div class="content-card">
-        <h2>Program Prioritas Strategis BAPETEN</h2>
-        <p>Program strategis BAPETEN disusun untuk mendukung Rencana Pembangunan Jangka Menengah Nasional (RPJMN) dan kesiapan infrastruktur pengawasan nuklir masa depan:</p>
-        <div class="misi-list mt-20">
-            @foreach($profilData['program_prioritas'] as $prog)
-                <x-public.info-card :badge="$prog['badge']" :title="$prog['title']" :desc="$prog['desc']" />
+    <div class="content-card pp-outer-card">
+        @php($pp = $profilData['program_prioritas'])
+        <h2 class="pp-main-title">{{ $pp['title'] }}</h2>
+        <p class="pp-subtitle">{{ $pp['subtitle'] }}</p>
+
+        <div class="pp-section-label">I. ARAH KEBIJAKAN BAPETEN</div>
+        <div class="pp-policy-grid">
+            @foreach($pp['arah_kebijakan'] as $policy)
+                <div class="pp-policy-card {{ $policy['full'] ? 'pp-card-full' : '' }}">
+                    <h3 class="pp-policy-title">{{ $policy['title'] }}</h3>
+                    <p class="pp-policy-desc">{{ $policy['desc'] }}</p>
+                </div>
             @endforeach
         </div>
+
+        <div class="pp-section-label pp-section-label-spaced">II. KONTRIBUSI PADA AGENDA PRIORITAS NASIONAL</div>
+        <div class="pp-national-grid">
+            @foreach($pp['prioritas_nasional'] as $pn)
+                <div class="pp-national-card">
+                    <h3 class="pp-national-title">{{ $pn['title'] }}</h3>
+                    <p class="pp-national-intro">{{ $pn['intro'] }}</p>
+
+                    @foreach($pn['items'] as $focus)
+                        <div class="pp-focus-item">
+                            <div class="pp-focus-title">{{ $focus['title'] }}</div>
+                            <p class="pp-focus-desc">{{ $focus['desc'] }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+
+        <div class="pp-source-note">Sumber:</div>
     </div>
 </div>
 
