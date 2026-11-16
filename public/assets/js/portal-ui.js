@@ -82,6 +82,13 @@ function switchSubTab(subName, btn) {
 
 function switchLayananTab(tabName, btn) {
     activateTabGroup('.ltab-btn', '.l-pane', 'lpane-' + tabName, btn);
+    if (btn) {
+        const label = btn.dataset.tabLabel || btn.textContent.trim();
+        const current = document.getElementById('breadcrumbCurrent');
+        const kicker = document.getElementById('layananKickerCurrent');
+        if (current) current.textContent = label;
+        if (kicker) kicker.textContent = label.toUpperCase();
+    }
 }
 
 function switchIcTab(name, btn) {
@@ -89,7 +96,7 @@ function switchIcTab(name, btn) {
 }
 
 function switchPerizinanSub(subName, btn) {
-    document.querySelectorAll('#lpane-perizinan .subnav-btn').forEach(function (b) { b.classList.remove('active'); });
+    document.querySelectorAll('#lpane-perizinan .lp-sub-pill, #lpane-perizinan .subnav-btn').forEach(function (b) { b.classList.remove('active'); });
     if (btn) btn.classList.add('active');
     const frzr = document.getElementById('perizinan-sub-frzr');
     const ibn = document.getElementById('perizinan-sub-ibn');

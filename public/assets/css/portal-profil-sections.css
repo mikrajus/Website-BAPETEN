@@ -304,7 +304,7 @@
 }
 
 .profil-body .content-card .pp-main-title {
-    font-size: 27px;
+    font-size: 30px;
     font-weight: 800;
     color: #0b467a;
     margin-bottom: 4px;
@@ -313,14 +313,14 @@
 }
 
 .profil-body .content-card .pp-subtitle {
-    font-size: 12.5px;
+    font-size: 12px;
     color: #0b467a;
     line-height: 1.5;
     margin-bottom: 20px;
 }
 
 .pp-section-label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 800;
     color: #0b467a;
     text-transform: uppercase;
@@ -353,7 +353,7 @@
 
 .profil-body .content-card .pp-policy-title,
 .profil-body .content-card .pp-national-title {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 800;
     color: #0b467a;
     text-transform: uppercase;
@@ -361,10 +361,16 @@
     margin-bottom: 6px;
 }
 
-.profil-body .content-card .pp-policy-desc,
+.profil-body .content-card .pp-policy-desc {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #1f2937;
+    margin-bottom: 0;
+}
+
 .profil-body .content-card .pp-national-intro,
 .profil-body .content-card .pp-focus-desc {
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 1.5;
     color: #1f2937;
     margin-bottom: 0;
