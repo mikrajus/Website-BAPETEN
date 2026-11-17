@@ -1,21 +1,4 @@
-/**
- * ==============================================================================
- * BAPETEN Public Portal - Modul Struktur Organisasi & Profil Pimpinan
- * File: portal-organisasi.css
- * ------------------------------------------------------------------------------
- * Daftar Isi:
- * 1. Bilah Filter, Pencarian & Sakelar Mode Tampilan (Bagan vs Daftar)
- * 2. Grid Kartu Unit Kerja Organisasi (ID/EN Title, Nama Pejabat, Tombol Profil)
- * 3. Cabang Unit Organisasi (Branches Grid)
- * 4. Seksi Jajaran Pimpinan BAPETEN (Horizontal Scrollable Cards)
- * 5. Modal Pop-up Biografi Pejabat Pimpinan
- * 6. Desain Responsif & Media Queries
- * ==============================================================================
- */
-
-/* ==============================================================================
-   1. BILAH FILTER, PENCARIAN & SAKELAR MODE TAMPILAN
-   ============================================================================== */
+/* Filter & pencarian unit kerja */
 .org-filter-bar {
     display: flex;
     align-items: center;
@@ -93,10 +76,7 @@
     font-weight: 700;
 }
 
-
-/* ==============================================================================
-   2. GRID KARTU UNIT KERJA ORGANISASI
-   ============================================================================== */
+/* Grid kartu unit kerja */
 .org-unit-table {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -193,10 +173,7 @@
     color: #64748b;
 }
 
-
-/* ==============================================================================
-   3. CABANG UNIT ORGANISASI (BRANCHES GRID)
-   ============================================================================== */
+/* Cabang unit organisasi */
 .org-branches-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -221,10 +198,7 @@
     border-bottom: 1px solid #e2e8f0;
 }
 
-
-/* ==============================================================================
-   4. SEKSI JAJARAN PIMPINAN BAPETEN (SCROLLABLE CARDS)
-   ============================================================================== */
+/* Jajaran pimpinan BAPETEN */
 .pimpinan-section {
     margin-top: 28px;
 }
@@ -344,10 +318,7 @@
     color: rgba(255, 255, 255, 0.92);
 }
 
-
-/* ==============================================================================
-   5. MODAL POP-UP BIOGRAFI PEJABAT PIMPINAN
-   ============================================================================== */
+/* Modal profil pejabat */
 .pimpinan-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -440,10 +411,7 @@
     margin-bottom: 0;
 }
 
-
-/* ==============================================================================
-   6. DESAIN RESPONSIF & MEDIA QUERIES
-   ============================================================================== */
+/* Responsif */
 @media (max-width: 900px) {
     .org-branches-grid,
     .pimpinan-modal-layout {
@@ -465,4 +433,3 @@
         grid-template-columns: 1fr;
     }
 }
-

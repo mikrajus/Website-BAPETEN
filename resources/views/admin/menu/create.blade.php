@@ -93,9 +93,9 @@
                     <div class="form-group">
                         <label class="control-label" for="type">Type</label>
                         <select id="type" name="type" class="form-control">
-                            <option value="1" {{ (string) old('type', '1') === '1' ? 'selected' : '' }}>Backend</option>
-                            <option value="2" {{ (string) old('type', '1') === '2' ? 'selected' : '' }}>Frontend</option>
-                            <option value="3" {{ (string) old('type', '1') === '3' ? 'selected' : '' }}>RSS</option>
+                            <option value="2" {{ (string) old('type', '2') === '2' ? 'selected' : '' }}>Frontend</option>
+                            <option value="1" {{ (string) old('type', '2') === '1' ? 'selected' : '' }}>Backend</option>
+                            <option value="3" {{ (string) old('type', '2') === '3' ? 'selected' : '' }}>RSS</option>
                         </select>
                     </div>
                 </div>
@@ -103,11 +103,11 @@
                     <div class="form-group">
                         <label class="control-label" for="position">Position</label>
                         <select id="position" name="position" class="form-control">
-                            <option value="1" {{ (string) old('position', '1') === '1' ? 'selected' : '' }}>Kiri</option>
-                            <option value="2" {{ (string) old('position', '1') === '2' ? 'selected' : '' }}>Atas</option>
-                            <option value="3" {{ (string) old('position', '1') === '3' ? 'selected' : '' }}>Kanan</option>
-                            <option value="4" {{ (string) old('position', '1') === '4' ? 'selected' : '' }}>Tengah</option>
-                            <option value="5" {{ (string) old('position', '1') === '5' ? 'selected' : '' }}>Bawah</option>
+                            <option value="2" {{ (string) old('position', '2') === '2' ? 'selected' : '' }}>Atas</option>
+                            <option value="1" {{ (string) old('position', '2') === '1' ? 'selected' : '' }}>Kiri</option>
+                            <option value="3" {{ (string) old('position', '2') === '3' ? 'selected' : '' }}>Kanan</option>
+                            <option value="4" {{ (string) old('position', '2') === '4' ? 'selected' : '' }}>Tengah</option>
+                            <option value="5" {{ (string) old('position', '2') === '5' ? 'selected' : '' }}>Bawah</option>
                         </select>
                     </div>
                 </div>

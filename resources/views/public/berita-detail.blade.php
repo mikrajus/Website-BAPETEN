@@ -1,7 +1,4 @@
-{{--
-    Halaman Publik: Detail Artikel & Berita (/berita/{slug})
-    Menampilkan isi artikel lengkap, pembaca suara (TTS), tombol bagikan, dan berita terkait.
---}}
+{{-- Halaman Detail Berita (/berita/{slug}) --}}
 @extends('layouts.public')
 
 @section('title', $post->judul . ' — BAPETEN')

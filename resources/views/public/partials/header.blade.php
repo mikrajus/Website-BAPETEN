@@ -16,65 +16,68 @@
         </a>
 
         <nav class="main-nav" id="mainNav">
-            <div class="nav-item">
-                <a href="{{ route('public.profil') }}" class="nav-link {{ request()->routeIs('public.profil') ? 'active' : '' }}">
-                    {{ ($isEn ?? false) ? 'Profile' : 'Profil' }} <i class="fa fa-chevron-down"></i>
-                </a>
-                <div class="dropdown-menu">
-                    <a href="{{ route('public.profil', ['tab' => 'tentang', 'sub' => 'sejarah']) }}">{{ ($isEn ?? false) ? 'About BAPETEN' : 'Tentang BAPETEN' }}</a>
-                    <a href="{{ route('public.profil', ['tab' => 'struktur']) }}">{{ ($isEn ?? false) ? 'Organizational Structure' : 'Struktur Organisasi' }}</a>
-                    <a href="{{ route('public.profil', ['tab' => 'ruang-lingkup']) }}">{{ ($isEn ?? false) ? 'Scope of Supervision' : 'Ruang Lingkup' }}</a>
-                    <a href="{{ route('public.profil', ['tab' => 'arti-logo']) }}">{{ ($isEn ?? false) ? 'Logo Meaning' : 'Arti Logo' }}</a>
-                    <a href="{{ route('public.profil', ['tab' => 'program-prioritas']) }}">{{ ($isEn ?? false) ? 'Priority Programs' : 'Program Prioritas' }}</a>
-                </div>
-            </div>
+            @foreach(($headerNavItems ?? []) as $navItem)
+                @php($hasChildren = !empty($navItem['children']))
+                <div class="nav-item">
+                    <a href="{{ $navItem['url'] }}"
+                       class="nav-link {{ !empty($navItem['active']) ? 'active' : '' }}"
+                       @if(!empty($navItem['external'])) target="_blank" rel="noopener noreferrer" @endif>
+                        {{ $navItem['label'] }}
+                        @if($hasChildren)
+                            <i class="fa fa-chevron-down"></i>
+                        @endif
+                    </a>
 
-            <div class="nav-item">
-                <a href="{{ route('public.layanan') }}" class="nav-link {{ request()->routeIs('public.layanan') ? 'active' : '' }}">
-                    {{ ($isEn ?? false) ? 'Public Services' : 'Layanan Publik' }} <i class="fa fa-chevron-down"></i>
-                </a>
-                <div class="dropdown-menu">
-                    <a href="{{ route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']) }}"></i> {{ ($isEn ?? false) ? 'Licensing (FRZR & IBN)' : 'Perizinan (FRZR & IBN)' }}</a>
-                    <a href="{{ route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']) }}">{{ ($isEn ?? false) ? 'Nuclear Inspection' : 'Inspeksi Ketenaganukliran' }}</a>
-                    <a href="{{ route('public.layanan', ['tab' => 'penunjukan']) }}">{{ ($isEn ?? false) ? 'Testing Institution Designation' : 'Penunjukan Sertifikasi' }}</a>
-                    <a href="{{ route('public.layanan', ['tab' => 'pekerja-radiasi']) }}">{{ ($isEn ?? false) ? 'Radiation Workers' : 'Pekerja Radiasi' }}</a>
-                    <a href="{{ route('public.layanan', ['tab' => 'petugas-ibn']) }}">{{ ($isEn ?? false) ? 'Nuclear Installation Officers' : 'Petugas IBN' }}</a>
-                    <a href="{{ route('public.layanan', ['tab' => 'sertifikasi']) }}">{{ ($isEn ?? false) ? 'Equipment Certification' : 'Sertifikasi' }}</a>
-                </div>
-            </div>
+                    @if($hasChildren)
+                        <div class="dropdown-menu">
+                            @foreach($navItem['children'] as $child)
+                                @php($hasSubChildren = !empty($child['children']))
+                                <div class="dropdown-item-group {{ $hasSubChildren ? 'has-children' : '' }}">
+                                    <a href="{{ $child['url'] }}"
+                                       class="dropdown-link"
+                                       @if(!empty($child['external'])) target="_blank" rel="noopener noreferrer" @endif>
+                                        @if($hasSubChildren)
+                                            <svg class="dropdown-layers-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                                <polyline points="2 12 12 17 22 12"></polyline>
+                                                <polyline points="2 17 12 22 22 17"></polyline>
+                                            </svg>
+                                        @elseif(!empty($child['icon']))
+                                            <i class="fa {{ $child['icon'] }}"></i>
+                                        @endif
+                                        <span>{{ $child['label'] }}</span>
+                                    </a>
 
-            <div class="nav-item">
-                <a href="{{ route('public.publikasi') }}" class="nav-link {{ request()->routeIs('public.publikasi') || request()->routeIs('public.berita.detail') ? 'active' : '' }}">
-                    {{ ($isEn ?? false) ? 'Publications' : 'Publikasi' }} <i class="fa fa-chevron-down"></i>
-                </a>
-                <div class="dropdown-menu">
-                    <a href="{{ route('public.publikasi', ['kategori' => 'berita']) }}"><i class="fa fa-newspaper-o"></i> {{ ($isEn ?? false) ? 'News' : 'Berita' }}</a>
-                    <a href="{{ route('public.publikasi', ['kategori' => 'siaran-pers']) }}"><i class="fa fa-bullhorn"></i> {{ ($isEn ?? false) ? 'Press Releases' : 'Siaran Pers' }}</a>
-                    <a href="{{ route('public.publikasi', ['kategori' => 'pengumuman']) }}"><i class="fa fa-bell-o"></i> {{ ($isEn ?? false) ? 'Announcements' : 'Pengumuman' }}</a>
-                    <a href="{{ route('public.publikasi', ['kategori' => 'pojok-literasi']) }}"><i class="fa fa-book"></i> {{ ($isEn ?? false) ? 'Literacy Corner' : 'Pojok Literasi' }}</a>
-                    <a href="{{ route('public.publikasi', ['kategori' => 'pojok-pltn']) }}"><i class="fa fa-bolt"></i> {{ ($isEn ?? false) ? 'NPP Supervision Corner' : 'Pojok Pengawasan PLTN' }}</a>
+                                    @if($hasSubChildren)
+                                        <div class="dropdown-sublist">
+                                            @foreach($child['children'] as $subChild)
+                                                <a href="{{ $subChild['url'] }}"
+                                                   class="dropdown-sublink"
+                                                   @if(!empty($subChild['external'])) target="_blank" rel="noopener noreferrer" @endif>
+                                                    {{ $subChild['label'] }}
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
-            </div>
-
-            <div class="nav-item">
-                <a href="{{ route('public.iconsep') }}" class="nav-link {{ request()->routeIs('public.iconsep') ? 'active' : '' }}">
-                    I-CoNSEP
-                </a>
-            </div>
+            @endforeach
         </nav>
 
         <div class="header-actions-wrap">
-<button type="button" class="btn-emergency-header" onclick="openEmergencyModal()">
-    <span class="siren-dot"><i class="fa fa-bell"></i></span>
-    <span class="btn-text">
-        <span>{{ ($isEn ?? false) ? 'Emergency' : 'Kedaruratan' }}</span>
-        <span>{{ ($isEn ?? false) ? '24 Hours' : '24 Jam' }}</span>
-    </span>
-</button>
+            <button type="button" class="btn-emergency-header" onclick="openEmergencyModal()">
+                <span class="siren-dot"><i class="fa fa-bell"></i></span>
+                <span class="btn-text">
+                    <span>{{ ($isEn ?? false) ? 'Emergency' : 'Kedaruratan' }}</span>
+                    <span>{{ ($isEn ?? false) ? '24 Hours' : '24 Jam' }}</span>
+                </span>
+            </button>
             <button type="button" class="mobile-menu-btn" onclick="document.getElementById('mainNav').classList.toggle('mobile-open')">
                 <i class="fa fa-bars"></i>
             </button>
         </div>
     </div>
 </header>
-

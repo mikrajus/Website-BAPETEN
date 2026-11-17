@@ -1,20 +1,4 @@
-/**
- * ==============================================================================
- * BAPETEN Public Portal - Modul Halaman Beranda (Home)
- * File: portal-home.css
- * ------------------------------------------------------------------------------
- * Daftar Isi:
- * 1. Hero Slider & Glassmorphism Banner Utama
- * 2. Grid 4 Kartu Layanan Utama (Perizinan, Inspeksi, Regulasi, Kedaruratan)
- * 3. Seksi Informasi Strategis, Berita Utama & Pengumuman
- * 4. Tautan Pintas (Shortcuts) & Kerjasama Internasional
- * 5. Desain Responsif & Media Queries
- * ==============================================================================
- */
-
-/* ==============================================================================
-   1. HERO SLIDER & GLASSMORPHISM BANNER UTAMA
-   ============================================================================== */
+/* Hero Slider */
 .hero-slider {
     position: relative;
     height: 440px;

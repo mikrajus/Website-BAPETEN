@@ -1,7 +1,4 @@
-{{--
-    Halaman Publik: Publikasi Resmi & Berita (/publikasi)
-    Menampilkan daftar artikel berdasarkan kategori, pencarian kata kunci, dan paginasi.
---}}
+{{-- Halaman Publikasi & Berita (/publikasi) --}}
 @extends('layouts.public')
 
 @section('title', 'Publikasi Resmi — BAPETEN')

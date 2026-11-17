@@ -1,33 +1,8 @@
-/**
- * ==============================================================================
- * BAPETEN Public Portal - Modul Halaman Standar & Orkestrator Sub-Modul
- * File: portal-pages.css
- * ------------------------------------------------------------------------------
- * Daftar Isi:
- * 0. Impor Sub-Modul Halaman Khusus (Organisasi, Layanan, Publikasi)
- * 1. Page Hero & Tab Bar Standar Halaman
- * 2. Struktur Tata Letak & Navigasi Bilah Sisi (Sidebar & Subnav)
- * 3. Kartu Konten Standar & Garis Waktu Sejarah (Timeline)
- * 4. Komponen Umum Profil (Visi Quote, Feature Cards, Filosofi Logo)
- * 5. Statistik Pelayanan & Banner Akses Cepat BALIS
- * 6. Syarat & Ketentuan (Terms & Conditions)
- * 7. Kontak & Pengaduan (Peta Lokasi & Info Kontak)
- * 8. Kelas Utilitas (Helpers)
- * 9. Desain Responsif & Media Queries
- * ==============================================================================
- */
-
-/* ==============================================================================
-   0. IMPOR SUB-MODUL HALAMAN KHUSUS
-   ============================================================================== */
 @import url('portal-organisasi.css');
 @import url('portal-layanan.css');
 @import url('portal-publikasi.css');
 
-
-/* ==============================================================================
-   1. PAGE HERO & TAB BAR STANDAR HALAMAN
-   ============================================================================== */
+/* Hero & Tab Bar Standar Halaman */
 .page-hero,
 .layanan-hero,
 .pub-hero,
@@ -84,7 +59,6 @@
     line-height: 1.65;
 }
 
-/* Tab Bar Navigasi Horizontal Standar */
 .profil-tabs-bar,
 .layanan-tabs-bar,
 .pub-tabs-bar,
@@ -141,10 +115,7 @@
     box-shadow: 0 4px 12px rgba(11, 61, 107, 0.2);
 }
 
-
-/* ==============================================================================
-   2. STRUKTUR TATA LETAK & NAVIGASI BILAH SISI (SIDEBAR & SUBNAV)
-   ============================================================================== */
+/* Tata letak halaman & sidebar */
 .profil-body,
 .layanan-body,
 .pub-body,
@@ -261,10 +232,7 @@
     border-left: none;
 }
 
-
-/* ==============================================================================
-   3. KARTU KONTEN STANDAR & GARIS WAKTU SEJARAH (TIMELINE)
-   ============================================================================== */
+/* Kartu konten standar & timeline */
 .content-card,
 .l-main-card,
 .detail-card,
@@ -333,10 +301,7 @@
     color: #475569;
 }
 
-
-/* ==============================================================================
-   4. KOMPONEN UMUM PROFIL & FITUR (VISI QUOTE, FEATURE CARDS, LOGO)
-   ============================================================================== */
+/* Komponen kartu fitur & profil */
 .visi-quote {
     background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
     border-left: 5px solid var(--bapeten-navy);
@@ -425,7 +390,6 @@
     margin-bottom: 0;
 }
 
-/* Filosofi Logo Header */
 .logo-philosophy-head {
     display: flex;
     align-items: center;
@@ -459,10 +423,7 @@
     min-width: 260px;
 }
 
-
-/* ==============================================================================
-   5. STATISTIK PELAYANAN & BANNER AKSES CEPAT BALIS
-   ============================================================================== */
+/* Statistik provinsi & banner BALIS */
 .prov-stats-box {
     margin-top: 24px;
     background: #f8fafc;
@@ -577,10 +538,7 @@
     gap: 8px;
 }
 
-
-/* ==============================================================================
-   6. SYARAT & KETENTUAN (TERMS & CONDITIONS)
-   ============================================================================== */
+/* Syarat & ketentuan */
 .terms-list {
     list-style: none;
     margin: 0;
@@ -626,10 +584,7 @@
     margin: 0;
 }
 
-
-/* ==============================================================================
-   7. KONTAK & PENGADUAN (PETA LOKASI & INFO KONTAK)
-   ============================================================================== */
+/* Kontak & pengaduan */
 .map-frame-box {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -692,10 +647,7 @@
     font-weight: 800;
 }
 
-
-/* ==============================================================================
-   8. KELAS UTILITAS (HELPERS)
-   ============================================================================== */
+/* Utilitas margin */
 .mt-10 {
     margin-top: 10px;
 }
@@ -720,10 +672,7 @@
     margin-bottom: 10px;
 }
 
-
-/* ==============================================================================
-   9. DESAIN RESPONSIF & MEDIA QUERIES
-   ============================================================================== */
+/* Responsif */
 @media (max-width: 900px) {
     .tentang-grid,
     .layanan-layout,

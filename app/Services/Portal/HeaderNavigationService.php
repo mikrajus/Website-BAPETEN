@@ -1,0 +1,625 @@
+<?php
+
+namespace App\Services\Portal;
+
+use App\Models\MainMenu;
+use App\Models\Menu;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+class HeaderNavigationService
+{
+    public function getHeaderMenu(string $locale = 'id'): array
+    {
+        $isEn = $locale === 'en';
+
+        $topMainMenus = MainMenu::query()
+            ->where(function ($q) {
+                $q->whereNull('parent_id')->orWhere('parent_id', 0);
+            })
+            ->where('status', 1)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
+
+        $allChildMainMenus = MainMenu::query()
+            ->whereNotNull('parent_id')
+            ->where('parent_id', '>', 0)
+            ->where('status', 1)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('parent_id');
+
+        $topMenusTable = Menu::query()
+            ->where('type', '2')
+            ->where(function ($q) {
+                $q->whereNull('parent')->orWhere('parent', 0);
+            })
+            ->get();
+
+        $activeSubMenusByParent = Menu::query()
+            ->where('type', '2')
+            ->whereNotNull('parent')
+            ->where('parent', '>', 0)
+            ->where('is_active', 1)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('parent');
+
+        $items = [];
+        $hasIconsep = false;
+
+        foreach ($topMainMenus as $mm) {
+            $key = $this->detectCoreMenuKey((string) $mm->nama, (string) $mm->slug);
+
+            if ($key === 'beranda') {
+                continue;
+            }
+
+            if ($key === 'iconsep') {
+                $hasIconsep = true;
+            }
+
+            $label = $isEn && ! empty($mm->nama_en) ? (string) $mm->nama_en : (string) $mm->nama;
+            $url = $this->resolveMenuUrl((string) $mm->url, $key);
+            $active = $this->isMenuActive($key, $url);
+
+            $children = $this->buildSubMenus(
+                $key,
+                $mm,
+                $isEn,
+                $topMenusTable,
+                $activeSubMenusByParent,
+                $allChildMainMenus->get($mm->id, collect())
+            );
+
+            $items[] = [
+                'id' => $mm->id,
+                'key' => $key,
+                'label' => $label,
+                'url' => $url,
+                'external' => $this->isExternalUrl($url),
+                'active' => $active,
+                'children' => $children,
+            ];
+        }
+
+        if (! $hasIconsep) {
+            $items[] = [
+                'id' => 'iconsep',
+                'key' => 'iconsep',
+                'label' => 'I-CoNSEP',
+                'url' => route('public.iconsep'),
+                'external' => false,
+                'active' => request()->routeIs('public.iconsep'),
+                'children' => [],
+            ];
+        }
+
+        return $items;
+    }
+
+    public function syncMainMenusToMenuParents(): void
+    {
+        $topMainMenus = MainMenu::query()
+            ->where(function ($q) {
+                $q->whereNull('parent_id')->orWhere('parent_id', 0);
+            })
+            ->orderBy('order')
+            ->get();
+
+        foreach ($topMainMenus as $mm) {
+            $name = trim((string) $mm->nama);
+            if ($name === '' || strtolower($name) === 'menu utama') {
+                continue;
+            }
+
+            $exists = Menu::query()
+                ->where('type', '2')
+                ->where(function ($q) {
+                    $q->whereNull('parent')->orWhere('parent', 0);
+                })
+                ->whereRaw('LOWER(name) = ?', [strtolower($name)])
+                ->exists();
+
+            if (! $exists) {
+                Menu::create([
+                    'name' => $name,
+                    'english_name' => $mm->nama_en ?: $name,
+                    'content' => '',
+                    'parent' => null,
+                    'route' => $mm->url ?: '#',
+                    'order' => (int) $mm->order,
+                    'data' => null,
+                    'type' => '2',
+                    'position' => 2,
+                    'is_active' => (int) $mm->status,
+                    'is_header' => 1,
+                    'kolom' => null,
+                ]);
+            }
+        }
+    }
+
+    private function buildSubMenus(
+        string $key,
+        MainMenu $mm,
+        bool $isEn,
+        Collection $topMenusTable,
+        Collection $activeSubMenusByParent,
+        Collection $childMainMenus
+    ): array {
+        $subMenus = $this->getCoreSubMenus($key, $isEn, $activeSubMenusByParent);
+        $existingLabels = collect($subMenus)
+            ->map(fn ($item) => strtolower(trim($item['label'])))
+            ->all();
+
+        $ignoredLegacyLabels = $this->getIgnoredLegacySubMenuLabels($key);
+        $matchingParentIds = $this->findMatchingMenuTableParentIds($mm, $key, $topMenusTable);
+
+        foreach ($matchingParentIds as $parentId) {
+            foreach ($activeSubMenusByParent->get($parentId, collect()) as $sub) {
+                $rawNameId = trim(strip_tags((string) $sub->name));
+                $rawNameEn = trim(strip_tags((string) ($sub->english_name ?: $sub->name)));
+                $label = $isEn ? $rawNameEn : $rawNameId;
+                $normId = strtolower($rawNameId);
+                $normLabel = strtolower($label);
+
+                if ($label === '' || in_array($normId, $ignoredLegacyLabels, true) || in_array($normLabel, $existingLabels, true)) {
+                    continue;
+                }
+
+                $url = $this->resolveSubMenuUrl((string) $sub->route, $rawNameId);
+                $thirdLevel = $this->buildThirdLevelFromDb($sub->id, $isEn, $activeSubMenusByParent);
+
+                $subMenus[] = [
+                    'label' => $label,
+                    'url' => $url,
+                    'icon' => null,
+                    'external' => $this->isExternalUrl($url),
+                    'children' => $thirdLevel,
+                ];
+                $existingLabels[] = $normLabel;
+            }
+        }
+
+        if (empty($subMenus) && ! in_array($key, ['profil', 'layanan', 'publikasi'], true)) {
+            foreach ($childMainMenus as $childMm) {
+                $rawNameId = trim((string) $childMm->nama);
+                $rawNameEn = trim((string) ($childMm->nama_en ?: $childMm->nama));
+                $label = $isEn ? $rawNameEn : $rawNameId;
+                $normLabel = strtolower($label);
+
+                if ($label === '' || in_array($normLabel, $existingLabels, true)) {
+                    continue;
+                }
+
+                $url = $this->resolveSubMenuUrl((string) $childMm->url, $rawNameId);
+                $subMenus[] = [
+                    'label' => $label,
+                    'url' => $url,
+                    'icon' => null,
+                    'external' => $this->isExternalUrl($url),
+                    'children' => [],
+                ];
+                $existingLabels[] = $normLabel;
+            }
+        }
+
+        return $subMenus;
+    }
+
+    private function buildThirdLevelFromDb(int $menuId, bool $isEn, Collection $activeSubMenusByParent): array
+    {
+        $items = [];
+        foreach ($activeSubMenusByParent->get($menuId, collect()) as $leaf) {
+            $rawNameId = trim(strip_tags((string) $leaf->name));
+            $rawNameEn = trim(strip_tags((string) ($leaf->english_name ?: $leaf->name)));
+            $label = $isEn ? $rawNameEn : $rawNameId;
+            if ($label === '') {
+                continue;
+            }
+
+            $url = $this->resolveSubMenuUrl((string) $leaf->route, $rawNameId);
+            $items[] = [
+                'label' => $label,
+                'url' => $url,
+                'external' => $this->isExternalUrl($url),
+            ];
+        }
+
+        return $items;
+    }
+
+    private function getCoreSubMenus(string $key, bool $isEn, Collection $activeSubMenusByParent): array
+    {
+        if ($key === 'profil') {
+            return [
+                [
+                    'label' => $isEn ? 'About BAPETEN' : 'Tentang BAPETEN',
+                    'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'sejarah']),
+                    'icon' => null,
+                    'external' => false,
+                    'children' => [
+                        [
+                            'label' => $isEn ? 'History' : 'Sejarah',
+                            'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'sejarah']),
+                            'external' => false,
+                        ],
+                        [
+                            'label' => $isEn ? 'Vision & Mission' : 'Visi & Misi',
+                            'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'visi-misi']),
+                            'external' => false,
+                        ],
+                        [
+                            'label' => $isEn ? 'Duties & Functions' : 'Tugas & Fungsi',
+                            'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'tugas-fungsi']),
+                            'external' => false,
+                        ],
+                    ],
+                ],
+                [
+                    'label' => $isEn ? 'Organizational Structure' : 'Struktur Organisasi',
+                    'url' => route('public.profil', ['tab' => 'struktur']),
+                    'icon' => null,
+                    'external' => false,
+                    'children' => $this->buildThirdLevelFromDb(54, $isEn, $activeSubMenusByParent),
+                ],
+                [
+                    'label' => $isEn ? 'Scope of Supervision' : 'Ruang Lingkup',
+                    'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
+                    'icon' => null,
+                    'external' => false,
+                    'children' => array_merge([
+                        [
+                            'label' => $isEn ? 'Main Secretariat' : 'Sekretariat Utama',
+                            'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
+                            'external' => false,
+                        ],
+                        [
+                            'label' => $isEn ? 'Deputy for Licensing and Inspection' : 'Kedeputian Perizinan dan Inspeksi',
+                            'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
+                            'external' => false,
+                        ],
+                        [
+                            'label' => $isEn ? 'Deputy for Nuclear Safety Assessment' : 'Kedeputian Pengkajian Keselamatan Nuklir',
+                            'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
+                            'external' => false,
+                        ],
+                    ], $this->buildThirdLevelFromDb(55, $isEn, $activeSubMenusByParent)),
+                ],
+                [
+                    'label' => $isEn ? 'Logo Meaning' : 'Arti Logo',
+                    'url' => route('public.profil', ['tab' => 'arti-logo']),
+                    'icon' => null,
+                    'external' => false,
+                    'children' => $this->buildThirdLevelFromDb(56, $isEn, $activeSubMenusByParent),
+                ],
+                [
+                    'label' => $isEn ? 'Priority Programs' : 'Program Prioritas',
+                    'url' => route('public.profil', ['tab' => 'program-prioritas']),
+                    'icon' => null,
+                    'external' => false,
+                    'children' => $this->buildThirdLevelFromDb(57, $isEn, $activeSubMenusByParent),
+                ],
+            ];
+        }
+
+        if ($key === 'layanan') {
+            return [
+                [
+                    'label' => $isEn ? 'Licensing (FRZR & IBN)' : 'Perizinan (FRZR & IBN)',
+                    'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']),
+                    'icon' => null,
+                    'external' => false,
+                    'children' => [
+                        [
+                            'label' => $isEn ? 'Radiation Facilities & Radioactive Materials (FRZR)' : 'Fasilitas Radiasi dan Zat Radioaktif (FRZR)',
+                            'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']),
+                            'external' => false,
+                        ],
+                        [
+                            'label' => $isEn ? 'Nuclear Installations & Materials (IBN)' : 'Instalasi dan Bahan Nuklir (IBN)',
+                            'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'ibn']),
+                            'external' => false,
+                        ],
+                    ],
+                ],
+                [
+                    'label' => $isEn ? 'Nuclear Inspection' : 'Inspeksi Ketenaganukliran',
+                    'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']),
+                    'icon' => null,
+                    'external' => false,
+                    'children' => [
+                        [
+                            'label' => $isEn ? 'Radiation Facilities & Radioactive Materials (FRZR)' : 'Fasilitas Radiasi dan Zat Radioaktif (FRZR)',
+                            'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']),
+                            'external' => false,
+                        ],
+                        [
+                            'label' => $isEn ? 'Nuclear Installations & Materials (IBN)' : 'Instalasi dan Bahan Nuklir (IBN)',
+                            'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'ibn']),
+                            'external' => false,
+                        ],
+                    ],
+                ],
+                [
+                    'label' => $isEn ? 'Testing Institution Designation' : 'Penunjukan Sertifikasi',
+                    'url' => route('public.layanan', ['tab' => 'penunjukan']),
+                    'icon' => null,
+                    'external' => false,
+                    'children' => $this->buildThirdLevelFromDb(62, $isEn, $activeSubMenusByParent),
+                ],
+                [
+                    'label' => $isEn ? 'Radiation Workers' : 'Pekerja Radiasi',
+                    'url' => route('public.layanan', ['tab' => 'pekerja-radiasi']),
+                    'icon' => null,
+                    'external' => false,
+                    'children' => $this->buildThirdLevelFromDb(63, $isEn, $activeSubMenusByParent),
+                ],
+                [
+                    'label' => $isEn ? 'Nuclear Installation Officers' : 'Petugas IBN',
+                    'url' => route('public.layanan', ['tab' => 'petugas-ibn']),
+                    'icon' => null,
+                    'external' => false,
+                    'children' => $this->buildThirdLevelFromDb(199, $isEn, $activeSubMenusByParent),
+                ],
+                [
+                    'label' => $isEn ? 'Equipment Certification' : 'Sertifikasi',
+                    'url' => route('public.layanan', ['tab' => 'sertifikasi']),
+                    'icon' => null,
+                    'external' => false,
+                    'children' => $this->buildThirdLevelFromDb(201, $isEn, $activeSubMenusByParent),
+                ],
+            ];
+        }
+
+        if ($key === 'publikasi') {
+            return [
+                [
+                    'label' => $isEn ? 'News' : 'Berita',
+                    'url' => route('public.publikasi', ['kategori' => 'berita']),
+                    'icon' => 'fa-newspaper-o',
+                    'external' => false,
+                    'children' => [],
+                ],
+                [
+                    'label' => $isEn ? 'Press Releases' : 'Siaran Pers',
+                    'url' => route('public.publikasi', ['kategori' => 'siaran-pers']),
+                    'icon' => 'fa-bullhorn',
+                    'external' => false,
+                    'children' => [],
+                ],
+                [
+                    'label' => $isEn ? 'Announcements' : 'Pengumuman',
+                    'url' => route('public.publikasi', ['kategori' => 'pengumuman']),
+                    'icon' => 'fa-bell-o',
+                    'external' => false,
+                    'children' => [],
+                ],
+                [
+                    'label' => $isEn ? 'Literacy Corner' : 'Pojok Literasi',
+                    'url' => route('public.publikasi', ['kategori' => 'pojok-literasi']),
+                    'icon' => 'fa-book',
+                    'external' => false,
+                    'children' => [],
+                ],
+                [
+                    'label' => $isEn ? 'NPP Supervision Corner' : 'Pojok Pengawasan PLTN',
+                    'url' => route('public.publikasi', ['kategori' => 'pojok-pltn']),
+                    'icon' => 'fa-bolt',
+                    'external' => false,
+                    'children' => [],
+                ],
+            ];
+        }
+
+        return [];
+    }
+
+    private function getIgnoredLegacySubMenuLabels(string $key): array
+    {
+        return match ($key) {
+            'profil' => [
+                'profil bapeten',
+                'sejarah',
+                'tusi',
+                'visi & misi',
+                'visi dan misi',
+                'struktur organisasi',
+                'lingkup kegiatan',
+                'ruang lingkup',
+                'arti simbol',
+                'arti logo',
+                'program prioritas',
+            ],
+            'layanan' => [
+                'b@lis online',
+                'perizinan ibn',
+                'inspeksi',
+                'i-consep',
+                'penunjukan sertifikasi',
+                'pekerja radiasi',
+                'petugas ibn',
+                'sertifikasi pb/ta',
+                'sertifikasi',
+            ],
+            'publikasi' => [
+                'press release',
+                'siaran pers',
+                'berita',
+                'pengumuman',
+            ],
+            default => [],
+        };
+    }
+
+    private function findMatchingMenuTableParentIds(MainMenu $mm, string $key, Collection $topMenusTable): array
+    {
+        $namesToMatch = array_filter([
+            strtolower(trim((string) $mm->nama)),
+            strtolower(trim((string) $mm->nama_en)),
+            strtolower(trim((string) $mm->slug)),
+        ]);
+
+        if ($key === 'survey') {
+            $namesToMatch[] = 'survei';
+            $namesToMatch[] = 'survey';
+        } elseif ($key === 'profil') {
+            $namesToMatch[] = 'profil';
+        } elseif ($key === 'layanan') {
+            $namesToMatch[] = 'layanan publik';
+        } elseif ($key === 'publikasi') {
+            $namesToMatch[] = 'publikasi';
+        }
+
+        return $topMenusTable
+            ->filter(function (Menu $menu) use ($namesToMatch) {
+                $n = strtolower(trim((string) $menu->name));
+                $en = strtolower(trim((string) $menu->english_name));
+
+                return in_array($n, $namesToMatch, true) || ($en !== '' && in_array($en, $namesToMatch, true));
+            })
+            ->pluck('id')
+            ->all();
+    }
+
+    private function detectCoreMenuKey(string $nama, string $slug): string
+    {
+        $n = strtolower(trim($nama));
+        $s = strtolower(trim($slug));
+
+        if (in_array($n, ['menu utama', 'beranda', 'home'], true) || in_array($s, ['menu-utama', 'beranda'], true)) {
+            return 'beranda';
+        }
+        if (str_contains($n, 'profil') || str_contains($s, 'profil') || $s === 'profile') {
+            return 'profil';
+        }
+        if (str_contains($n, 'layanan') || str_contains($s, 'layanan')) {
+            return 'layanan';
+        }
+        if (str_contains($n, 'publikasi') || str_contains($s, 'publikasi')) {
+            return 'publikasi';
+        }
+        if (str_contains($n, 'consep') || str_contains($s, 'consep')) {
+            return 'iconsep';
+        }
+        if (str_contains($n, 'kontak') || str_contains($s, 'kontak')) {
+            return 'kontak';
+        }
+        if (str_contains($n, 'survey') || str_contains($n, 'survei') || str_contains($s, 'survey')) {
+            return 'survey';
+        }
+        if ($n === 'berita' || $s === 'berita') {
+            return 'berita';
+        }
+        if ($n === 'info' || $s === 'info') {
+            return 'info';
+        }
+
+        return $s ?: Str::slug($n);
+    }
+
+    private function resolveMenuUrl(string $rawUrl, string $key): string
+    {
+        return match ($key) {
+            'beranda' => route('public.home'),
+            'profil' => route('public.profil'),
+            'layanan' => route('public.layanan'),
+            'publikasi' => route('public.publikasi'),
+            'iconsep' => route('public.iconsep'),
+            'kontak' => route('public.kontak'),
+            'berita' => route('public.publikasi', ['kategori' => 'berita']),
+            'info' => route('public.publikasi', ['kategori' => 'pengumuman']),
+            default => $this->normalizeLegacyUrl($rawUrl),
+        };
+    }
+
+    private function resolveSubMenuUrl(string $rawUrl, string $label): string
+    {
+        $lowerLabel = strtolower(trim($label));
+        if ($lowerLabel === 'layanan informasi publik' || $lowerLabel === 'informasi publik') {
+            return 'https://eppid.bapeten.go.id';
+        }
+        if ($lowerLabel === 'hasil kajian') {
+            return 'https://sites.google.com/view/produkkajian/beranda';
+        }
+
+        return $this->normalizeLegacyUrl($rawUrl);
+    }
+
+    private function normalizeLegacyUrl(string $rawUrl): string
+    {
+        $url = trim($rawUrl);
+        if ($url === '' || str_starts_with($url, '#')) {
+            return '#';
+        }
+
+        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+            return $url;
+        }
+
+        if (preg_match('/^[a-z0-9.-]+\.bapeten\.go\.id/i', $url)) {
+            return 'https://' . $url;
+        }
+
+        if (str_contains($url, 'kontak-kami')) {
+            return route('public.kontak');
+        }
+
+        if (str_contains($url, 'pencarian') && str_contains($url, 'kategori=8')) {
+            return route('public.publikasi', ['kategori' => 'siaran-pers']);
+        }
+
+        if (str_contains($url, 'pencarian') && str_contains($url, 'kategori=5')) {
+            return route('public.publikasi', ['kategori' => 'pengumuman']);
+        }
+
+        if (str_contains($url, '/site/beranda')) {
+            return route('public.home');
+        }
+
+        if (str_contains($url, '/site/dokumen')) {
+            return route('public.publikasi');
+        }
+
+        $cleanPath = preg_replace('/\?lang=(id|en)$/', '', $url);
+
+        return str_starts_with($cleanPath, '/') ? url($cleanPath) : url('/' . $cleanPath);
+    }
+
+    private function isMenuActive(string $key, string $url): bool
+    {
+        return match ($key) {
+            'profil' => request()->routeIs('public.profil'),
+            'layanan' => request()->routeIs('public.layanan'),
+            'publikasi' => request()->routeIs('public.publikasi') || request()->routeIs('public.berita.detail'),
+            'iconsep' => request()->routeIs('public.iconsep'),
+            'kontak' => request()->routeIs('public.kontak'),
+            default => $url !== '#' && url()->current() === $url,
+        };
+    }
+
+    private function isExternalUrl(string $url): bool
+    {
+        if (! str_starts_with($url, 'http://') && ! str_starts_with($url, 'https://')) {
+            return false;
+        }
+
+        $targetHost = strtolower((string) parse_url($url, PHP_URL_HOST));
+        if ($targetHost === '') {
+            return false;
+        }
+
+        $localHosts = array_filter([
+            strtolower((string) request()->getHost()),
+            strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST)),
+            'localhost',
+            '127.0.0.1',
+        ]);
+
+        return ! in_array($targetHost, $localHosts, true);
+    }
+}

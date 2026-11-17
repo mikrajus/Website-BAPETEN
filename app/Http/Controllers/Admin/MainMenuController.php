@@ -64,6 +64,7 @@ class MainMenuController extends Controller
         $data['updated_by'] = Auth::id();
 
         MainMenu::create($data);
+        app(\App\Services\Portal\HeaderNavigationService::class)->syncMainMenusToMenuParents();
 
         return redirect()->route('admin.main-menu.index')->with('success', 'Menu utama berhasil ditambahkan.');
     }
@@ -102,6 +103,7 @@ class MainMenuController extends Controller
         $data['updated_by'] = Auth::id();
 
         $mainMenu->update($data);
+        app(\App\Services\Portal\HeaderNavigationService::class)->syncMainMenusToMenuParents();
 
         return redirect()->route('admin.main-menu.index')->with('success', 'Menu utama berhasil diperbarui.');
     }

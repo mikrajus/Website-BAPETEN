@@ -1,21 +1,4 @@
-/**
- * ==============================================================================
- * BAPETEN Public Portal - Modul Halaman Profil & Breadcrumb
- * File: portal-profil.css
- * ------------------------------------------------------------------------------
- * Daftar Isi:
- * 1. Komponen Breadcrumb Navigasi Halaman
- * 2. Header Intro Halaman Profil
- * 3. Bar Tab Navigasi Profil (Pill Style)
- * 4. Kartu Konten & Latar Belakang Profil
- * 5. Garis Waktu Sejarah BAPETEN (Timeline & Period Labels)
- * 6. Desain Responsif (Media Queries)
- * ==============================================================================
- */
-
-/* ==============================================================================
-   1. KOMPONEN BREADCRUMB NAVIGASI HALAMAN
-   ============================================================================== */
+/* Breadcrumb */
 .page-breadcrumb {
     background: #3b6a96;
     color: #ffffff;

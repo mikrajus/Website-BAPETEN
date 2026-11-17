@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Traits\UploadsMedia;
 use App\Http\Controllers\Controller;
 use App\Models\Menu;
+use App\Services\Portal\HeaderNavigationService;
 use Illuminate\Http\Request;
 
 // Menu header: item dropdown, bisa bertingkat lewat parent.
@@ -32,9 +33,10 @@ class MenuController extends Controller
         return view('admin.menu.show', compact('menu'));
     }
 
-    public function create()
+    public function create(HeaderNavigationService $navService)
     {
-        $parents = Menu::whereNull('parent')->orderBy('name')->get();
+        $navService->syncMainMenusToMenuParents();
+        $parents = Menu::where('type', '2')->orderByRaw('CASE WHEN parent IS NULL OR parent = 0 THEN 0 ELSE 1 END')->orderBy('name')->get();
 
         return view('admin.menu.create', compact('parents'));
     }
@@ -55,11 +57,14 @@ class MenuController extends Controller
         return redirect()->route('admin.menu.index')->with('success', 'Menu berhasil ditambahkan.');
     }
 
-    public function edit(int $id)
+    public function edit(int $id, HeaderNavigationService $navService)
     {
+        $navService->syncMainMenusToMenuParents();
         $menu = Menu::findOrFail($id);
-        $parents = Menu::whereNull('parent')
-            ->where('id', '!=', $id)->orderBy('name')->get();
+        $parents = Menu::where('type', '2')
+            ->where('id', '!=', $id)
+            ->orderByRaw('CASE WHEN parent IS NULL OR parent = 0 THEN 0 ELSE 1 END')
+            ->orderBy('name')->get();
 
         return view('admin.menu.edit', compact('menu', 'parents'));
     }

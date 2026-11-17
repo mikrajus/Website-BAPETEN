@@ -1,12 +1,4 @@
-{{--
-    Halaman Publik: Profil Institusi BAPETEN (/profil)
-    Mengorkestrasi 5 menu tab utama:
-    1. Tentang BAPETEN      -> public.profil.pane-tentang
-    2. Struktur Organisasi  -> public.profil.pane-struktur
-    3. Ruang Lingkup        -> public.profil.pane-ruang-lingkup
-    4. Arti Logo            -> public.profil.pane-arti-logo
-    5. Program Prioritas    -> public.profil.pane-program-prioritas
---}}
+{{-- Halaman Profil Institusi (/profil) --}}
 @extends('layouts.public')
 
 @section('title', 'Profil Institusi — BAPETEN')

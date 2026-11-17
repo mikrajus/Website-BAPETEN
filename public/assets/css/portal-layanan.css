@@ -1,25 +1,4 @@
-/**
- * ==============================================================================
- * BAPETEN Public Portal - Modul Layanan Publik & Pengawasan
- * File: portal-layanan.css
- * ------------------------------------------------------------------------------
- * Daftar Isi:
- * 1. Tata Letak & Header Halaman (Wrap, Intro, Title, Kicker)
- * 2. Bar Navigasi Tab Utama (6 Menu Layanan & Badges)
- * 3. Navigasi Sub-Tab Sekunder (Pills FRZR & IBN)
- * 4. Grid Konten Utama (2 Kolom: Konten Kiri & Sidebar Kanan)
- * 5. Komponen Kartu Konten & Alur Tahapan (White Card, Step Flow)
- * 6. Kartu Banner BALIS Cepat & Daftar Dasar Hukum
- * 7. Sub-Menu 1: Perizinan (FRZR & IBN / Konsultasi PLTN)
- * 8. Sub-Menu 2: Inspeksi (FRZR & IBN / Transparansi Hasil LHI)
- * 9. Sub-Menu 3-6: Komponen Generik (Penunjukan, Pekerja, Petugas, Sertifikasi)
- * 10. Desain Responsif & Media Queries
- * ==============================================================================
- */
-
-/* ==============================================================================
-   1. TATA LETAK & HEADER HALAMAN
-   ============================================================================== */
+/* Header & pembungkus halaman layanan */
 .lp-page-wrap {
     background: #f5f2ea;
     padding: 28px 0 56px;
@@ -47,10 +26,7 @@
     margin: 0;
 }
 
-
-/* ==============================================================================
-   2. BAR NAVIGASI TAB UTAMA (6 MENU LAYANAN)
-   ============================================================================== */
+/* Bar tab utama 6 menu layanan */
 .lp-tabbar-box {
     background: #fcfbf8;
     border: 1px solid #cbd5e1;
@@ -105,10 +81,7 @@
     color: #ffffff;
 }
 
-
-/* ==============================================================================
-   3. NAVIGASI SUB-TAB SEKUNDER (PILLS FRZR & IBN)
-   ============================================================================== */
+/* Tombol sub-tab FRZR & IBN */
 .lp-sub-pills {
     display: flex;
     align-items: center;
@@ -140,10 +113,7 @@
     border-color: #0d3b66;
 }
 
-
-/* ==============================================================================
-   4. GRID KONTEN UTAMA (KONTEN KIRI & SIDEBAR KANAN)
-   ============================================================================== */
+/* Grid konten 2 kolom */
 .lp-content-grid {
     display: grid;
     grid-template-columns: 1.55fr 1fr;
@@ -158,10 +128,7 @@
     gap: 20px;
 }
 
-
-/* ==============================================================================
-   5. KOMPONEN KARTU KONTEN & ALUR TAHAPAN
-   ============================================================================== */
+/* Kartu konten standar & alur tahapan */
 .lp-white-card {
     background: #faf9f6;
     border: 1px solid #e5e7eb;
@@ -211,7 +178,6 @@
     margin: 0 0 16px;
 }
 
-/* Sektor Lingkup Bidang */
 .lp-sector-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -255,7 +221,6 @@
     text-align: justify;
 }
 
-/* Alur Proses Bertahap */
 .lp-flow-heading {
     font-size: 15.5px;
     font-weight: 800;
@@ -303,10 +268,7 @@
     color: #334155;
 }
 
-
-/* ==============================================================================
-   6. KARTU BANNER BALIS CEPAT & DAFTAR DASAR HUKUM
-   ============================================================================== */
+/* Kartu BALIS & daftar dasar hukum */
 .lp-balis-card {
     background: #0d3b66;
     color: #ffffff;
@@ -363,7 +325,6 @@
     color: #0f172a;
 }
 
-/* Sidebar Dasar Hukum */
 .lp-law-heading {
     font-size: 12px;
     font-weight: 800;
@@ -398,11 +359,7 @@
     flex-shrink: 0;
 }
 
-
-/* ==============================================================================
-   7. SUB-MENU 1: PERIZINAN (FRZR & IBN)
-   ============================================================================== */
-/* Sambutan Pengantar IBN */
+/* Sub-tab Perizinan IBN */
 .lp-ibn-welcome-card {
     margin-bottom: 24px;
     padding: 24px 28px;
@@ -427,7 +384,6 @@
     margin-bottom: 0;
 }
 
-/* 5 Tahapan Izin IBN */
 .lp-ibn-stages-kicker {
     font-size: 10.5px;
     font-weight: 800;
@@ -498,7 +454,6 @@
     color: #ffffff;
 }
 
-/* Banner Konsultasi Teknis Pra-Lisensi PLTN */
 .lp-ibn-consult-card {
     display: flex;
     flex-direction: column;
@@ -550,10 +505,7 @@
     color: #0f172a;
 }
 
-
-/* ==============================================================================
-   8. SUB-MENU 2: INSPEKSI (FRZR & IBN)
-   ============================================================================== */
+/* Tab Inspeksi FRZR & IBN */
 .lp-inspeksi-outer-card {
     background: #ffffff;
     border: 1px solid #e5e7eb;
@@ -578,7 +530,6 @@
     margin-right: 2px;
 }
 
-/* Banner Transparansi Hasil Inspeksi (LHI) */
 .lp-inspeksi-transparansi-card {
     display: flex;
     flex-direction: column;
@@ -604,18 +555,11 @@
     margin: 0 0 24px;
 }
 
-
-/* ==============================================================================
-   9. KELAS UTILITAS & STATE KHUSUS LAYANAN
-   ============================================================================== */
 .lp-perizinan-view.is-hidden {
     display: none !important;
 }
 
-
-/* ==============================================================================
-   10. DESAIN RESPONSIF & MEDIA QUERIES
-   ============================================================================== */
+/* Responsif */
 @media (max-width: 992px) {
     .lp-tabbar-box {
         gap: 6px;
@@ -666,4 +610,3 @@
         grid-template-columns: repeat(2, 1fr);
     }
 }
-

@@ -1,21 +1,4 @@
-/**
- * ==============================================================================
- * BAPETEN Public Portal - Modul Publikasi, Berita & Detail Artikel
- * File: portal-publikasi.css
- * ------------------------------------------------------------------------------
- * Daftar Isi:
- * 1. Toolbar Pencarian & Penghitung Jumlah Berita (.pub-toolbar, .pub-search-form)
- * 2. Daftar & Kartu Publikasi Berita (.pub-list, .pub-card, .pub-thumb)
- * 3. Navigasi Paginasi Halaman Publikasi (.pub-pagination, .pub-page-btn)
- * 4. Halaman Detail Artikel & Pembaca Suara (.detail-*, .btn-listen-article)
- * 5. Seksi Rekomendasi Berita Terkait (.related-*, .rel-card)
- * 6. Desain Responsif & Media Queries
- * ==============================================================================
- */
-
-/* ==============================================================================
-   1. TOOLBAR PENCARIAN & PENGHITUNG JUMLAH BERITA
-   ============================================================================== */
+/* Toolbar pencarian & jumlah berita */
 .pub-toolbar {
     display: flex;
     align-items: center;
@@ -59,10 +42,7 @@
     font-family: inherit;
 }
 
-
-/* ==============================================================================
-   2. DAFTAR & KARTU PUBLIKASI BERITA
-   ============================================================================== */
+/* Daftar & kartu publikasi */
 .pub-list {
     display: flex;
     flex-direction: column;
@@ -157,10 +137,7 @@
     color: #64748b;
 }
 
-
-/* ==============================================================================
-   3. NAVIGASI PAGINASI HALAMAN PUBLIKASI
-   ============================================================================== */
+/* Paginasi publikasi */
 .pub-pagination {
     margin-top: 32px;
     display: flex;
@@ -188,10 +165,7 @@
     border-color: var(--bapeten-navy);
 }
 
-
-/* ==============================================================================
-   4. HALAMAN DETAIL ARTIKEL & PEMBACA SUARA
-   ============================================================================== */
+/* Detail artikel & berita */
 .detail-breadcrumb {
     font-size: 13px;
     color: #64748b;
@@ -282,10 +256,7 @@
     margin: 12px 0;
 }
 
-
-/* ==============================================================================
-   5. SEKSI REKOMENDASI BERITA TERKAIT
-   ============================================================================== */
+/* Rekomendasi berita terkait */
 .related-header {
     display: flex;
     align-items: center;
@@ -356,10 +327,7 @@
     line-height: 1.4;
 }
 
-
-/* ==============================================================================
-   6. DESAIN RESPONSIF & MEDIA QUERIES
-   ============================================================================== */
+/* Responsif */
 @media (max-width: 900px) {
     .related-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -375,4 +343,3 @@
         height: 190px;
     }
 }
-

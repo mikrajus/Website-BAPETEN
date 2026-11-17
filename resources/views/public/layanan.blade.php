@@ -1,13 +1,4 @@
-{{--
-    Halaman Publik: Layanan Publik & Pengawasan Ketenaganukliran (/layanan-publik)
-    Mengorkestrasi 6 menu tab utama yang dipisahkan ke dalam file masing-masing:
-    1. Perizinan (FRZR & IBN)        -> public.layanan.pane-perizinan
-    2. Inspeksi (FRZR & IBN)         -> public.layanan.pane-inspeksi
-    3. Penunjukan Sertifikasi        -> public.layanan.pane-penunjukan
-    4. Pekerja Radiasi               -> public.layanan.pane-pekerja-radiasi
-    5. Petugas IBN                   -> public.layanan.pane-petugas-ibn
-    6. Sertifikasi                   -> public.layanan.pane-sertifikasi
---}}
+{{-- Halaman Layanan Publik (/layanan-publik) --}}
 @extends('layouts.public')
 
 @section('title', 'Layanan Publik — BAPETEN')
