@@ -1,6 +1,14 @@
+{{--
+    Halaman Publik: Detail Artikel & Berita (/berita/{slug})
+    Menampilkan isi artikel lengkap, pembaca suara (TTS), tombol bagikan, dan berita terkait.
+--}}
 @extends('layouts.public')
 
 @section('title', $post->judul . ' — BAPETEN')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/portal-publikasi.css') }}">
+@endpush
 
 @section('content')
     <section class="detail-section">

@@ -1,3 +1,19 @@
+/**
+ * ==============================================================================
+ * BAPETEN Public Portal - Tata Letak Global & Komponen Utama
+ * File: portal-layout.css
+ * ------------------------------------------------------------------------------
+ * Daftar Isi:
+ * 1. Variabel Desain Sistem & Reset Global (:root, body, container)
+ * 2. Top Bar & Header Navigasi
+ * 3. Menu Navigasi & Dropdown Interaktif
+ * 4. Tombol & Header Darurat 24 Jam
+ * 5. Footer Portal & Informasi Kontak Resmi
+ * 6. Modal Siaga Darurat Ketenaganukliran & Aksesibilitas
+ * 7. Transisi Halaman Native (View Transitions API & Progress Bar)
+ * ==============================================================================
+ */
+
 :root {
     --bapeten-navy: #0f4c81;
     --bapeten-navy-dark: #062544;
@@ -716,5 +732,78 @@ a {
 
     .em-contact-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* ========================================================
+   TRANSISI PERGANTIAN HALAMAN MULUS (60FPS GPU COMPOSITOR)
+   Menggunakan Native View Transitions API & GPU scaleX/opacity
+   tanpa layout-shift (translateY) agar tidak patah-patah
+   ======================================================== */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.16s;
+    animation-timing-function: ease-out;
+}
+
+#pageProgressIndicator {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, var(--bapeten-navy, #0f4c81) 0%, var(--bapeten-gold, #d99b26) 100%);
+    z-index: 99999;
+    pointer-events: none;
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+#pageProgressIndicator.loading {
+    opacity: 1;
+    transform: scaleX(0.72);
+}
+
+#pageProgressIndicator.finished {
+    opacity: 0;
+    transform: scaleX(1);
+}
+
+/* Transisi halus murni opacity (tanpa translateY) saat ganti tab */
+.tab-pane.active,
+.l-pane.active,
+.sub-pane.active,
+.lp-perizinan-view:not(.is-hidden) {
+    animation: tabFadeIn 0.15s ease-out;
+}
+
+@keyframes tabFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    .tab-pane.active,
+    .l-pane.active,
+    .sub-pane.active,
+    .lp-perizinan-view {
+        animation: none !important;
+        transition: none !important;
+    }
+    #pageProgressIndicator {
+        display: none !important;
     }
 }

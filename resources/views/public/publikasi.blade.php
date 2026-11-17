@@ -1,6 +1,14 @@
+{{--
+    Halaman Publik: Publikasi Resmi & Berita (/publikasi)
+    Menampilkan daftar artikel berdasarkan kategori, pencarian kata kunci, dan paginasi.
+--}}
 @extends('layouts.public')
 
 @section('title', 'Publikasi Resmi — BAPETEN')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/portal-publikasi.css') }}">
+@endpush
 
 @section('content')
     <x-public.page-hero

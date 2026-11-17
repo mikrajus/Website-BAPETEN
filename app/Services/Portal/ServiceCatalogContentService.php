@@ -2,8 +2,19 @@
 
 namespace App\Services\Portal;
 
+/**
+ * Mengelola katalog data konten untuk halaman Layanan Publik (/layanan-publik),
+ * halaman I-CoNSEP (/i-consep), Syarat & Kondisi (/syarat-dan-kondisi), dan Kontak Kami (/kontak-kami).
+ */
 class ServiceCatalogContentService
 {
+    public function __construct(
+        private readonly LayananPerizinanInspeksiService $perizinanInspeksi
+    ) {}
+
+    /**
+     * Statistik distribusi izin aktif per provinsi.
+     */
     public function getLicenseStatsByProvince(): array
     {
         return [
@@ -15,108 +26,102 @@ class ServiceCatalogContentService
         ];
     }
 
+    /**
+     * Mengambil seluruh data menu pada halaman Layanan Publik (/layanan-publik).
+     */
     public function getLayananData(): array
     {
         return [
-            'tabs' => [
-                'perizinan' => ['label' => 'Perizinan', 'badge' => 'FRZR & IBN'],
-                'inspeksi' => ['label' => 'Inspeksi', 'badge' => 'FRZR & IBN'],
-                'penunjukan' => ['label' => 'Penunjukan Sertifikasi', 'badge' => 'LUK/LP'],
-                'pekerja-radiasi' => ['label' => 'Pekerja Radiasi', 'badge' => 'PPR/PKZR'],
-                'petugas-ibn' => ['label' => 'Petugas IBN', 'badge' => null],
-                'sertifikasi' => ['label' => 'Sertifikasi', 'badge' => 'PENGUJI & AHLI'],
+            'tabs' => $this->layananTabs(),
+            'frzr' => $this->perizinanInspeksi->perizinanFrzr(),
+            'ibn' => $this->perizinanInspeksi->perizinanIbn(),
+            'tahapan_balis' => $this->perizinanInspeksi->tahapanBalis(),
+            'dasar_hukum' => $this->perizinanInspeksi->dasarHukum(),
+            'inspeksi' => $this->perizinanInspeksi->inspeksi(),
+            'extra_panes' => [
+                'penunjukan' => $this->penunjukanPane(),
+                'pekerja-radiasi' => $this->pekerjaRadiasiPane(),
+                'petugas-ibn' => $this->petugasIbnPane(),
+                'sertifikasi' => $this->sertifikasiPane(),
             ],
-            'frzr' => [
-                'title' => 'Perizinan Fasilitas Radiasi dan Zat Radioaktif (FRZR)',
-                'unit' => 'Direktorat Perizinan Fasilitas Radiasi dan Zat Radioaktif (DPFRZR)',
-                'desc' => 'Melayani permohonan izin baru, perpanjangan, pengalihan, pengangkutan, ekspor/impor zat radioaktif, serta pelepasan dari pengawasan untuk seluruh fasilitas kesehatan dan industri di Indonesia melalui sistem satu pintu terpadu BALIS 2.5 Online yang terhubung dengan Online Single Submission (OSS RBA).',
-                'sectors' => [
-                    [
-                        'icon' => 'fa-stethoscope',
-                        'title' => 'Bidang Medik dan Kesehatan',
-                        'items' => [
-                            'Radiologi Diagnostik & Intervensional (Sinar-X, C-Arm, Dental, CT-Scan)',
-                            'Radioterapi (LINAC, Co-60 Teleterapi, Brakhiterapi)',
-                            'Kedokteran Nuklir (Kamera Gamma, SPECT-CT, PET-CT, Radiofarmaka)',
-                        ],
-                    ],
-                    [
-                        'icon' => 'fa-industry',
-                        'title' => 'Bidang Industri & Penelitian',
-                        'items' => [
-                            'Radiografi Industri Gamma (Ir-192, Se-75, Co-60) & X-Ray Crawler',
-                            'Well-Logging Eksplorasi Migas & Geofisika (Am-Be, Cs-137)',
-                            'Gauging Industri (Ketebalan, Densitas, Level Ketinggian)',
-                            'Iradiator Gamma Industri & Pembangkit Radiasi Riset',
-                        ],
-                    ],
-                ],
-            ],
-            'ibn' => [
-                'welcome' => [
-                    'title' => 'Selamat Datang',
-                    'paragraphs' => [
-                        'Menjawab tantangan dan tuntutan dalam meningkatkan efisiensi, efektivitas, dan transparansi proses bisnis serta mekanisme kerja dalam sistem manajemen pemerintahan sesuai dengan Peraturan Presiden Nomor 81 Tahun 2010 tentang Grand Design Reformasi Birokrasi 2010-2025 menuju pemerintahan yang baik (Good Governance), Badan Pengawas Tenaga Nuklir (BAPETEN) meluncurkan Aplikasi BAPETEN Licensing and Inspection System Online (Balis Online).',
-                        'Aplikasi Balis Online adalah sistem informasi pengawasan pemanfaatan tenaga nuklir yang bekerja secara realtime online berbasis web dalam jaringan internet yang dibangun dengan perangkat lunak Open Source untuk memfasilitasi layanan publik dalam proses perizinan instalasi dan bahan nuklir (IBN) - Licensing for Nuclear Installation and Nuclear Operators (L-NINO).',
-                        'Aplikasi Balis L-NINO merupakan integrasi dari proses perizinan dan petugas instalasi bahan nuklir. Selain itu, aplikasi ini juga terhubung secara real time online dengan portal Indonesia National Single Window (INSW) Bea Cukai dan Sistem Pembayaran PNBP Online (SIMPONI) Ditjen Anggaran – Kementerian Keuangan RI dan sistem Online Single Submission (OSS).',
-                    ],
-                ],
-                'card' => [
-                    'title' => 'Perizinan Instalasi Bahan Nuklir (IBN)',
-                    'unit' => 'Direktorat Perizinan Instalasi dan Bahan Nuklir (DPIBN BAPETEN)',
-                    'desc' => 'Melaksanakan perizinan tapak, konstruksi, komisioning, operasi, dan dekomisioning untuk instalasi nuklir non-reaktor, reaktor nuklir riset, instalasi fabrikasi bahan bakar nuklir, instalasi pengolahan limbah radioaktif, serta persiapan regulasi pembangunan PLTN/SMR di Indonesia.',
-                    'stages_title' => '5 TAHAPAN PERIZINAN PLTN',
-                    'stages' => [
-                        ['num' => 1, 'label' => 'Izin Tapak'],
-                        ['num' => 2, 'label' => 'Izin Konstruksi'],
-                        ['num' => 3, 'label' => 'Izin Komisioning'],
-                        ['num' => 4, 'label' => 'Izin Operasi'],
-                        ['num' => 5, 'label' => 'Dekomisioning'],
-                    ],
-                ],
-                'konsultasi' => [
-                    'title' => 'KONSULTASI TEKNIS PRA-LISENSI PLTN',
-                    'desc' => 'BAPETEN membuka meja konsultasi regulasi untuk calon pengembang PLTN komersial dan Small Modular Reactor (SMR) di Indonesia.',
-                    'email' => 'dpibn@bapeten.go.id',
-                ],
-            ],
-            'tahapan_balis' => [
-                [
-                    'num' => 1,
-                    'title' => 'Registrasi Akun Perusahaan & OSS RBA',
-                    'desc' => 'Pemohon mendaftarkan institusi/perusahaan dengan NIB yang telah terintegrasi dengan portal OSS.',
-                ],
-                [
-                    'num' => 2,
-                    'title' => 'Pengunggahan Dokumen Teknis & Keselamatan',
-                    'desc' => 'Menyertakan sertifikat uji kesesuaian, surat penunjukan Petugas Proteksi Radiasi (PPR), bukti pemantauan dosis pekerja (TLD), program proteksi dan keselamatan radiasi.',
-                ],
-                [
-                    'num' => 3,
-                    'title' => 'Evaluasi & Verifikasi Administrasi-Teknis',
-                    'desc' => 'Evaluator BAPETEN memeriksa kelengkapan persyaratan keselamatan radiasi dan kelaikan operasional peralatan (Standar SLA: 7-14 hari kerja).',
-                ],
-                [
-                    'num' => 4,
-                    'title' => 'Penerbitan Kode Billing PNBP (SIMPONI)',
-                    'desc' => 'Pembayaran biaya resmi PNBP sesuai PP No. 45 Tahun 2023 disetor langsung ke Kas Negara tanpa perantara.',
-                ],
-                [
-                    'num' => 5,
-                    'title' => 'Penerbitan KTUN Elektronik Tersertifikasi BSrE',
-                    'desc' => 'Izin diterbitkan secara digital dengan QR-Code verifikasi dan tanda tangan elektronik yang sah menurut hukum.',
-                ],
-            ],
-            'dasar_hukum' => [
-                'UU No. 10 Tahun 1997 tentang Ketenaganukliran',
-                'PP No. 29 Tahun 2008 tentang Perizinan Pemanfaatan Sumber Radiasi Pengion',
-                'Peraturan BAPETEN No. 4 Tahun 2020 tentang Keselamatan Radiasi Medik',
-                'PP No. 45 Tahun 2023 tentang Jenis dan Tarif PNBP BAPETEN',
-            ],
-            'extra_panes' => $this->extraLayananPanes(),
         ];
     }
 
+    /**
+     * Daftar 6 menu tab utama pada halaman Layanan Publik beserta badge-nya.
+     */
+    private function layananTabs(): array
+    {
+        return [
+            'perizinan' => ['label' => 'Perizinan', 'badge' => 'FRZR & IBN'],
+            'inspeksi' => ['label' => 'Inspeksi', 'badge' => 'FRZR & IBN'],
+            'penunjukan' => ['label' => 'Penunjukan Sertifikasi', 'badge' => 'LUK/LP'],
+            'pekerja-radiasi' => ['label' => 'Pekerja Radiasi', 'badge' => 'PPR/PKZR'],
+            'petugas-ibn' => ['label' => 'Petugas IBN', 'badge' => null],
+            'sertifikasi' => ['label' => 'Sertifikasi', 'badge' => 'PENGUJI & AHLI'],
+        ];
+    }
+
+    /**
+     * Konten menu Penunjukan Sertifikasi (LUK/LP).
+     */
+    private function penunjukanPane(): array
+    {
+        return [
+            'title' => 'Penunjukan Lembaga Uji & Lembaga Pelatihan',
+            'desc' => 'BAPETEN memberikan penunjukan resmi kepada lembaga independen yang memenuhi standar kompetensi untuk menyelenggarakan pengujian keselamatan radiasi dan pelatihan SDM ketenaganukliran:',
+            'cards' => [
+                ['title' => 'Lembaga Uji Kesesuaian (LUK)', 'desc' => 'Lembaga yang ditunjuk untuk menguji kesesuaian pesawat sinar-X radiologi diagnostik dan intervensional agar menghasilkan citra diagnostik optimal dengan dosis aman.'],
+                ['title' => 'Laboratorium Dosimetri & Kalibrasi', 'desc' => 'Lembaga evaluasi dosis eksterna pekerja radiasi (TLD/OSL) dan kalibrasi alat ukur radiasi serta keluaran sumber radioterapi.'],
+            ],
+        ];
+    }
+
+    /**
+     * Konten menu Pekerja Radiasi (PPR/PKZR).
+     */
+    private function pekerjaRadiasiPane(): array
+    {
+        return [
+            'title' => 'Sertifikasi Kompetensi Pekerja Radiasi (PPR)',
+            'desc' => 'Layanan ujian lisensi dan penerbitan Surat Izin Bekerja (SIB) bagi Petugas Proteksi Radiasi (PPR) bidang Medik (Tingkat 1 & 2), PPR Industri (Tingkat 1, 2, & 3), Ahli Rangkaian Radiografi (ARR), serta Operator Radiografi Industri (OR).',
+            'cards' => [
+                ['title' => 'PPR Bidang Kesehatan (Medik)', 'desc' => 'Wajib dimiliki oleh fasilitas Radioterapi, Kedokteran Nuklir, dan Radiologi Diagnostik/Intervensional untuk mengawasi program proteksi dan keselamatan radiasi di Rumah Sakit.'],
+                ['title' => 'PPR & Pekerja Radiasi Industri', 'desc' => 'Sertifikasi personel untuk kegiatan Uji Tak Rusak (NDT), Well Logging, Gauging, dan fasilitas iradiator kategori I–IV.'],
+            ],
+        ];
+    }
+
+    /**
+     * Konten menu Petugas IBN.
+     */
+    private function petugasIbnPane(): array
+    {
+        return [
+            'title' => 'Sertifikasi Petugas Instalasi dan Bahan Nuklir (IBN)',
+            'desc' => 'Pengujian kompetensi teknis dan keselamatan bagi personel yang mengoperasikan serta memelihara reaktor nuklir dan fasilitas bahan nuklir guna menjamin budaya keselamatan tingkat tinggi.',
+            'cards' => [
+                ['title' => 'Operator & Supervisor Reaktor', 'desc' => 'Ujian tulis, ujian lisan, dan ujian praktik ruang kendali utama (Main Control Room) bagi calon Operator Reaktor (OR) dan Supervisor Reaktor (SR).'],
+                ['title' => 'Petugas Proteksi & Perawatan IBN', 'desc' => 'Sertifikasi bagi Petugas Proteksi Radiasi Instalasi Nuklir, Petugas Dosimetri, dan Teknisi Perawatan Mekanik/Instrumen Reaktor.'],
+            ],
+        ];
+    }
+
+    /**
+     * Konten menu Sertifikasi (Penguji & Ahli).
+     */
+    private function sertifikasiPane(): array
+    {
+        return [
+            'title' => 'Sertifikasi Zat Radioaktif, Bungkusan & Peralatan Radiasi',
+            'desc' => 'Penerbitan sertifikat standar mutu dan keselamatan terhadap zat radioaktif terbungkus, bungkusan pengangkut zat radioaktif (Tipe A dan Tipe B), serta peralatan pembangkit radiasi pengion sebelum diedarkan atau digunakan di Indonesia.',
+            'cards' => [],
+        ];
+    }
+
+    /**
+     * Data halaman I-CoNSEP (/i-consep).
+     */
     public function getIconsepData(): array
     {
         return [
@@ -163,6 +168,9 @@ class ServiceCatalogContentService
         ];
     }
 
+    /**
+     * Daftar butir Syarat dan Kondisi penggunaan portal (/syarat-dan-kondisi).
+     */
     public function getTermsItems(): array
     {
         return [
@@ -176,6 +184,9 @@ class ServiceCatalogContentService
         ];
     }
 
+    /**
+     * Daftar kartu informasi kontak resmi BAPETEN (/kontak-kami).
+     */
     public function getKontakCards(): array
     {
         return [
@@ -208,48 +219,4 @@ class ServiceCatalogContentService
             ],
         ];
     }
-
-    private function extraLayananPanes(): array
-    {
-        return [
-            'inspeksi' => [
-                'title' => 'Inspeksi Keselamatan & Keamanan Ketenaganukliran',
-                'desc' => 'Inspeksi dilaksanakan oleh Inspektur Keselamatan Nuklir BAPETEN secara berkala maupun sewaktu-waktu (inspeksi mendadak/verifikasi) untuk memastikan pemenuhan syarat perizinan, keandalan proteksi radiasi, dan akuntansi bahan nuklir (Safeguards).',
-                'cards' => [
-                    ['title' => 'Inspeksi FRZR (Medik & Industri)', 'desc' => 'Pemeriksaan dosis paparan radiasi ruang penyinaran, ketersediaan alat ukur radiasi (Surveimeter) terkalibrasi, pemantauan dosis pekerja (TLD/OSL), dan keamanan sumber radioaktif.'],
-                    ['title' => 'Inspeksi IBN & Safeguards', 'desc' => 'Inspeksi keselamatan reaktor riset (Serpong, Bandung, Yogyakarta), fasilitas pengolahan limbah radioaktif, serta verifikasi protokol tambahan bersama IAEA.'],
-                ],
-            ],
-            'penunjukan' => [
-                'title' => 'Penunjukan Lembaga Uji & Lembaga Pelatihan',
-                'desc' => 'BAPETEN memberikan penunjukan resmi kepada lembaga independen yang memenuhi standar kompetensi untuk menyelenggarakan pengujian keselamatan radiasi dan pelatihan SDM ketenaganukliran:',
-                'cards' => [
-                    ['title' => 'Lembaga Uji Kesesuaian (LUK)', 'desc' => 'Lembaga yang ditunjuk untuk menguji kesesuaian pesawat sinar-X radiologi diagnostik dan intervensional agar menghasilkan citra diagnostik optimal dengan dosis aman.'],
-                    ['title' => 'Laboratorium Dosimetri & Kalibrasi', 'desc' => 'Lembaga evaluasi dosis eksterna pekerja radiasi (TLD/OSL) dan kalibrasi alat ukur radiasi serta keluaran sumber radioterapi.'],
-                ],
-            ],
-            'pekerja-radiasi' => [
-                'title' => 'Sertifikasi Kompetensi Pekerja Radiasi (PPR)',
-                'desc' => 'Layanan ujian lisensi dan penerbitan Surat Izin Bekerja (SIB) bagi Petugas Proteksi Radiasi (PPR) bidang Medik (Tingkat 1 & 2), PPR Industri (Tingkat 1, 2, & 3), Ahli Rangkaian Radiografi (ARR), serta Operator Radiografi Industri (OR).',
-                'cards' => [
-                    ['title' => 'PPR Bidang Kesehatan (Medik)', 'desc' => 'Wajib dimiliki oleh fasilitas Radioterapi, Kedokteran Nuklir, dan Radiologi Diagnostik/Intervensional untuk mengawasi program proteksi dan keselamatan radiasi di Rumah Sakit.'],
-                    ['title' => 'PPR & Pekerja Radiasi Industri', 'desc' => 'Sertifikasi personel untuk kegiatan Uji Tak Rusak (NDT), Well Logging, Gauging, dan fasilitas iradiator kategori I–IV.'],
-                ],
-            ],
-            'petugas-ibn' => [
-                'title' => 'Sertifikasi Petugas Instalasi dan Bahan Nuklir (IBN)',
-                'desc' => 'Pengujian kompetensi teknis dan keselamatan bagi personel yang mengoperasikan serta memelihara reaktor nuklir dan fasilitas bahan nuklir guna menjamin budaya keselamatan tingkat tinggi.',
-                'cards' => [
-                    ['title' => 'Operator & Supervisor Reaktor', 'desc' => 'Ujian tulis, ujian lisan, dan ujian praktik ruang kendali utama (Main Control Room) bagi calon Operator Reaktor (OR) dan Supervisor Reaktor (SR).'],
-                    ['title' => 'Petugas Proteksi & Perawatan IBN', 'desc' => 'Sertifikasi bagi Petugas Proteksi Radiasi Instalasi Nuklir, Petugas Dosimetri, dan Teknisi Perawatan Mekanik/Instrumen Reaktor.'],
-                ],
-            ],
-            'sertifikasi' => [
-                'title' => 'Sertifikasi Zat Radioaktif, Bungkusan & Peralatan Radiasi',
-                'desc' => 'Penerbitan sertifikat standar mutu dan keselamatan terhadap zat radioaktif terbungkus, bungkusan pengangkut zat radioaktif (Tipe A dan Tipe B), serta peralatan pembangkit radiasi pengion sebelum diedarkan atau digunakan di Indonesia.',
-                'cards' => [],
-            ],
-        ];
-    }
 }
-

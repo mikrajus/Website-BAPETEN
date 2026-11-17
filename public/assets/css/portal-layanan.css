@@ -1,0 +1,669 @@
+/**
+ * ==============================================================================
+ * BAPETEN Public Portal - Modul Layanan Publik & Pengawasan
+ * File: portal-layanan.css
+ * ------------------------------------------------------------------------------
+ * Daftar Isi:
+ * 1. Tata Letak & Header Halaman (Wrap, Intro, Title, Kicker)
+ * 2. Bar Navigasi Tab Utama (6 Menu Layanan & Badges)
+ * 3. Navigasi Sub-Tab Sekunder (Pills FRZR & IBN)
+ * 4. Grid Konten Utama (2 Kolom: Konten Kiri & Sidebar Kanan)
+ * 5. Komponen Kartu Konten & Alur Tahapan (White Card, Step Flow)
+ * 6. Kartu Banner BALIS Cepat & Daftar Dasar Hukum
+ * 7. Sub-Menu 1: Perizinan (FRZR & IBN / Konsultasi PLTN)
+ * 8. Sub-Menu 2: Inspeksi (FRZR & IBN / Transparansi Hasil LHI)
+ * 9. Sub-Menu 3-6: Komponen Generik (Penunjukan, Pekerja, Petugas, Sertifikasi)
+ * 10. Desain Responsif & Media Queries
+ * ==============================================================================
+ */
+
+/* ==============================================================================
+   1. TATA LETAK & HEADER HALAMAN
+   ============================================================================== */
+.lp-page-wrap {
+    background: #f5f2ea;
+    padding: 28px 0 56px;
+    min-height: calc(100vh - 280px);
+}
+
+.lp-intro {
+    margin-bottom: 22px;
+}
+
+.lp-kicker {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #0b467a;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.lp-main-title {
+    font-size: 29px;
+    font-weight: 800;
+    color: #0b467a;
+    line-height: 1.25;
+    margin: 0;
+}
+
+
+/* ==============================================================================
+   2. BAR NAVIGASI TAB UTAMA (6 MENU LAYANAN)
+   ============================================================================== */
+.lp-tabbar-box {
+    background: #fcfbf8;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.lp-tabbar-box .lp-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lp-tabbar-box .lp-tab-btn:hover {
+    background: #eef2f6;
+}
+
+.lp-tabbar-box .lp-tab-btn.active {
+    background: #0d3b66;
+    color: #ffffff;
+}
+
+.lp-tab-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 9.5px;
+    font-weight: 800;
+    background: #cbd5e1;
+    color: #1e293b;
+    line-height: 1.2;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lp-tabbar-box .lp-tab-btn.active .lp-tab-badge {
+    background: #c5a15a;
+    color: #ffffff;
+}
+
+
+/* ==============================================================================
+   3. NAVIGASI SUB-TAB SEKUNDER (PILLS FRZR & IBN)
+   ============================================================================== */
+.lp-sub-pills {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 22px 0;
+}
+
+.lp-sub-pill {
+    padding: 9px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    background: #fcfbf8;
+    color: #0f172a;
+    border: 1px solid #d7c7a5;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.lp-sub-pill:hover {
+    border-color: #0d3b66;
+}
+
+.lp-sub-pill.active {
+    background: #0d3b66;
+    color: #ffffff;
+    border-color: #0d3b66;
+}
+
+
+/* ==============================================================================
+   4. GRID KONTEN UTAMA (KONTEN KIRI & SIDEBAR KANAN)
+   ============================================================================== */
+.lp-content-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.lp-left-col,
+.lp-right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+/* ==============================================================================
+   5. KOMPONEN KARTU KONTEN & ALUR TAHAPAN
+   ============================================================================== */
+.lp-white-card {
+    background: #faf9f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+}
+
+.lp-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.lp-card-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: #e0ecf8;
+    color: #0b467a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.lp-card-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0b467a;
+    line-height: 1.25;
+    margin: 0 0 2px;
+}
+
+.lp-card-unit {
+    font-size: 10px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.lp-card-desc {
+    font-size: 11px;
+    line-height: 1.55;
+    color: #1e293b;
+    margin: 0 0 16px;
+}
+
+/* Sektor Lingkup Bidang */
+.lp-sector-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.lp-sector-box {
+    background: #ece8dc;
+    border: 1px solid #ded7c4;
+    border-radius: 6px;
+    padding: 14px 16px;
+}
+
+.lp-sector-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #0b467a;
+    margin-bottom: 8px;
+}
+
+.lp-sector-list {
+    margin: 0;
+    padding-left: 14px;
+    font-size: 10.5px;
+    line-height: 1.52;
+    color: #1e293b;
+}
+
+.lp-sector-list li + li {
+    margin-top: 3px;
+}
+
+.lp-sector-desc {
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: #334155;
+    margin: 0;
+    text-align: justify;
+}
+
+/* Alur Proses Bertahap */
+.lp-flow-heading {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0b467a;
+    margin: 0 0 16px;
+}
+
+.lp-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.lp-step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.lp-step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #0d3b66;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.lp-step-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0b467a;
+    margin-bottom: 2px;
+}
+
+.lp-step-desc {
+    font-size: 10px;
+    line-height: 1.48;
+    color: #334155;
+}
+
+
+/* ==============================================================================
+   6. KARTU BANNER BALIS CEPAT & DAFTAR DASAR HUKUM
+   ============================================================================== */
+.lp-balis-card {
+    background: #0d3b66;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 24px 26px;
+    box-shadow: 0 6px 18px rgba(13, 59, 102, 0.16);
+}
+
+.lp-balis-kicker {
+    font-size: 13px;
+    font-weight: 800;
+    color: #d4af63;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+}
+
+.lp-balis-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0 0 6px;
+}
+
+.lp-balis-desc {
+    font-size: 11px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.92);
+    margin: 0 0 22px;
+}
+
+.lp-balis-action {
+    display: flex;
+    justify-content: center;
+}
+
+.lp-balis-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #c9a45c;
+    color: #0f172a;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 9px 26px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: filter 0.15s ease;
+}
+
+.lp-balis-btn:hover {
+    filter: brightness(1.06);
+    color: #0f172a;
+}
+
+/* Sidebar Dasar Hukum */
+.lp-law-heading {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0b467a;
+    text-transform: uppercase;
+    margin: 0 0 14px;
+}
+
+.lp-law-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lp-law-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #0b467a;
+}
+
+.lp-law-list li i {
+    color: #16a34a;
+    font-size: 13px;
+    margin-top: 1px;
+    flex-shrink: 0;
+}
+
+
+/* ==============================================================================
+   7. SUB-MENU 1: PERIZINAN (FRZR & IBN)
+   ============================================================================== */
+/* Sambutan Pengantar IBN */
+.lp-ibn-welcome-card {
+    margin-bottom: 24px;
+    padding: 24px 28px;
+}
+
+.lp-welcome-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0b467a;
+    margin: 0 0 10px;
+}
+
+.lp-welcome-desc {
+    font-size: 11.5px;
+    line-height: 1.62;
+    color: #1e293b;
+    text-align: justify;
+    margin: 0 0 12px;
+}
+
+.lp-welcome-desc:last-child {
+    margin-bottom: 0;
+}
+
+/* 5 Tahapan Izin IBN */
+.lp-ibn-stages-kicker {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #0b467a;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 12px;
+}
+
+.lp-ibn-stages-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.lp-ibn-stage-item {
+    background: #ece8dc;
+    border: 1px solid #ded7c4;
+    border-radius: 6px;
+    padding: 12px 6px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.lp-ibn-stage-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #0d3b66;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+}
+
+.lp-ibn-stage-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #0b467a;
+    line-height: 1.3;
+}
+
+.lp-ibn-action-wrap {
+    margin-top: 2px;
+}
+
+.lp-ibn-balis-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #0d3b66;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+
+.lp-ibn-balis-btn:hover {
+    background: #092c4d;
+    color: #ffffff;
+}
+
+/* Banner Konsultasi Teknis Pra-Lisensi PLTN */
+.lp-ibn-consult-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 220px;
+    padding: 24px 26px;
+}
+
+.lp-ibn-consult-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--bapeten-gold, #c88a2b);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin: 0 0 8px;
+    line-height: 1.35;
+}
+
+.lp-ibn-consult-desc {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.92);
+    margin: 0 0 28px;
+}
+
+.lp-ibn-consult-action {
+    display: flex;
+    justify-content: center;
+}
+
+.lp-ibn-email-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #c9a45c;
+    color: #0f172a;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 9px 24px;
+    border-radius: 6px;
+    text-decoration: none;
+    width: 100%;
+    max-width: 270px;
+    transition: filter 0.15s ease;
+}
+
+.lp-ibn-email-btn:hover {
+    filter: brightness(1.06);
+    color: #0f172a;
+}
+
+
+/* ==============================================================================
+   8. SUB-MENU 2: INSPEKSI (FRZR & IBN)
+   ============================================================================== */
+.lp-inspeksi-outer-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.lp-inspeksi-inner-card {
+    background: #faf8f3;
+    border: 1px solid #e6ded0;
+    border-radius: 8px;
+    padding: 20px 22px;
+}
+
+.lp-card-icon-shield {
+    background: transparent;
+    color: #0b467a;
+    font-size: 26px;
+    width: auto;
+    height: auto;
+    margin-right: 2px;
+}
+
+/* Banner Transparansi Hasil Inspeksi (LHI) */
+.lp-inspeksi-transparansi-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 190px;
+    padding: 24px 26px;
+}
+
+.lp-inspeksi-transparansi-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--bapeten-gold, #c88a2b);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin: 0 0 10px;
+    line-height: 1.35;
+}
+
+.lp-inspeksi-transparansi-desc {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.94);
+    margin: 0 0 24px;
+}
+
+
+/* ==============================================================================
+   9. KELAS UTILITAS & STATE KHUSUS LAYANAN
+   ============================================================================== */
+.lp-perizinan-view.is-hidden {
+    display: none !important;
+}
+
+
+/* ==============================================================================
+   10. DESAIN RESPONSIF & MEDIA QUERIES
+   ============================================================================== */
+@media (max-width: 992px) {
+    .lp-tabbar-box {
+        gap: 6px;
+    }
+
+    .lp-tabbar-box .lp-tab-btn {
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 900px) {
+    .lp-content-grid,
+    .lp-sector-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .lp-ibn-stages-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .lp-main-title {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .lp-tabbar-box {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .lp-tabbar-box .lp-tab-btn {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .lp-sub-pills {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .lp-sub-pill {
+        text-align: center;
+    }
+
+    .lp-ibn-stages-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+

@@ -23,15 +23,15 @@
                 <a href="tel:08111045200" class="em-contact-card">
                     <div class="em-card-icon"><i class="fa fa-phone"></i></div>
                     <div>
-                        <div class="em-card-label">{{ ($isEn ?? false) ? '24-HOUR HOTLINE (TOLL FREE)' : 'HOTLINE 24 JAM (BEBAS PULSA)' }}</div>
+                        <div class="em-card-label">{{ ($isEn ?? false) ? '24-HOUR HOTLINE' : 'HOTLINE 24 JAM' }}</div>
                         <div class="em-card-val">0811-1045-200</div>
                     </div>
                 </a>
                 <a href="https://wa.me/628111045200" target="_blank" rel="noopener" class="em-contact-card wa">
                     <div class="em-card-icon"><i class="fa fa-whatsapp"></i></div>
                     <div>
-                        <div class="em-card-label">{{ ($isEn ?? false) ? 'WHATSAPP (PHOTO/VIDEO)' : 'WHATSAPP (FOTO/VIDEO)' }}</div>
-                        <div class="em-card-val">{{ ($isEn ?? false) ? 'Chat Emergency Team' : 'Chat Tim Tanggap' }}</div>
+                        <div class="em-card-label">{{ ($isEn ?? false) ? 'WHATSAPP' : 'WHATSAPP' }}</div>
+                        <div class="em-card-val">0811-1045-200</div>
                     </div>
                 </a>
             </div>

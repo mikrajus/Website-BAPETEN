@@ -1,4 +1,20 @@
-/* Sub-halaman Visi & Misi BAPETEN */
+/**
+ * ==============================================================================
+ * BAPETEN Public Portal - Sub-Seksi Halaman Profil
+ * File: portal-profil-sections.css
+ * ------------------------------------------------------------------------------
+ * Daftar Isi:
+ * 1. Sub-Seksi: Visi & Misi BAPETEN (.vm-*)
+ * 2. Sub-Seksi: Tugas, Fungsi & Ruang Lingkup (.rl-*, .tf-*)
+ * 3. Sub-Seksi: Arti & Filosofi Logo (.logo-meaning-*)
+ * 4. Sub-Seksi: Program Prioritas Pengawasan (.pp-*)
+ * 5. Desain Responsif & Media Queries
+ * ==============================================================================
+ */
+
+/* ==============================================================================
+   1. SUB-SEKSI: VISI & MISI BAPETEN
+   ============================================================================== */
 .vm-navy-card {
     background: #0a467a;
     color: #ffffff;

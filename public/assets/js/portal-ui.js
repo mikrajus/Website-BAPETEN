@@ -1,3 +1,22 @@
+/**
+ * ==============================================================================
+ * BAPETEN Public Portal - Modul Interaksi Antarmuka Pengguna (UI Controller)
+ * File: portal-ui.js
+ * ------------------------------------------------------------------------------
+ * Daftar Isi:
+ * 1. Modal Siaga Kedaruratan Nuklir 24 Jam
+ * 2. Hero Slider Otomatis & Navigasi Slide Beranda
+ * 3. Fitur Pembaca Suara (Text-to-Speech) & Berbagi Tautan Artikel
+ * 4. Sistem Navigasi Tab & Sub-Tab Modular (Profil, Layanan, I-CoNSEP)
+ * 5. Pencarian Unit Kerja & Sakelar Mode Struktur Organisasi
+ * 6. Modal Pop-up Biografi Pejabat Pimpinan
+ * 7. Transisi Pergantian Halaman Ringan (Client-side Progress Indicator)
+ * ==============================================================================
+ */
+
+/* ==============================================================================
+   1. MODAL SIAGA KEDARURATAN NUKLIR 24 JAM
+   ============================================================================== */
 function openEmergencyModal() {
     const el = document.getElementById('emergencyModal');
     if (el) el.classList.add('open');
@@ -8,6 +27,10 @@ function closeEmergencyModal() {
     if (el) el.classList.remove('open');
 }
 
+
+/* ==============================================================================
+   2. HERO SLIDER OTOMATIS & NAVIGASI SLIDE BERANDA
+   ============================================================================== */
 let currentSlideIdx = 0;
 
 function goToSlide(idx) {
@@ -22,6 +45,10 @@ function moveSlide(step) {
     goToSlide(currentSlideIdx + step);
 }
 
+
+/* ==============================================================================
+   3. FITUR PEMBACA SUARA (TEXT-TO-SPEECH) & BERBAGI ARTIKEL
+   ============================================================================== */
 function isEnglishLocale() {
     return document.body?.dataset?.locale === 'en';
 }
@@ -58,6 +85,13 @@ function shareArticle(url) {
     }
 }
 
+
+/* ==============================================================================
+   4. SISTEM NAVIGASI TAB & SUB-TAB MODULAR (PROFIL, LAYANAN, I-CONSEP)
+   ============================================================================== */
+/**
+ * Helper generik untuk mengaktifkan satu tombol dan satu panel tab dalam satu grup.
+ */
 function activateTabGroup(btnSelector, paneSelector, targetId, btn) {
     document.querySelectorAll(btnSelector).forEach(function (b) { b.classList.remove('active'); });
     if (btn) btn.classList.add('active');
@@ -66,6 +100,9 @@ function activateTabGroup(btnSelector, paneSelector, targetId, btn) {
     if (target) target.classList.add('active');
 }
 
+/**
+ * Navigasi menu utama halaman Profil (/profil).
+ */
 function switchProfilTab(tabName, btn) {
     activateTabGroup('.ptab-btn', '.tab-pane', 'pane-' + tabName, btn);
     updateBreadcrumb(btn);
@@ -76,10 +113,16 @@ function updateBreadcrumb(btn) {
     if (current && btn) current.textContent = btn.textContent.trim();
 }
 
+/**
+ * Navigasi sub-menu pada tab Tentang BAPETEN (Sejarah, Visi Misi, Tugas & Fungsi).
+ */
 function switchSubTab(subName, btn) {
     activateTabGroup('.subnav-btn', '.sub-pane', 'sub-' + subName, btn);
 }
 
+/**
+ * Navigasi menu utama halaman Layanan Publik (/layanan-publik).
+ */
 function switchLayananTab(tabName, btn) {
     activateTabGroup('.ltab-btn', '.l-pane', 'lpane-' + tabName, btn);
     if (btn) {
@@ -91,19 +134,39 @@ function switchLayananTab(tabName, btn) {
     }
 }
 
+/**
+ * Navigasi tab pada halaman I-CoNSEP (/i-consep).
+ */
 function switchIcTab(name, btn) {
     activateTabGroup('.ic-tab-btn', '.ic-pane', 'ic-' + name, btn);
 }
 
-function switchPerizinanSub(subName, btn) {
-    document.querySelectorAll('#lpane-perizinan .lp-sub-pill, #lpane-perizinan .subnav-btn').forEach(function (b) { b.classList.remove('active'); });
+/**
+ * Helper bersama untuk berpindah sub-view FRZR / IBN pada menu Perizinan maupun Inspeksi.
+ */
+function toggleServiceSubView(paneSelector, viewPrefix, subName, btn) {
+    document.querySelectorAll(paneSelector + ' .lp-sub-pill, ' + paneSelector + ' .subnav-btn').forEach(function (b) {
+        b.classList.remove('active');
+    });
     if (btn) btn.classList.add('active');
-    const frzr = document.getElementById('perizinan-sub-frzr');
-    const ibn = document.getElementById('perizinan-sub-ibn');
+    const frzr = document.getElementById(viewPrefix + '-frzr');
+    const ibn = document.getElementById(viewPrefix + '-ibn');
     if (frzr) frzr.classList.toggle('is-hidden', subName !== 'frzr');
     if (ibn) ibn.classList.toggle('is-hidden', subName !== 'ibn');
 }
 
+function switchPerizinanSub(subName, btn) {
+    toggleServiceSubView('#lpane-perizinan', 'perizinan-sub', subName, btn);
+}
+
+function switchInspeksiSub(subName, btn) {
+    toggleServiceSubView('#lpane-inspeksi', 'inspeksi-sub', subName, btn);
+}
+
+
+/* ==============================================================================
+   5. PENCARIAN UNIT KERJA & SAKELAR MODE STRUKTUR ORGANISASI
+   ============================================================================== */
 function setOrgDisplayMode(mode, btn) {
     document.querySelectorAll('.org-switch-btn').forEach(function (b) { b.classList.remove('active'); });
     if (btn) btn.classList.add('active');
@@ -130,6 +193,10 @@ function searchOrgUnits() {
     if (empty) empty.classList.toggle('is-hidden', visibleCount > 0);
 }
 
+
+/* ==============================================================================
+   6. MODAL POP-UP BIOGRAFI PEJABAT PIMPINAN
+   ============================================================================== */
 function openPimpinanModal(cardEl) {
     if (!cardEl) return;
     const modal = document.getElementById('pimpinanModal');
@@ -168,3 +235,79 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+
+/* ==============================================================================
+   7. TRANSISI PERGANTIAN HALAMAN RINGAN (CLIENT-SIDE PROGRESS INDICATOR)
+   ============================================================================== */
+(function () {
+    let progressBar = null;
+
+    function getProgressBar() {
+        if (!progressBar) {
+            progressBar = document.createElement('div');
+            progressBar.id = 'pageProgressIndicator';
+            document.body.appendChild(progressBar);
+        }
+        return progressBar;
+    }
+
+    function startProgress() {
+        const bar = getProgressBar();
+        bar.classList.remove('finished');
+        requestAnimationFrame(function () {
+            bar.classList.add('loading');
+        });
+    }
+
+    function finishProgress() {
+        if (!progressBar) return;
+        progressBar.classList.remove('loading');
+        progressBar.classList.add('finished');
+        setTimeout(function () {
+            if (progressBar) {
+                progressBar.classList.remove('loading', 'finished');
+            }
+        }, 220);
+    }
+
+    // Tangani klik navigasi link internal
+    document.addEventListener('click', function (e) {
+        const link = e.target.closest('a');
+        if (!link) return;
+
+        const href = link.getAttribute('href');
+        if (!href) return;
+
+        // Abaikan link eksternal, tab baru, anchor lokal, download, javascript, mailto, tel
+        if (
+            link.target === '_blank' ||
+            href.startsWith('#') ||
+            href.startsWith('javascript:') ||
+            href.startsWith('mailto:') ||
+            href.startsWith('tel:') ||
+            e.ctrlKey || e.metaKey || e.shiftKey
+        ) {
+            return;
+        }
+
+        let targetUrl;
+        try {
+            targetUrl = new URL(link.href, window.location.origin);
+        } catch (err) {
+            return;
+        }
+
+        // Hanya jalankan untuk domain internal yang sama
+        if (targetUrl.origin !== window.location.origin) return;
+
+        // Jika menuju halaman/hash yang persis sama, abaikan
+        if (targetUrl.href === window.location.href) return;
+
+        startProgress();
+    });
+
+    // Reset saat halaman dimuat atau dibuka via tombol Back/Forward (BFCache)
+    window.addEventListener('pageshow', function () {
+        finishProgress();
+    });
+})();

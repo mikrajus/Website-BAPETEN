@@ -1,3 +1,8 @@
+{{--
+    Menu Tab Profil: Tentang BAPETEN
+    Menampilkan pill sub-tab (Sejarah, Visi Misi, Tugas dan Fungsi)
+    serta meng-include masing-masing file sub-menu secara terpisah.
+--}}
 <div class="tab-pane {{ $tab === 'tentang' ? 'active' : '' }}" id="pane-tentang">
     <div class="subnav-pill-group">
         @foreach($profilData['sub_tabs'] as $subKey => $subLabel)

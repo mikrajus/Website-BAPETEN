@@ -1,3 +1,8 @@
+{{--
+    Menu Tab Profil: Struktur Organisasi
+    Menampilkan fitur pencarian unit kerja, mode Bagan Visual (gambar bagan dinamis +
+    kartu Pimpinan Tinggi BAPETEN), dan mode Daftar Unit Kerja (grid 3 kolom).
+--}}
 <div class="tab-pane {{ $tab === 'struktur' ? 'active' : '' }}" id="pane-struktur">
     <div class="org-filter-bar">
         <div class="org-search-field">

@@ -2,12 +2,22 @@
 
 namespace App\Services\Portal;
 
+/**
+ * Menyediakan data konten terstruktur untuk seluruh menu tab pada halaman Profil (/profil):
+ * - Tentang BAPETEN (didelegasikan ke ProfileAboutContentService)
+ * - Ruang Lingkup
+ * - Arti Logo
+ * - Program Prioritas
+ */
 class ProfileContentService
 {
     public function __construct(
         private readonly ProfileAboutContentService $aboutContent
     ) {}
 
+    /**
+     * Mengambil seluruh data konten untuk halaman Profil (/profil).
+     */
     public function getProfilData(): array
     {
         return [
@@ -20,13 +30,15 @@ class ProfileContentService
             'sejarah' => $this->aboutContent->sejarah(),
             'visi_misi' => $this->aboutContent->visiMisi(),
             'tugas_fungsi' => $this->aboutContent->tugasFungsi(),
-            'org_units' => $this->orgUnits(),
             'ruang_lingkup' => $this->ruangLingkup(),
             'arti_logo' => $this->artiLogo(),
             'program_prioritas' => $this->programPrioritas(),
         ];
     }
 
+    /**
+     * Daftar 5 menu tab utama pada halaman Profil.
+     */
     private function tabs(): array
     {
         return [
@@ -38,27 +50,9 @@ class ProfileContentService
         ];
     }
 
-    private function orgUnits(): array
-    {
-        return [
-            ['code' => 'PIMPINAN', 'name' => 'Kepala BAPETEN', 'parent' => 'Pimpinan Tertinggi', 'duty' => 'Memimpin pelaksanaan tugas dan fungsi pengawasan tenaga nuklir nasional secara keseluruhan.'],
-            ['code' => 'SETAMA', 'name' => 'Sekretariat Utama', 'parent' => 'Kepala BAPETEN', 'duty' => 'Koordinasi pelaksanaan tugas, pembinaan, dan pemberian dukungan administrasi kepada seluruh unit organisasi.'],
-            ['code' => 'BIRO PIK', 'name' => 'Biro Perencanaan, Informasi, dan Keuangan', 'parent' => 'Sekretariat Utama', 'duty' => 'Koordinasi perencanaan strategis, pengelolaan anggaran, dan sistem informasi pengawasan.'],
-            ['code' => 'BIRO BHKK', 'name' => 'Biro Hukum, Kerja Sama, dan Komunikasi Publik', 'parent' => 'Sekretariat Utama', 'duty' => 'Penyusunan produk hukum, hubungan internasional, layanan informasi publik (PPID), dan kehumasan.'],
-            ['code' => 'BIRO BOU', 'name' => 'Biro Organisasi dan Umum', 'parent' => 'Sekretariat Utama', 'duty' => 'Pengelolaan SDM aparatur, tata laksana organisasi, kearsipan, dan layanan umum.'],
-            ['code' => 'DEPUTI PI', 'name' => 'Deputi Bidang Perizinan dan Inspeksi', 'parent' => 'Kepala BAPETEN', 'duty' => 'Perumusan dan pelaksanaan kebijakan di bidang perizinan serta inspeksi fasilitas radiasi dan instalasi nuklir.'],
-            ['code' => 'DPFRZR', 'name' => 'Direktorat Perizinan Fasilitas Radiasi dan Zat Radioaktif', 'parent' => 'Deputi Perizinan & Inspeksi', 'duty' => 'Pelayanan evaluasi dan penerbitan izin fasilitas radiasi serta zat radioaktif bidang kesehatan dan industri.'],
-            ['code' => 'DPIBN', 'name' => 'Direktorat Perizinan Instalasi dan Bahan Nuklir', 'parent' => 'Deputi Perizinan & Inspeksi', 'duty' => 'Evaluasi dan perizinan tapak, konstruksi, komisioning, operasi, dan dekomisioning instalasi nuklir.'],
-            ['code' => 'DIFRZR / DIIBN', 'name' => 'Direktorat Inspeksi Fasilitas Radiasi dan Instalasi Nuklir', 'parent' => 'Deputi Perizinan & Inspeksi', 'duty' => 'Pemeriksaan keselamatan radiasi, pengamanan sumber radioaktif, dan verifikasi safeguards.'],
-            ['code' => 'DEPUTI PKN', 'name' => 'Deputi Bidang Pengkajian Keselamatan Nuklir', 'parent' => 'Kepala BAPETEN', 'duty' => 'Penyelenggaraan pengkajian ilmiah keselamatan nuklir, penyusunan peraturan, dan kesiapsiagaan darurat.'],
-            ['code' => 'DP2FRZR / DP2IBN', 'name' => 'Direktorat Pengaturan Pengawasan Fasilitas Radiasi & Instalasi Nuklir', 'parent' => 'Deputi Pengkajian Keselamatan Nuklir', 'duty' => 'Perumusan peraturan Badan (Perba) dan standar keselamatan ketenaganukliran.'],
-            ['code' => 'DKKN', 'name' => 'Direktorat Keteknikan dan Kesiapsiagaan Nuklir', 'parent' => 'Deputi Pengkajian Keselamatan Nuklir', 'duty' => 'Pengelolaan pusat tanggap darurat nuklir nasional (NDSC) dan jaringan deteksi radiasi RPM / I-CoNSEP.'],
-            ['code' => 'P2STPIBN / P2STPFRZR', 'name' => 'Pusat Pengkajian Sistem dan Teknologi Pengawasan', 'parent' => 'Deputi Pengkajian Keselamatan Nuklir', 'duty' => 'Pengkajian ilmiah dan teknis keselamatan reaktor, limbah radioaktif, serta proteksi paparan radiasi.'],
-            ['code' => 'INSPEKTORAT', 'name' => 'Inspektorat BAPETEN', 'parent' => 'Kepala BAPETEN', 'duty' => 'Pelaksanaan pengawasan intern terhadap kinerja dan akuntabilitas pengelolaan organisasi.'],
-            ['code' => 'BDL', 'name' => 'Balai Pendidikan dan Pelatihan', 'parent' => 'Sekretariat Utama', 'duty' => 'Penyelenggaraan pendidikan dan pelatihan peningkatan kompetensi SDM pengawasan ketenaganukliran.'],
-        ];
-    }
-
+    /**
+     * Konten menu Ruang Lingkup (Lingkup Kegiatan & Kegiatan Penunjang Pengawasan).
+     */
     private function ruangLingkup(): array
     {
         return [

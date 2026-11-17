@@ -1,3 +1,12 @@
+{{--
+    Halaman Publik: Profil Institusi BAPETEN (/profil)
+    Mengorkestrasi 5 menu tab utama:
+    1. Tentang BAPETEN      -> public.profil.pane-tentang
+    2. Struktur Organisasi  -> public.profil.pane-struktur
+    3. Ruang Lingkup        -> public.profil.pane-ruang-lingkup
+    4. Arti Logo            -> public.profil.pane-arti-logo
+    5. Program Prioritas    -> public.profil.pane-program-prioritas
+--}}
 @extends('layouts.public')
 
 @section('title', 'Profil Institusi — BAPETEN')
@@ -5,6 +14,7 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('assets/css/portal-profil.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/portal-profil-sections.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/portal-organisasi.css') }}">
 @endpush
 
 @section('content')
@@ -33,7 +43,9 @@
         <div class="container">
             @include('public.profil.pane-tentang')
             @include('public.profil.pane-struktur')
-            @include('public.profil.pane-lainnya')
+            @include('public.profil.pane-ruang-lingkup')
+            @include('public.profil.pane-arti-logo')
+            @include('public.profil.pane-program-prioritas')
         </div>
     </section>
 
