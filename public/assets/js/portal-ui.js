@@ -62,6 +62,24 @@ function shareArticle(url) {
 }
 
 // Navigasi tab & sub-tab halaman
+function toggleDropdownSubmenu(e, linkEl) {
+    e.preventDefault();
+    e.stopPropagation();
+    const group = linkEl.closest('.dropdown-item-group');
+    if (!group) return;
+
+    const parentMenu = group.closest('.dropdown-menu');
+    const isOpen = group.classList.contains('open');
+
+    if (parentMenu) {
+        parentMenu.querySelectorAll('.dropdown-item-group.open').forEach(function (el) {
+            if (el !== group) el.classList.remove('open');
+        });
+    }
+
+    group.classList.toggle('open', !isOpen);
+}
+
 function activateTabGroup(btnSelector, paneSelector, targetId, btn) {
     document.querySelectorAll(btnSelector).forEach(function (b) { b.classList.remove('active'); });
     if (btn) btn.classList.add('active');
@@ -217,6 +235,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     document.addEventListener('click', function (e) {
+        if (e.defaultPrevented) return;
         const link = e.target.closest('a');
         if (!link) return;
 

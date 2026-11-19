@@ -227,7 +227,7 @@ a {
 }
 
 .dropdown-link:hover,
-.dropdown-item-group:hover > .dropdown-link {
+.dropdown-item-group.open > .dropdown-link {
     background: rgba(212, 226, 239, 0.85);
     color: #0b467a;
 }
@@ -259,7 +259,7 @@ a {
     transition: max-height 0.24s ease, opacity 0.18s ease, margin 0.18s ease;
 }
 
-.dropdown-item-group.has-children:hover .dropdown-sublist {
+.dropdown-item-group.has-children.open .dropdown-sublist {
     max-height: 460px;
     opacity: 1;
     margin-top: 4px;

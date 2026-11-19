@@ -35,7 +35,8 @@
                                 <div class="dropdown-item-group {{ $hasSubChildren ? 'has-children' : '' }}">
                                     <a href="{{ $child['url'] }}"
                                        class="dropdown-link"
-                                       @if(!empty($child['external'])) target="_blank" rel="noopener noreferrer" @endif>
+                                       @if($hasSubChildren) onclick="toggleDropdownSubmenu(event, this)" @endif
+                                       @if(!empty($child['external']) && !$hasSubChildren) target="_blank" rel="noopener noreferrer" @endif>
                                         @if($hasSubChildren)
                                             <svg class="dropdown-layers-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>

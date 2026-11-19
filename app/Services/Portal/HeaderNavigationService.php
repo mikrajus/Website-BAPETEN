@@ -9,13 +9,21 @@ use Illuminate\Support\Str;
 
 class HeaderNavigationService
 {
+    /**
+     * Menggabungkan menu bawaan (hardcode PHP) dengan menu dinamis dari database
+     * (`main_menu` untuk Header Level 1, dan `menu` untuk Sub-menu Level 2 & Level 3).
+     */
     public function getHeaderMenu(string $locale = 'id'): array
     {
         $isEn = $locale === 'en';
 
+        // Ambil menu utama dari DB (parent_id kosong, 0, atau 1 [Parent: Menu Utama])
         $topMainMenus = MainMenu::query()
+            ->where('id', '!=', 1)
             ->where(function ($q) {
-                $q->whereNull('parent_id')->orWhere('parent_id', 0);
+                $q->whereNull('parent_id')
+                    ->orWhere('parent_id', 0)
+                    ->orWhere('parent_id', 1);
             })
             ->where('status', 1)
             ->orderBy('order')
@@ -24,7 +32,7 @@ class HeaderNavigationService
 
         $allChildMainMenus = MainMenu::query()
             ->whereNotNull('parent_id')
-            ->where('parent_id', '>', 0)
+            ->whereNotIn('parent_id', [0, 1])
             ->where('status', 1)
             ->orderBy('order')
             ->orderBy('id')
@@ -66,7 +74,7 @@ class HeaderNavigationService
             $url = $this->resolveMenuUrl((string) $mm->url, $key);
             $active = $this->isMenuActive($key, $url);
 
-            $children = $this->buildSubMenus(
+            $children = $this->buildCombinedSubMenus(
                 $key,
                 $mm,
                 $isEn,
@@ -86,6 +94,7 @@ class HeaderNavigationService
             ];
         }
 
+        // Pastikan menu I-CoNSEP dari hardcode tetap tampil jika belum ada di tabel main_menu
         if (! $hasIconsep) {
             $items[] = [
                 'id' => 'iconsep',
@@ -104,15 +113,18 @@ class HeaderNavigationService
     public function syncMainMenusToMenuParents(): void
     {
         $topMainMenus = MainMenu::query()
+            ->where('id', '!=', 1)
             ->where(function ($q) {
-                $q->whereNull('parent_id')->orWhere('parent_id', 0);
+                $q->whereNull('parent_id')
+                    ->orWhere('parent_id', 0)
+                    ->orWhere('parent_id', 1);
             })
             ->orderBy('order')
             ->get();
 
         foreach ($topMainMenus as $mm) {
             $name = trim((string) $mm->nama);
-            if ($name === '' || strtolower($name) === 'menu utama') {
+            if ($name === '') {
                 continue;
             }
 
@@ -143,7 +155,10 @@ class HeaderNavigationService
         }
     }
 
-    private function buildSubMenus(
+    /**
+     * Menggabungkan sub-menu hardcode PHP (desain baru) dengan sub-menu dari tabel `menu` di DB.
+     */
+    private function buildCombinedSubMenus(
         string $key,
         MainMenu $mm,
         bool $isEn,
@@ -151,12 +166,16 @@ class HeaderNavigationService
         Collection $activeSubMenusByParent,
         Collection $childMainMenus
     ): array {
+        // 1. Ambil daftar sub-menu utama dari hardcode PHP
         $subMenus = $this->getCoreSubMenus($key, $isEn, $activeSubMenusByParent);
+
         $existingLabels = collect($subMenus)
             ->map(fn ($item) => strtolower(trim($item['label'])))
             ->all();
 
-        $ignoredLegacyLabels = $this->getIgnoredLegacySubMenuLabels($key);
+        $ignoredDuplicates = $this->getMappedLegacyLabels($key);
+
+        // 2. Tambahkan sub-menu aktif dari tabel `menu` di database (beserta sub-submenu Level 3)
         $matchingParentIds = $this->findMatchingMenuTableParentIds($mm, $key, $topMenusTable);
 
         foreach ($matchingParentIds as $parentId) {
@@ -167,14 +186,15 @@ class HeaderNavigationService
                 $normId = strtolower($rawNameId);
                 $normLabel = strtolower($label);
 
-                if ($label === '' || in_array($normId, $ignoredLegacyLabels, true) || in_array($normLabel, $existingLabels, true)) {
+                if ($label === '' || in_array($normId, $ignoredDuplicates, true) || in_array($normLabel, $existingLabels, true)) {
                     continue;
                 }
 
-                $url = $this->resolveSubMenuUrl((string) $sub->route, $rawNameId);
-                $thirdLevel = $this->buildThirdLevelFromDb($sub->id, $isEn, $activeSubMenusByParent);
+                $url = $this->resolveSubMenuUrl((string) $sub->route, $rawNameId, $key);
+                $thirdLevel = $this->buildThirdLevelFromDb($sub->id, $isEn, $activeSubMenusByParent, $key);
 
                 $subMenus[] = [
+                    'id' => $sub->id,
                     'label' => $label,
                     'url' => $url,
                     'icon' => null,
@@ -185,7 +205,8 @@ class HeaderNavigationService
             }
         }
 
-        if (empty($subMenus) && ! in_array($key, ['profil', 'layanan', 'publikasi'], true)) {
+        // 3. Fallback: jika menu baru di `main_menu` punya child di `main_menu`
+        if (empty($subMenus) && $childMainMenus->isNotEmpty()) {
             foreach ($childMainMenus as $childMm) {
                 $rawNameId = trim((string) $childMm->nama);
                 $rawNameEn = trim((string) ($childMm->nama_en ?: $childMm->nama));
@@ -196,8 +217,9 @@ class HeaderNavigationService
                     continue;
                 }
 
-                $url = $this->resolveSubMenuUrl((string) $childMm->url, $rawNameId);
+                $url = $this->resolveSubMenuUrl((string) $childMm->url, $rawNameId, $key);
                 $subMenus[] = [
+                    'id' => 'mm-' . $childMm->id,
                     'label' => $label,
                     'url' => $url,
                     'icon' => null,
@@ -211,38 +233,53 @@ class HeaderNavigationService
         return $subMenus;
     }
 
-    private function buildThirdLevelFromDb(int $menuId, bool $isEn, Collection $activeSubMenusByParent): array
-    {
-        $items = [];
+    private function buildThirdLevelFromDb(
+        int $menuId,
+        bool $isEn,
+        Collection $activeSubMenusByParent,
+        string $parentKey = '',
+        array $defaultItems = []
+    ): array {
+        $items = $defaultItems;
+        $existing = collect($items)->map(fn ($i) => strtolower(trim($i['label'])))->all();
+
         foreach ($activeSubMenusByParent->get($menuId, collect()) as $leaf) {
             $rawNameId = trim(strip_tags((string) $leaf->name));
             $rawNameEn = trim(strip_tags((string) ($leaf->english_name ?: $leaf->name)));
             $label = $isEn ? $rawNameEn : $rawNameId;
-            if ($label === '') {
+            $normLabel = strtolower($label);
+
+            if ($label === '' || in_array($normLabel, $existing, true)) {
                 continue;
             }
 
-            $url = $this->resolveSubMenuUrl((string) $leaf->route, $rawNameId);
+            $url = $this->resolveSubMenuUrl((string) $leaf->route, $rawNameId, $parentKey);
             $items[] = [
+                'id' => $leaf->id,
                 'label' => $label,
                 'url' => $url,
                 'external' => $this->isExternalUrl($url),
             ];
+            $existing[] = $normLabel;
         }
 
         return $items;
     }
 
+    /**
+     * Daftar sub-menu inti (hardcode PHP) yang digabungkan dengan sub-submenu dari DB.
+     */
     private function getCoreSubMenus(string $key, bool $isEn, Collection $activeSubMenusByParent): array
     {
         if ($key === 'profil') {
             return [
                 [
+                    'id' => 'core-tentang',
                     'label' => $isEn ? 'About BAPETEN' : 'Tentang BAPETEN',
                     'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'sejarah']),
                     'icon' => null,
                     'external' => false,
-                    'children' => [
+                    'children' => $this->buildThirdLevelFromDb(50, $isEn, $activeSubMenusByParent, 'profil', [
                         [
                             'label' => $isEn ? 'History' : 'Sejarah',
                             'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'sejarah']),
@@ -258,21 +295,23 @@ class HeaderNavigationService
                             'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'tugas-fungsi']),
                             'external' => false,
                         ],
-                    ],
+                    ]),
                 ],
                 [
+                    'id' => 54,
                     'label' => $isEn ? 'Organizational Structure' : 'Struktur Organisasi',
                     'url' => route('public.profil', ['tab' => 'struktur']),
                     'icon' => null,
                     'external' => false,
-                    'children' => $this->buildThirdLevelFromDb(54, $isEn, $activeSubMenusByParent),
+                    'children' => $this->buildThirdLevelFromDb(54, $isEn, $activeSubMenusByParent, 'profil'),
                 ],
                 [
+                    'id' => 55,
                     'label' => $isEn ? 'Scope of Supervision' : 'Ruang Lingkup',
                     'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
                     'icon' => null,
                     'external' => false,
-                    'children' => array_merge([
+                    'children' => $this->buildThirdLevelFromDb(55, $isEn, $activeSubMenusByParent, 'profil', [
                         [
                             'label' => $isEn ? 'Main Secretariat' : 'Sekretariat Utama',
                             'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
@@ -288,21 +327,23 @@ class HeaderNavigationService
                             'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
                             'external' => false,
                         ],
-                    ], $this->buildThirdLevelFromDb(55, $isEn, $activeSubMenusByParent)),
+                    ]),
                 ],
                 [
+                    'id' => 56,
                     'label' => $isEn ? 'Logo Meaning' : 'Arti Logo',
                     'url' => route('public.profil', ['tab' => 'arti-logo']),
                     'icon' => null,
                     'external' => false,
-                    'children' => $this->buildThirdLevelFromDb(56, $isEn, $activeSubMenusByParent),
+                    'children' => $this->buildThirdLevelFromDb(56, $isEn, $activeSubMenusByParent, 'profil'),
                 ],
                 [
+                    'id' => 57,
                     'label' => $isEn ? 'Priority Programs' : 'Program Prioritas',
                     'url' => route('public.profil', ['tab' => 'program-prioritas']),
                     'icon' => null,
                     'external' => false,
-                    'children' => $this->buildThirdLevelFromDb(57, $isEn, $activeSubMenusByParent),
+                    'children' => $this->buildThirdLevelFromDb(57, $isEn, $activeSubMenusByParent, 'profil'),
                 ],
             ];
         }
@@ -310,11 +351,12 @@ class HeaderNavigationService
         if ($key === 'layanan') {
             return [
                 [
+                    'id' => 58,
                     'label' => $isEn ? 'Licensing (FRZR & IBN)' : 'Perizinan (FRZR & IBN)',
                     'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']),
                     'icon' => null,
                     'external' => false,
-                    'children' => [
+                    'children' => $this->buildThirdLevelFromDb(58, $isEn, $activeSubMenusByParent, 'layanan', [
                         [
                             'label' => $isEn ? 'Radiation Facilities & Radioactive Materials (FRZR)' : 'Fasilitas Radiasi dan Zat Radioaktif (FRZR)',
                             'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']),
@@ -325,14 +367,15 @@ class HeaderNavigationService
                             'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'ibn']),
                             'external' => false,
                         ],
-                    ],
+                    ]),
                 ],
                 [
+                    'id' => 60,
                     'label' => $isEn ? 'Nuclear Inspection' : 'Inspeksi Ketenaganukliran',
                     'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']),
                     'icon' => null,
                     'external' => false,
-                    'children' => [
+                    'children' => $this->buildThirdLevelFromDb(60, $isEn, $activeSubMenusByParent, 'layanan', [
                         [
                             'label' => $isEn ? 'Radiation Facilities & Radioactive Materials (FRZR)' : 'Fasilitas Radiasi dan Zat Radioaktif (FRZR)',
                             'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']),
@@ -343,35 +386,39 @@ class HeaderNavigationService
                             'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'ibn']),
                             'external' => false,
                         ],
-                    ],
+                    ]),
                 ],
                 [
+                    'id' => 62,
                     'label' => $isEn ? 'Testing Institution Designation' : 'Penunjukan Sertifikasi',
                     'url' => route('public.layanan', ['tab' => 'penunjukan']),
                     'icon' => null,
                     'external' => false,
-                    'children' => $this->buildThirdLevelFromDb(62, $isEn, $activeSubMenusByParent),
+                    'children' => $this->buildThirdLevelFromDb(62, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
                 [
+                    'id' => 63,
                     'label' => $isEn ? 'Radiation Workers' : 'Pekerja Radiasi',
                     'url' => route('public.layanan', ['tab' => 'pekerja-radiasi']),
                     'icon' => null,
                     'external' => false,
-                    'children' => $this->buildThirdLevelFromDb(63, $isEn, $activeSubMenusByParent),
+                    'children' => $this->buildThirdLevelFromDb(63, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
                 [
+                    'id' => 199,
                     'label' => $isEn ? 'Nuclear Installation Officers' : 'Petugas IBN',
                     'url' => route('public.layanan', ['tab' => 'petugas-ibn']),
                     'icon' => null,
                     'external' => false,
-                    'children' => $this->buildThirdLevelFromDb(199, $isEn, $activeSubMenusByParent),
+                    'children' => $this->buildThirdLevelFromDb(199, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
                 [
+                    'id' => 201,
                     'label' => $isEn ? 'Equipment Certification' : 'Sertifikasi',
                     'url' => route('public.layanan', ['tab' => 'sertifikasi']),
                     'icon' => null,
                     'external' => false,
-                    'children' => $this->buildThirdLevelFromDb(201, $isEn, $activeSubMenusByParent),
+                    'children' => $this->buildThirdLevelFromDb(201, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
             ];
         }
@@ -379,37 +426,37 @@ class HeaderNavigationService
         if ($key === 'publikasi') {
             return [
                 [
+                    'id' => 'pub-berita',
                     'label' => $isEn ? 'News' : 'Berita',
                     'url' => route('public.publikasi', ['kategori' => 'berita']),
-                    'icon' => 'fa-newspaper-o',
                     'external' => false,
                     'children' => [],
                 ],
                 [
+                    'id' => 'pub-pers',
                     'label' => $isEn ? 'Press Releases' : 'Siaran Pers',
                     'url' => route('public.publikasi', ['kategori' => 'siaran-pers']),
-                    'icon' => 'fa-bullhorn',
                     'external' => false,
                     'children' => [],
                 ],
                 [
+                    'id' => 'pub-pengumuman',
                     'label' => $isEn ? 'Announcements' : 'Pengumuman',
                     'url' => route('public.publikasi', ['kategori' => 'pengumuman']),
-                    'icon' => 'fa-bell-o',
                     'external' => false,
                     'children' => [],
                 ],
                 [
+                    'id' => 'pub-literasi',
                     'label' => $isEn ? 'Literacy Corner' : 'Pojok Literasi',
                     'url' => route('public.publikasi', ['kategori' => 'pojok-literasi']),
-                    'icon' => 'fa-book',
                     'external' => false,
                     'children' => [],
                 ],
                 [
+                    'id' => 'pub-pltn',
                     'label' => $isEn ? 'NPP Supervision Corner' : 'Pojok Pengawasan PLTN',
                     'url' => route('public.publikasi', ['kategori' => 'pojok-pltn']),
-                    'icon' => 'fa-bolt',
                     'external' => false,
                     'children' => [],
                 ],
@@ -419,7 +466,7 @@ class HeaderNavigationService
         return [];
     }
 
-    private function getIgnoredLegacySubMenuLabels(string $key): array
+    private function getMappedLegacyLabels(string $key): array
     {
         return match ($key) {
             'profil' => [
@@ -524,6 +571,12 @@ class HeaderNavigationService
 
     private function resolveMenuUrl(string $rawUrl, string $key): string
     {
+        $trimmed = trim($rawUrl);
+
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+            return $trimmed;
+        }
+
         return match ($key) {
             'beranda' => route('public.home'),
             'profil' => route('public.profil'),
@@ -533,21 +586,28 @@ class HeaderNavigationService
             'kontak' => route('public.kontak'),
             'berita' => route('public.publikasi', ['kategori' => 'berita']),
             'info' => route('public.publikasi', ['kategori' => 'pengumuman']),
-            default => $this->normalizeLegacyUrl($rawUrl),
+            default => $this->normalizeLegacyUrl($trimmed),
         };
     }
 
-    private function resolveSubMenuUrl(string $rawUrl, string $label): string
+    private function resolveSubMenuUrl(string $rawUrl, string $label, string $parentKey = ''): string
     {
+        $url = trim($rawUrl);
         $lowerLabel = strtolower(trim($label));
+
+        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+            return $url;
+        }
+
         if ($lowerLabel === 'layanan informasi publik' || $lowerLabel === 'informasi publik') {
             return 'https://eppid.bapeten.go.id';
         }
-        if ($lowerLabel === 'hasil kajian') {
+
+        if ($lowerLabel === 'hasil kajian' && ($url === '' || $url === '#')) {
             return 'https://sites.google.com/view/produkkajian/beranda';
         }
 
-        return $this->normalizeLegacyUrl($rawUrl);
+        return $this->normalizeLegacyUrl($url);
     }
 
     private function normalizeLegacyUrl(string $rawUrl): string
