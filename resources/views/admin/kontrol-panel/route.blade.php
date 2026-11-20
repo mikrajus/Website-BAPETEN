@@ -1,44 +1,72 @@
-@extends('admin.layout')
+@extends('layouts.admin')
 
-@section('title', 'Kontrol Panel · Route')
+@section('title', 'Routes · Admin')
 
 @section('content')
-    <x-admin.page-header title="Kontrol Panel" active="Route" />
+    <section class="content-header">
+        <h1>Routes</h1>
+        <ol class="breadcrumb">
+            <li><a href="{{ route('admin.dashboard') }}">Beranda</a></li>
+            <li>Admin</li>
+            <li class="active">Routes</li>
+        </ol>
+    </section>
 
     <section class="content">
-        <div class="box box-primary">
-            <div class="box-header with-border">
-                <h3 class="box-title"><i class="fa fa-road"></i> Daftar Route Aplikasi Laravel</h3>
-                <div class="box-tools">
-                    <span class="label label-primary">{{ $routes->count() }} route terdaftar</span>
+        <x-admin.box title="Routes"
+            data-dual-listbox
+            data-assign-url="{{ route('admin.kontrol-panel.route.assign') }}"
+            data-remove-url="{{ route('admin.kontrol-panel.route.remove') }}"
+            data-create-url="{{ route('admin.kontrol-panel.route.create') }}"
+            data-refresh-url="{{ route('admin.kontrol-panel.route.refresh') }}"
+            data-payload-key="routes">
+
+            {{-- Form tambah route baru --}}
+            <div class="route-add-bar">
+                <input type="text" id="route-new" class="form-control" placeholder="New route(s)" autocomplete="off">
+                <button type="button" id="btn-add-route" class="btn btn-success">Add</button>
+            </div>
+
+            {{-- Dual listbox: Available Routes (kiri) & Assigned Routes (kanan) --}}
+            <div class="dual-listbox">
+                <div class="dual-listbox-col">
+                    <div class="dual-listbox-search with-addon">
+                        <input type="text" id="search-available" class="form-control" placeholder="Search for available" autocomplete="off">
+                        <button type="button" id="btn-refresh" class="btn-addon" title="Refresh">
+                            <i class="fa fa-refresh"></i>
+                        </button>
+                    </div>
+                    <select multiple size="20" id="list-available" class="form-control dual-listbox-select">
+                        @foreach ($available as $r)
+                            <option value="{{ $r }}">{{ $r }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="dual-listbox-actions">
+                    <button type="button" id="btn-assign" class="btn btn-success btn-transfer" title="Assign">
+                        &gt;&gt;
+                    </button>
+                    <button type="button" id="btn-remove" class="btn btn-danger btn-transfer" title="Remove">
+                        &lt;&lt;
+                    </button>
+                </div>
+
+                <div class="dual-listbox-col">
+                    <div class="dual-listbox-search">
+                        <input type="text" id="search-assigned" class="form-control" placeholder="Search for assigned" autocomplete="off">
+                    </div>
+                    <select multiple size="20" id="list-assigned" class="form-control dual-listbox-select">
+                        @foreach ($assigned as $r)
+                            <option value="{{ $r }}">{{ $r }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
-            <div class="box-body no-padding">
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th class="w-100">Method</th>
-                                <th>URI</th>
-                                <th>Nama Route</th>
-                                <th>Action / Controller</th>
-                                <th>Middleware</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($routes as $r)
-                                <tr>
-                                    <td><span class="label label-default">{{ $r['methods'] }}</span></td>
-                                    <td><code>/{{ ltrim($r['uri'], '/') }}</code></td>
-                                    <td>{{ $r['name'] }}</td>
-                                    <td><small>{{ $r['action'] }}</small></td>
-                                    <td><small class="muted">{{ $r['middleware'] ?: '-' }}</small></td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+        </x-admin.box>
     </section>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/admin/dual-listbox.js') }}"></script>
+@endpush

@@ -1,0 +1,668 @@
+/*
+ * Admin UI Components
+ * 1. Box / Panel Card
+ * 2. Buttons
+ * 3. Forms, Checkbox, Radio, & Toggle Switch
+ * 4. Label / Badge & Info Box
+ * 5. Callout / Alert
+ * 6. Toast Notification
+ * 7. Dropdown Menu
+ * 8. Color Picker (Pemilih Warna)
+ * 9. Media Thumbnails & Embed Responsive
+ * 10. Dual Listbox (Route & Role Assignment)
+ * 11. Empty State
+ */
+
+/* 1. Box / Panel Card */
+.box {
+    position: relative;
+    border-radius: 3px;
+    background: #ffffff;
+    border-top: 3px solid #d2d6de;
+    margin-bottom: 20px;
+    width: 100%;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+}
+
+.box.box-primary { border-top-color: #3c8dbc; }
+.box.box-info { border-top-color: #00c0ef; }
+.box.box-success { border-top-color: #0f4c81; }
+.box.box-warning { border-top-color: #f39c12; }
+.box.box-danger { border-top-color: #dd4b39; }
+
+.box-admin-panel {
+    border-top: 3px solid #00c0ef;
+    background: #fff;
+    padding: 20px 25px 30px;
+}
+
+.box-page-title {
+    font-size: 26px;
+    font-weight: 500;
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.box-page-title-sm {
+    font-size: 24px;
+    font-weight: 500;
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.box-header {
+    color: #444;
+    display: block;
+    padding: 14px 16px;
+    position: relative;
+}
+
+.box-header.with-border {
+    border-bottom: 1px solid #f4f4f4;
+}
+
+.box-header .box-title {
+    display: inline-block;
+    font-size: 18px;
+    margin: 0;
+    line-height: 1;
+    color: #444;
+}
+
+.box-tools {
+    position: absolute;
+    right: 12px;
+    top: 8px;
+}
+
+.box-tools .btn {
+    font-size: 12px;
+}
+
+.box-body {
+    padding: 16px;
+    border-radius: 0 0 3px 3px;
+}
+
+.box-body.no-padding {
+    padding: 0;
+}
+
+.box-footer {
+    display: block;
+    border-top: 1px solid #f4f4f4;
+    padding: 10px;
+    padding-bottom: 0;
+}
+
+.box-footer.small {
+    padding: 6px 10px;
+    background-color: #fff;
+}
+
+.bulat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 13px;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+.deskripsi {
+    margin: 0;
+    padding: 8px 16px;
+    font-size: 12.5px;
+    color: #999;
+    background: #fafafa;
+    border-bottom: 1px solid #f4f4f4;
+}
+
+.btn-box-tool {
+    display: inline-block;
+    padding: 5px 8px;
+    border: none;
+    background: transparent;
+    color: #97a0b3;
+    font-size: 14px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.box.box-primary .bulat { vertical-align: -6px; }
+.box.box-primary .label-primary { vertical-align: 2px; }
+
+@media (max-width: 767px) {
+    .box-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .box-header .box-title {
+        flex: 1 1 auto;
+        line-height: 1.3;
+        font-size: 16px;
+    }
+    .box-tools {
+        position: static;
+        margin-left: auto;
+    }
+}
+
+/* 2. Buttons */
+.btn {
+    display: inline-block;
+    padding: 6px 12px;
+    margin-bottom: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.42857143;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    touch-action: manipulation;
+    cursor: pointer;
+    user-select: none;
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    color: #444;
+    background-color: #fff;
+    border-color: #ddd;
+}
+
+.btn:hover { background-color: #e6e6e6; border-color: #adadad; color: #333; }
+.btn-primary { color: #fff; background-color: #3c8dbc; border-color: #367fa9; }
+.btn-primary:hover { color: #fff; background-color: #367fa9; border-color: #204d74; }
+.btn-success { color: #fff; background-color: #00a65a; border-color: #008d4c; }
+.btn-success:hover { color: #fff; background-color: #008d4c; border-color: #00733e; }
+.btn-danger { color: #fff; background-color: #dd4b39; border-color: #d73925; }
+.btn-danger:hover { color: #fff; background-color: #d73925; border-color: #ac2925; }
+.btn-warning { color: #fff; background-color: #f39c12; border-color: #e08e0b; }
+.btn-warning:hover { color: #fff; background-color: #e08e0b; border-color: #c87f0a; }
+.btn-info { color: #fff; background-color: #00c0ef; border-color: #00acd6; }
+.btn-info:hover { color: #fff; background-color: #00acd6; border-color: #0089b0; }
+.btn-flat { border-radius: 0; box-shadow: none; }
+.btn-sm { padding: 5px 10px; font-size: 12px; line-height: 1.5; border-radius: 3px; }
+.btn-xs { padding: 1px 5px; font-size: 12px; line-height: 1.5; border-radius: 3px; }
+.btn-block { display: block; width: 100%; }
+.btn-group { display: inline-block; vertical-align: middle; }
+.btn-group .btn { border-radius: 0; margin-left: 0; }
+.btn-group .btn + .btn { margin-left: 2px; }
+
+/* 3. Forms, Checkbox, Radio, & Toggle Switch */
+.form-group { margin-bottom: 15px; }
+.form-group.inline { display: inline-block; margin-right: 6px; margin-bottom: 0; vertical-align: middle; }
+
+.control-label,
+.form-label {
+    display: block;
+    margin-bottom: 5px;
+    max-width: 100%;
+    font-weight: 600;
+    color: #333;
+}
+
+div.required label.control-label:after { content: " *"; color: red; }
+
+.form-control {
+    display: block;
+    width: 100%;
+    height: 34px;
+    padding: 6px 12px;
+    font-size: 14px;
+    line-height: 1.42857143;
+    color: #555;
+    background-color: #fff;
+    background-image: none;
+    border: 1px solid #d2d6de;
+    border-radius: 3px;
+    transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
+    font-family: inherit;
+}
+
+.form-control:focus {
+    border-color: #3c8dbc;
+    outline: 0;
+    box-shadow: none;
+}
+
+textarea.form-control {
+    height: auto;
+    min-height: 90px;
+    resize: vertical;
+}
+
+.form-control[readonly] {
+    background: #eee;
+    opacity: 1;
+}
+
+.form-hint { display: block; margin-top: 5px; color: #999; font-size: 12px; }
+.form-error { color: #dd4b39; font-size: 12px; margin-top: 5px; display: block; }
+
+.checkbox { position: relative; display: block; margin: 10px 0; }
+.checkbox label { min-height: 20px; padding-left: 20px; margin-bottom: 0; font-weight: 400; cursor: pointer; }
+.checkbox input[type=checkbox] { position: absolute; margin-left: -20px; }
+
+.input-sm { height: 30px; padding: 5px 10px; font-size: 12px; line-height: 1.5; border-radius: 3px; }
+
+.radio { position: relative; display: block; margin: 10px 0; }
+.radio label { min-height: 20px; padding-left: 20px; margin-bottom: 0; font-weight: 400; cursor: pointer; }
+.radio input[type=radio] { position: absolute; margin-left: -20px; }
+.radio-inline { position: relative; display: inline-block; padding-left: 20px; margin-bottom: 0; font-weight: 400; vertical-align: middle; cursor: pointer; }
+.radio-inline + .radio-inline { margin-left: 24px; }
+.radio-inline input[type=radio] { position: absolute; margin-left: -20px; }
+.radio-satu-baris { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; padding-top: 6px; }
+.radio-satu-baris .radio { margin: 0; }
+
+.form-switch-status { line-height: 1; }
+.switch { position: relative; display: inline-block; width: 42px; height: 22px; margin: 0; vertical-align: middle; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch .switch-slider {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    cursor: pointer;
+    background: #c2c2c2;
+    border-radius: 22px;
+    transition: background .2s ease;
+}
+.switch .switch-slider::before {
+    content: "";
+    position: absolute;
+    height: 16px; width: 16px;
+    left: 3px; top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    transition: transform .2s ease;
+}
+.switch input:checked + .switch-slider { background: #0f4c81; }
+.switch input:checked + .switch-slider::before { transform: translateX(20px); }
+.switch input:focus + .switch-slider { box-shadow: 0 0 0 2px rgba(60, 141, 188, .45); }
+.switch:hover .switch-slider { filter: brightness(.95); }
+.switch-teks { margin-left: 7px; font-size: 12px; color: #888; vertical-align: middle; }
+.switch-teks.aktif { color: #0f4c81; font-weight: 600; }
+
+/* 4. Label / Badge & Info Box */
+.label {
+    display: inline-block;
+    padding: .2em .6em .3em;
+    font-size: 75%;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: .25em;
+}
+.label-success { background-color: #0f4c81; }
+.label-danger { background-color: #dd4b39; }
+.label-warning { background-color: #f39c12; }
+.label-info { background-color: #00c0ef; }
+.label-primary { background-color: #3c8dbc; }
+.label-default { background-color: #d2d6de; color: #444; }
+
+.permission-chip {
+    display: inline-block;
+    background-color: #e8f0fe;
+    color: #1967d2;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    margin: 2px 4px 2px 0;
+}
+
+.info-box { border: 1px solid #f4f4f4; background: #fafafa; padding: 12px 16px; border-radius: 3px; margin-bottom: 18px; }
+.info-box-padat { border: 1px solid #f4f4f4; background: #fafafa; padding: 16px; border-radius: 3px; }
+
+.info-daftar {
+    margin: 0 0 12px;
+    padding: 8px 14px;
+    background: #fff;
+    border: 1px solid #e4e8ee;
+    border-left: 3px solid #3c8dbc;
+    border-radius: 3px;
+    font-size: 12.5px;
+    color: #667085;
+}
+.info-daftar.dalam { margin: 0 12px 12px; }
+
+/* 5. Callout / Alert */
+.callout {
+    border-radius: 3px;
+    margin: 0 0 20px 0;
+    padding: 12px 25px 12px 15px;
+    border-left: 3px solid #eee;
+    position: relative;
+}
+.callout-success { background-color: #dff0d8; border-color: #d6e9c6; color: #3c763d; }
+.callout-danger { background-color: #f2dede; border-color: #ebccd1; color: #a94442; }
+.callout-warning { background-color: #fcf8e3; border-color: #faebcc; color: #8a6d3b; }
+.callout-info { background-color: #d9edf7; border-color: #bce8f1; color: #31708f; }
+.callout .close { float: right; color: inherit; background: none; border: none; font-size: 18px; cursor: pointer; }
+
+/* 6. Toast Notification */
+.toast-wrap {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 2147483000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    pointer-events: none;
+}
+
+.toast {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 34px 12px 12px;
+    background: #fff;
+    border-radius: 6px;
+    border-left: 4px solid #999;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .22), 0 4px 6px -4px rgba(0, 0, 0, .2);
+    pointer-events: auto;
+    overflow: hidden;
+    animation: toast-in .28s cubic-bezier(.22, 1, .36, 1) both;
+}
+.toast.toast-hide { animation: toast-out .25s ease forwards; }
+.toast-ico { font-size: 20px; line-height: 1.2; }
+.toast-body { flex: 1 1 auto; min-width: 0; }
+.toast-judul { font-size: 13px; font-weight: 700; color: #1f2937; margin-bottom: 2px; }
+.toast-teks { font-size: 12.5px; line-height: 1.45; color: #4b5563; overflow-wrap: anywhere; }
+.toast-teks + .toast-teks { margin-top: 2px; }
+.toast-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    border: none;
+    background: none;
+    font-size: 20px;
+    line-height: 1;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 0;
+}
+.toast-close:hover { color: #374151; }
+.toast-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: #999;
+    animation: toast-bar linear forwards;
+    animation-duration: 5s;
+}
+.toast:hover .toast-bar { animation-play-state: paused; }
+.toast-success { border-left-color: #0f4c81; }
+.toast-success .toast-ico { color: #0f4c81; }
+.toast-success .toast-bar { background-color: #0f4c81; }
+.toast-danger { border-left-color: #dd4b39; }
+.toast-danger .toast-ico { color: #dd4b39; }
+.toast-danger .toast-bar { background-color: #dd4b39; }
+.toast-warning { border-left-color: #f39c12; }
+.toast-warning .toast-ico { color: #f39c12; }
+.toast-warning .toast-bar { background-color: #f39c12; }
+.toast-info { border-left-color: #00c0ef; }
+.toast-info .toast-ico { color: #00c0ef; }
+.toast-info .toast-bar { background-color: #00c0ef; }
+
+@keyframes toast-in { from { opacity: 0; transform: translateX(110%); } to { opacity: 1; transform: translateX(0); } }
+@keyframes toast-out { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(110%); } }
+@keyframes toast-bar { from { width: 100%; } to { width: 0; } }
+
+@media (max-width: 480px) {
+    .toast-wrap { top: 10px; right: 10px; left: 10px; width: auto; }
+}
+
+/* 7. Dropdown Menu */
+.dropdown { position: relative; }
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 1000;
+    min-width: 180px;
+    max-width: 240px;
+    max-height: 320px;
+    overflow-y: auto;
+    margin: 2px 0 0;
+    padding: 5px 0;
+    list-style: none;
+    background: #fff;
+    border: 1px solid #d2d6de;
+    border-radius: 2px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.dropdown.open .dropdown-menu { display: block; }
+.dropdown-menu li a,
+.dropdown-menu li button {
+    display: block;
+    width: 100%;
+    padding: 6px 14px;
+    clear: both;
+    color: #333;
+    background: none;
+    border: 0;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.dropdown-menu li a:hover,
+.dropdown-menu li button:hover { background: #f5f5f5; }
+.dropdown-menu li form { margin: 0; }
+.dropdown-menu li .teks-hapus { color: #dd4b39; }
+.dropdown-menu li .teks-hapus:hover { color: #fff; background-color: #dd4b39; }
+.dropdown-menu li .teks-penuh { cursor: default; color: #999; font-size: 12px; }
+.dropdown-menu li .teks-penuh:hover { background: #fff; }
+.caret {
+    display: inline-block;
+    width: 0; height: 0;
+    margin-left: 2px;
+    vertical-align: middle;
+    border-top: 4px dashed;
+    border-right: 4px solid transparent;
+    border-left: 4px solid transparent;
+}
+.dropdown-menu li.divider { height: 1px; margin: 5px 0; background: #e5e5e5; overflow: hidden; }
+.dropdown-menu li.catatan { padding: 4px 14px; font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: .4px; }
+.dropdown-aksi > .btn { min-width: 72px; }
+
+/* 8. Color Picker (Pemilih Warna) */
+.warna-baris { position: relative; display: flex; align-items: center; gap: 8px; }
+.warna-konci {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #ccd0d7;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+}
+.warna-konci:hover { border-color: #3c8dbc; }
+.warna-konci .warna-sampel {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 0, 0, .15);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4);
+}
+.warna-konci .warna-caret {
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 4px solid #7b8794;
+}
+.warna-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 1000;
+    display: grid;
+    grid-template-columns: repeat(6, 32px);
+    gap: 8px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #d2d6dc;
+    border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .16);
+}
+.warna-popover[hidden] { display: none; }
+.warna-popover .swatch {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #ccd0d7;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.warna-popover .swatch.aktif { outline: 2px solid #3c8dbc; outline-offset: 2px; }
+
+/* 9. Media Thumbnails & Embed Responsive */
+.thumb, .thumb-sm {
+    width: 90px; height: 50px; object-fit: cover;
+    border: 1px solid #ddd; background: #f5f5f5;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px; color: #999; overflow: hidden; border-radius: 2px;
+}
+.thumb-sm { width: 62px; height: 38px; font-size: 14px; }
+.thumb-prev { width: 210px; height: 118px; object-fit: cover; border: 1px solid #ddd; background: #f5f5f5; }
+.thumb-prev.placeholder { display: inline-flex; align-items: center; justify-content: center; font-size: 34px; color: #999; }
+.thumb-prev.thumb-prev-wide { width: 100%; height: 150px; margin-top: 8px; }
+.thumb-prev.kotak-penuh { display: none; width: 100%; height: auto; min-height: 180px; padding: 12px; margin-top: 8px; overflow: auto; }
+
+.gambar-unggah-prev { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.gambar-unggah-prev[hidden] { display: none; }
+.gambar-unggah-img { height: 72px; width: auto; max-width: 160px; padding: 2px; background: #fff; border: 1px solid #e4e8ee; border-radius: 3px; object-fit: contain; }
+.gambar-unggah-label { font-size: 12px; color: #8896a6; }
+.gambar-unggah-hapus { border: 1px solid #e05252; background: #fff; color: #e05252; border-radius: 3px; padding: 3px 10px; font-size: 12px; line-height: 1.6; cursor: pointer; }
+.gambar-unggah-hapus:hover { background: #e05252; color: #fff; }
+.gambar-unggah-hapus i { margin-right: 3px; }
+
+.video-url { display: flex; gap: 10px; align-items: center; }
+.video-url-teks { color: #5b6574; word-break: break-all; line-height: 1.35; }
+.video-url:hover .video-url-teks { color: #3c8dbc; }
+.video-thumb {
+    flex: 0 0 auto;
+    width: 120px; height: 68px;
+    object-fit: cover;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background: #000;
+}
+.video-thumb.placeholder {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #f5f5f5; color: #999; font-size: 22px;
+}
+
+.embed-responsive { position: relative; display: block; max-width: 100%; }
+.embed-responsive-16by9 { padding-bottom: 56.25%; height: 0; overflow: hidden; }
+.embed-responsive-item { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+/* 10. Dual Listbox (Route & Role Assignment) */
+.route-add-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.route-add-bar .form-control {
+    flex: 1;
+}
+
+.dual-listbox {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.dual-listbox-col {
+    flex: 1;
+    min-width: 0;
+}
+
+.dual-listbox-search {
+    display: flex;
+    margin-bottom: 8px;
+}
+
+.dual-listbox-search .form-control {
+    flex: 1;
+    font-size: 13px;
+}
+
+.dual-listbox-search.with-addon .form-control {
+    border-right: none;
+    border-radius: 3px 0 0 3px;
+}
+
+.dual-listbox-search .btn-addon {
+    border: 1px solid #d2d6de;
+    border-left: none;
+    background: #fff;
+    border-radius: 0 3px 3px 0;
+    padding: 6px 12px;
+    color: #555;
+    cursor: pointer;
+}
+
+.dual-listbox-select {
+    width: 100%;
+    height: 420px !important;
+    font-family: monospace, sans-serif;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    padding: 6px;
+    line-height: 1.6;
+}
+
+.dual-listbox-select.select-roles {
+    height: 350px !important;
+    font-family: inherit;
+}
+
+.dual-listbox-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 5px;
+}
+
+.dual-listbox-actions .btn-transfer {
+    width: 44px;
+    height: 34px;
+    font-weight: bold;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+/* 11. Empty State */
+.empty { padding: 44px 20px; text-align: center; color: #999; }
+.empty .empty-ico { font-size: 40px; margin-bottom: 10px; color: #d2d6de; }
+.empty p { margin: 0 0 6px; font-weight: 600; color: #666; font-size: 15px; }
+.empty span { font-size: 13px; }
+.empty-grid { padding: 12px; text-align: center; color: #777; }

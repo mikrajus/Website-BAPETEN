@@ -1,74 +1,96 @@
-@extends('admin.layout')
+@extends('layouts.admin')
 
-@section('title', 'Kontrol Panel · Assignment')
+@section('title', 'Assignments · Admin')
 
 @section('content')
-    <x-admin.page-header title="Kontrol Panel" active="Assignment" />
+    <section class="content-header">
+        <h1>Assignments</h1>
+        <ol class="breadcrumb">
+            <li><a href="{{ route('admin.dashboard') }}">Beranda</a></li>
+            <li>Admin</li>
+            <li class="active">Assignments</li>
+        </ol>
+    </section>
 
     <section class="content">
-        <div class="box box-primary">
-            <div class="box-header with-border">
-                <h3 class="box-title"><i class="fa fa-link"></i> Daftar Assignment Role ke User (<code>auth_assignment</code>)</h3>
-                <div class="box-tools">
-                    <span class="label label-primary">{{ $assignments->count() }} assignment</span>
-                </div>
+        <x-admin.box title="Assignments">
+            <div class="summary mb-12 fs-13">
+                @if ($users->total() > 0)
+                    Showing <b>{{ $users->firstItem() }}-{{ $users->lastItem() }}</b> of <b>{{ $users->total() }}</b> items.
+                @else
+                    Showing <b>0-0</b> of <b>0</b> items.
+                @endif
             </div>
-            <div class="box-body no-padding">
-                <div class="table-responsive">
-                    <table class="table table-hover">
+
+            {{-- Tabel daftar user aktif untuk assignment role --}}
+            <div class="table-responsive grid-view" id="w0">
+                <form method="GET" action="{{ route('admin.kontrol-panel.assignment') }}" id="grid-filter-form">
+                    <table class="table table-striped table-bordered">
                         <thead>
                             <tr>
-                                <th class="w-100">User ID</th>
-                                <th>Username</th>
-                                <th>Email</th>
-                                <th class="w-140">Role</th>
-                                <th class="w-100">Status User</th>
-                                <th class="w-160">Assigned At</th>
-                                <th class="w-100">Aksi</th>
+                                <th class="serial-col">#</th>
+                                <th>
+                                    <a href="{{ request()->fullUrlWithQuery(['sort' => request('sort') === 'username' ? '-username' : 'username']) }}" class="sort-link">Username</a>
+                                </th>
+                                <th class="action-column w-50">&nbsp;</th>
+                            </tr>
+                            <tr id="w0-filters" class="filters">
+                                <td>&nbsp;</td>
+                                <td>
+                                    <input type="text" class="form-control" name="username" value="{{ request('username') }}" autocomplete="off">
+                                </td>
+                                <td>&nbsp;</td>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse ($assignments as $a)
-                                @php
-                                    $waktu = \App\Support\Html::waktu($a->created_at);
-                                @endphp
-                                <tr>
-                                    <td><code>#{{ $a->user_id }}</code></td>
-                                    <td class="t-strong">{{ $a->username ?? '(User terhapus)' }}</td>
-                                    <td>{{ $a->email ?: '-' }}</td>
-                                    <td><span class="label label-primary">{{ $a->item_name }}</span></td>
-                                    <td>
-                                        @if ((int) ($a->status ?? 0) === 10)
-                                            <span class="label label-success">Aktif</span>
-                                        @else
-                                            <span class="label label-default">Nonaktif</span>
-                                        @endif
-                                    </td>
-                                    <td class="waktu" title="{{ $waktu['relatif'] }}">{{ $waktu['absolut'] }}</td>
-                                    <td>
-                                        @if ($a->username)
-                                            <a href="{{ route('admin.users.edit', $a->user_id) }}" class="btn btn-info btn-xs btn-flat">
-                                                <i class="fa fa-pencil"></i> Ubah Role
-                                            </a>
-                                        @else
-                                            <span class="muted">-</span>
-                                        @endif
+                            @forelse ($users as $index => $u)
+                                <tr data-key="{{ $u->id }}">
+                                    <td class="text-center">{{ ($users->currentPage() - 1) * $users->perPage() + $index + 1 }}</td>
+                                    <td>{{ $u->username }}</td>
+                                    <td class="action-column">
+                                        <a href="{{ route('admin.kontrol-panel.assignment.show', $u->id) }}" title="View" aria-label="View">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7">
-                                        <div class="empty">
-                                            <div class="empty-ico"><i class="fa fa-link"></i></div>
-                                            <p>Belum ada data assignment</p>
-                                        </div>
+                                    <td colspan="3">
+                                        <div class="empty-grid">No results found.</div>
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
-                </div>
+                </form>
             </div>
-        </div>
+
+            {{-- Paginasi halaman --}}
+            @if ($users->hasPages())
+                <div class="mt-15">
+                    <ul class="pagination m-0">
+                        @if ($users->onFirstPage())
+                            <li class="disabled"><span>&laquo;</span></li>
+                        @else
+                            <li><a href="{{ $users->previousPageUrl() }}" rel="prev">&laquo;</a></li>
+                        @endif
+
+                        @foreach ($users->getUrlRange(1, $users->lastPage()) as $page => $url)
+                            @if ($page == $users->currentPage())
+                                <li class="active"><span>{{ $page }}</span></li>
+                            @else
+                                <li><a href="{{ $url }}">{{ $page }}</a></li>
+                            @endif
+                        @endforeach
+
+                        @if ($users->hasMorePages())
+                            <li><a href="{{ $users->nextPageUrl() }}" rel="next">&raquo;</a></li>
+                        @else
+                            <li class="disabled"><span>&raquo;</span></li>
+                        @endif
+                    </ul>
+                </div>
+            @endif
+        </x-admin.box>
     </section>
 @endsection

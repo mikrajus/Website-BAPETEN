@@ -2,19 +2,17 @@
 
 namespace App\Services\Portal;
 
+use App\Models\Menu;
+use App\Models\Post;
+use Illuminate\Support\Collection;
+
 /**
- * Menyediakan data konten terstruktur untuk seluruh menu tab pada halaman Profil (/profil):
- * - Tentang BAPETEN (didelegasikan ke ProfileAboutContentService)
- * - Ruang Lingkup
- * - Arti Logo
- * - Program Prioritas
+ * Mengambil seluruh data konten halaman Profil (/profil) secara dinamis dari database
+ * (tabel `post` dan `menu`), sehingga setiap perubahan/unggahan dari panel admin
+ * langsung tampil tanpa teks hardcode di script.
  */
 class ProfileContentService
 {
-    public function __construct(
-        private readonly ProfileAboutContentService $aboutContent
-    ) {}
-
     /**
      * Mengambil seluruh data konten untuk halaman Profil (/profil).
      */
@@ -24,15 +22,18 @@ class ProfileContentService
             'tabs' => $this->tabs(),
             'sub_tabs' => [
                 'sejarah' => 'Sejarah',
-                'visi-misi' => 'Visi Misi',
+                'visi-misi' => 'Visi & Misi',
                 'tugas-fungsi' => 'Tugas dan Fungsi',
+                'profil-bapeten' => 'Profil BAPETEN',
             ],
-            'sejarah' => $this->aboutContent->sejarah(),
-            'visi_misi' => $this->aboutContent->visiMisi(),
-            'tugas_fungsi' => $this->aboutContent->tugasFungsi(),
-            'ruang_lingkup' => $this->ruangLingkup(),
-            'arti_logo' => $this->artiLogo(),
-            'program_prioritas' => $this->programPrioritas(),
+            'sejarah' => $this->findSectionByMenu(51, 'sejarah-bapeten-113626', 'Sejarah BAPETEN'),
+            'visi_misi' => $this->findSectionByMenu(53, 'visi-dan-misi-113818', 'Visi dan Misi'),
+            'tugas_fungsi' => $this->findSectionByMenu(52, 'tugas-pokok-dan-fungsi-bapeten-113723', 'Tugas Pokok dan Fungsi BAPETEN'),
+            'profil_bapeten' => $this->findSectionByMenu(50, 'profil-bapeten-113414', 'Profil BAPETEN'),
+            'struktur' => $this->findSectionByMenu(54, 'struktur-organisasi-bapeten-114017', 'Struktur Organisasi BAPETEN'),
+            'ruang_lingkup' => $this->getRuangLingkupData(),
+            'arti_logo' => $this->findSectionByMenu(56, 'arti-simbol-bapeten-114328', 'Arti Simbol BAPETEN'),
+            'program_prioritas' => $this->getProgramPrioritasData(),
         ];
     }
 
@@ -51,153 +52,214 @@ class ProfileContentService
     }
 
     /**
-     * Konten menu Ruang Lingkup (Lingkup Kegiatan & Kegiatan Penunjang Pengawasan).
+     * Mencari artikel di tabel `post` berdasarkan relasi `menu_id` atau slug route pada tabel `menu`.
      */
-    private function ruangLingkup(): array
+    public function findSectionByMenu(int $menuId, string $defaultSlug, string $defaultTitle): array
     {
+        $menu = Menu::find($menuId);
+        $slugFromMenu = $this->extractSlugFromRoute($menu?->route);
+
+        // 1. Cari post berdasarkan menu_id (prioritas utama jika diunggah lewat pilihan Menu di Admin)
+        $post = Post::query()
+            ->where('menu_id', $menuId)
+            ->where('status_id', 1)
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->first();
+
+        // 2. Jika belum ketemu, cari berdasarkan slug dari kolom route di tabel menu
+        if (! $post && $slugFromMenu !== '') {
+            $post = Post::query()
+                ->where('url', $slugFromMenu)
+                ->orderByDesc('updated_at')
+                ->orderByDesc('id')
+                ->first();
+        }
+
+        // 3. Fallback ke defaultSlug di database
+        if (! $post && $defaultSlug !== '') {
+            $post = Post::query()
+                ->where('url', $defaultSlug)
+                ->orderByDesc('updated_at')
+                ->orderByDesc('id')
+                ->first();
+        }
+
+        // 4. Fallback pencarian judul
+        if (! $post && $defaultTitle !== '') {
+            $post = Post::query()
+                ->whereRaw('LOWER(TRIM(judul)) = ?', [strtolower($defaultTitle)])
+                ->orderByDesc('updated_at')
+                ->orderByDesc('id')
+                ->first();
+        }
+
+        $rawHtml = $post?->konten ?: ($menu?->content ?: '');
+
         return [
-            [
-                'heading' => 'LINGKUP KEGIATAN',
-                'intro' => 'Undang-Undang Nomor 10 Tahun 1997 tentang Ketenaganukliran mengamanatkan pelaksanaan pengawasan terhadap pemanfaatan tenaga nuklir untuk menjamin keselamatan dan keamanan, serta melindungi pekerja, masyarakat, dan lingkungan hidup. Pengawasan tersebut dilaksanakan oleh Badan Pengawas Tenaga Nuklir (BAPETEN) melalui tiga fungsi utama, yaitu pembuatan peraturan, perizinan, dan inspeksi.',
-                'items' => [
-                    [
-                        'title' => 'Pembuatan Peranturan',
-                        'paragraphs' => [
-                            'BAPETEN menyusun dan menetapkan ketentuan di bidang keselamatan dan keamanan pemanfaatan tenaga nuklir sesuai dengan kewenangannya. Penyusunan regulasi dilakukan untuk memastikan bahwa setiap kegiatan pemanfaatan tenaga nuklir memenuhi persyaratan keselamatan, keamanan, dan proteksi radiasi. Dalam pelaksanaannya, BAPETEN juga berperan dalam proses pembentukan peraturan perundang-undangan terkait ketenaganukliran sesuai dengan ketentuan yang berlaku.',
-                        ],
-                    ],
-                    [
-                        'title' => 'Perizinan',
-                        'paragraphs' => [
-                            'Setiap pemanfaatan tenaga nuklir yang diwajibkan memiliki izin harus memperoleh perizinan dari BAPETEN sesuai dengan ketentuan peraturan perundang-undangan. Proses perizinan bertujuan memastikan bahwa pemanfaatan tenaga nuklir dilakukan oleh pihak yang memenuhi persyaratan keselamatan dan memiliki kompetensi serta sarana yang sesuai.',
-                            'BAPETEN juga terus meningkatkan kesadaran dan kepatuhan masyarakat serta pengguna tenaga nuklir terhadap ketentuan perizinan, termasuk kewajiban yang berkaitan dengan penggunaan sumber radiasi pengion dan peralatan yang memanfaatkan tenaga nuklir.',
-                        ],
-                    ],
-                    [
-                        'title' => 'Inspeksi',
-                        'paragraphs' => [
-                            'BAPETEN melaksanakan inspeksi untuk memastikan kepatuhan pemegang izin terhadap peraturan keselamatan dan persyaratan yang ditetapkan dalam izin. Kegiatan inspeksi mencakup pemeriksaan terhadap aspek keselamatan, fasilitas, peralatan, sumber radiasi, serta pelaksanaan prosedur dan ketentuan proteksi radiasi.',
-                            'Melalui inspeksi, BAPETEN mengidentifikasi potensi ketidaksesuaian dan memastikan bahwa tindakan perbaikan yang diperlukan dilaksanakan guna menjaga keselamatan dalam pemanfaatan tenaga nuklir.',
-                        ],
-                    ],
-                ],
-            ],
-            [
-                'heading' => 'KEGIATAN PENUNJANG PENGAWASAN',
-                'intro' => 'Selain melaksanakan tiga fungsi utama pengawasan, BAPETEN melakukan sejumlah kegiatan penunjang untuk memperkuat efektivitas pengawasan dan memastikan penerapan ketentuan keselamatan secara berkelanjutan.',
-                'items' => [
-                    [
-                        'title' => 'Penegakan Peraturan',
-                        'paragraphs' => [
-                            'BAPETEN melaksanakan penegakan peraturan terhadap pelanggaran ketentuan di bidang ketenaganukliran sesuai dengan kewenangan dan peraturan perundang-undangan yang berlaku. Penegakan peraturan bertujuan meningkatkan kepatuhan pemegang izin, mencegah terulangnya pelanggaran, serta melindungi pekerja, masyarakat, dan lingkungan dari potensi bahaya radiasi maupun risiko pemanfaatan tenaga nuklir.',
-                        ],
-                    ],
-                    [
-                        'title' => 'Pengkajian Sistem Pengawasan',
-                        'paragraphs' => [
-                            'BAPETEN secara berkelanjutan melakukan pengkajian dan evaluasi terhadap sistem pengawasan, yang meliputi aspek peraturan, perizinan, dan inspeksi. Kegiatan ini bertujuan mengidentifikasi kebutuhan penyempurnaan kebijakan, meningkatkan efektivitas pelaksanaan pengawasan, serta memastikan sistem pengawasan tetap relevan dengan perkembangan ilmu pengetahuan, teknologi, dan praktik keselamatan nuklir.',
-                        ],
-                    ],
-                    [
-                        'title' => 'Kesiapsiagaan Nuklir',
-                        'paragraphs' => [
-                            'BAPETEN mengembangkan dan melaksanakan kesiapsiagaan nuklir untuk mengantisipasi serta merespons kedaruratan nuklir dan radiologis. Dalam menghadapi kejadian tersebut, BAPETEN berkoordinasi dengan instansi terkait untuk mendukung penilaian situasi, pemantauan radiasi, penyampaian informasi teknis, dan pelaksanaan langkah penanggulangan sesuai dengan kewenangannya.',
-                            'Upaya kesiapsiagaan ini bertujuan meminimalkan dampak kedaruratan terhadap pekerja, masyarakat, dan lingkungan, sekaligus mendukung pelaksanaan respons yang cepat, terkoordinasi, dan efektif.',
-                        ],
-                    ],
-                ],
-            ],
+            'id' => $post?->id,
+            'menu_id' => $menuId,
+            'title' => $post?->judul ?: ($menu ? trim(strip_tags((string) $menu->name)) : $defaultTitle),
+            'slug' => $post?->url ?: ($slugFromMenu ?: $defaultSlug),
+            'content_html' => $this->normalizeContentHtml((string) $rawHtml),
+            'updated_at' => $post?->updated_at,
         ];
     }
 
-    private function artiLogo(): array
+    /**
+     * Mengambil data Ruang Lingkup dari `menu_id = 55` beserta sub-menu di bawahnya (`parent = 55`)
+     * apabila sub-menu tersebut memiliki post atau konten di database.
+     */
+    private function getRuangLingkupData(): array
     {
+        $main = $this->findSectionByMenu(55, 'ruang-lingkup-kegiatan-114129', 'Ruang Lingkup Kegiatan');
+
+        $childMenus = Menu::query()
+            ->where('parent', 55)
+            ->where('is_active', 1)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
+
+        $subSections = [];
+        foreach ($childMenus as $child) {
+            $childSlug = $this->extractSlugFromRoute($child->route);
+            $post = Post::query()
+                ->where(function ($q) use ($child, $childSlug) {
+                    $q->where('menu_id', $child->id);
+                    if ($childSlug !== '') {
+                        $q->orWhere('url', $childSlug);
+                    }
+                })
+                ->where('status_id', 1)
+                ->orderByDesc('updated_at')
+                ->orderByDesc('id')
+                ->first();
+
+            $html = $post?->konten ?: ($child->content ?: '');
+            if (trim(strip_tags((string) $html)) !== '') {
+                $subSections[] = [
+                    'id' => $post?->id,
+                    'menu_id' => $child->id,
+                    'title' => $post?->judul ?: trim(strip_tags((string) $child->name)),
+                    'content_html' => $this->normalizeContentHtml((string) $html),
+                ];
+            }
+        }
+
+        $main['sub_sections'] = $subSections;
+
+        return $main;
+    }
+
+    /**
+     * Mengambil data Program Prioritas dari `menu_id = 57` beserta seluruh sub-menu di bawahnya
+     * (`parent = 57`, yaitu Program Prioritas 1, 2, 3, dst. di database).
+     */
+    private function getProgramPrioritasData(): array
+    {
+        $main = $this->findSectionByMenu(57, '', 'Program Prioritas');
+
+        $childMenus = Menu::query()
+            ->where('parent', 57)
+            ->where('is_active', 1)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
+
+        $items = [];
+        foreach ($childMenus as $child) {
+            $slug = $this->extractSlugFromRoute($child->route);
+            $section = $this->findSectionByMenu(
+                (int) $child->id,
+                $slug,
+                trim(strip_tags((string) $child->name))
+            );
+
+            if ($section['content_html'] !== '') {
+                $section['short_label'] = trim(strip_tags((string) $child->name));
+                $items[] = $section;
+            }
+        }
+
+        // Jika belum ada child menu aktif tetapi ada post dengan judul "Program Prioritas"
+        if (empty($items)) {
+            $fallbackPosts = Post::query()
+                ->where('judul', 'like', 'Program Prioritas%')
+                ->where('status_id', 1)
+                ->orderBy('id')
+                ->get();
+
+            foreach ($fallbackPosts as $idx => $fp) {
+                $items[] = [
+                    'id' => $fp->id,
+                    'menu_id' => $fp->menu_id,
+                    'short_label' => 'Program Prioritas ' . ($idx + 1),
+                    'title' => $fp->judul,
+                    'slug' => $fp->url,
+                    'content_html' => $this->normalizeContentHtml((string) $fp->konten),
+                ];
+            }
+        }
+
         return [
-            [
-                'title' => 'GARUDA PANCASILA',
-                'desc' => 'Garuda Pancasila merupakan lambang negara Republik Indonesia yang menegaskan kedudukan BAPETEN sebagai lembaga pemerintah yang menjalankan tugas pengawasan pemanfaatan tenaga nuklir sesuai dengan peraturan perundang-undangan.',
-            ],
-            [
-                'title' => 'WARNA DASAR PUTIH',
-                'desc' => 'Warna putih melambangkan kesucian, ketulusan, dan integritas. Warna ini mencerminkan komitmen BAPETEN untuk melaksanakan tugas pengawasan secara independen, objektif, dan profesional.',
-            ],
-            [
-                'title' => 'LINGKARAN WARNA HITAM',
-                'desc' => 'Warna hitam melambangkan ketegasan, kewibawaan, dan profesionalisme. Lingkaran ini merepresentasikan karakter pengawasan BAPETEN yang bersifat cross-cutting, yaitu mencakup berbagai sektor pemanfaatan tenaga nuklir, mulai dari industri, kesehatan, dan lingkungan hingga pertahanan.',
-            ],
-            [
-                'title' => 'LINGKARAN GANDA',
-                'desc' => 'Merupakan paduan antara makro dan mikro kosmos yaitu lingkaran kecil melambangkan individu yang profesional dan lingkaran besar melambangkan lembaga sebagai satu kesatuan siklus yang harus sejalan. Sekaligus lingkaran merupakan pelindung negara dari penyimpangan dan penyalahgunaan dari pemanfaatan radioaktif di Indonesia.',
-            ],
-            [
-                'title' => 'INTI ATOM',
-                'desc' => 'Inti atom merupakan simbol utama bidang ketenaganukliran yang menjadi objek pengawasan BAPETEN. Simbol ini merepresentasikan tanggung jawab BAPETEN dalam mengawasi pemanfaatan tenaga nuklir agar memenuhi ketentuan keselamatan, keamanan, dan proteksi radiasi demi melindungi pekerja, masyarakat, dan lingkungan hidup.',
-            ],
+            'main' => $main,
+            'items' => $items,
         ];
     }
 
-    private function programPrioritas(): array
+    /**
+     * Mengekstrak slug dari route berformat `/berita/{slug}` atau URL penuh `https://.../berita/{slug}`.
+     */
+    private function extractSlugFromRoute(?string $route): string
     {
-        return [
-            'title' => 'Program Prioritas BAPETEN',
-            'subtitle' => 'Arah kebijakan dan program prioritas BAPETEN diselaraskan dengan Rencana Pembangunan Jangka Menengah Nasional (RPJMN 2025–2029) dan Rencana Kerja Pemerintah (RKP).',
-            'arah_kebijakan' => [
-                [
-                    'title' => 'PENINGKATAN SISTEM PENGAWASAN PEMANFAATAN TENAGA NUKLIR YANG MENDUKUNG INVESTASI',
-                    'desc' => 'Memperkuat sistem pengawasan tenaga nuklir yang efektif, transparan, dan memberikan kepastian bagi investasi.',
-                    'full' => false,
-                ],
-                [
-                    'title' => 'PEMBANGUNAN SISTEM PENGAWASAN DALAM RANGKA MENYONGSONG PLTN DI INDONESIA',
-                    'desc' => 'Membangun sistem pengawasan yang andal untuk mendukung rencana pembangunan dan pengoperasian PLTN di Indonesia.',
-                    'full' => false,
-                ],
-                [
-                    'title' => 'PENINGKATAN SISTEM PENGELOLAAN SUMBER RADIASI PENGION BIDANG KESEHATAN DAN INDUSTRI',
-                    'desc' => 'Meningkatkan pengawasan pemanfaatan sumber radiasi pengion di sektor kesehatan dan industri untuk menjamin keselamatan dan keamanan.',
-                    'full' => false,
-                ],
-                [
-                    'title' => 'PENINGKATAN SISTEM PEMANTAUAN LINGKUNGAN, KEAMANAN, DAN KESIAPSIAGAAN NUKLIR NASIONAL',
-                    'desc' => 'Memperkuat pemantauan lingkungan, keamanan, dan kesiapsiagaan nuklir guna mengantisipasi serta menanggulangi kedaruratan nuklir dan radiologis.',
-                    'full' => false,
-                ],
-                [
-                    'title' => 'PELAKSANAAN REFORMASI BIROKRASI BERKELANJUTAN',
-                    'desc' => 'Mewujudkan tata kelola kelembagaan yang efektif, akuntabel, profesional, dan berorientasi pada peningkatan kualitas pelayanan publik.',
-                    'full' => true,
-                ],
-            ],
-            'prioritas_nasional' => [
-                [
-                    'title' => 'PRIORITAS NASIONAL 2',
-                    'intro' => 'Dukungan terhadap Prioritas Nasional 2 diwujudkan melalui dua fokus utama:',
-                    'items' => [
-                        [
-                            'title' => 'Pengembangan Energi Bersih melalui Tenaga Nuklir',
-                            'desc' => 'Menyiapkan regulasi, kebijakan, sistem informasi dan pengawasan, sumber daya manusia, teknologi, serta infrastruktur untuk mendukung pembangunan dan pengoperasian PLTN di Indonesia.',
-                        ],
-                        [
-                            'title' => 'Penguatan Pengelolaan Limbah B3 dan Zat Radioaktif',
-                            'desc' => 'Menyempurnakan regulasi dan sistem pengelolaan limbah radioaktif sesuai perkembangan teknologi dan kondisi terkini, sekaligus mendorong penyelesaian permasalahan limbah radioaktif tak bertuan.',
-                        ],
-                    ],
-                ],
-                [
-                    'title' => 'PRIORITAS NASIONAL 4',
-                    'intro' => 'Dukungan terhadap Prioritas Nasional 4 difokuskan pada optimalisasi pemanfaatan ilmu pengetahuan, teknologi, dan inovasi, khususnya di bidang ketenaganukliran, melalui dua aspek berikut:',
-                    'items' => [
-                        [
-                            'title' => 'Penguatan Pengawasan Pemanfaatan Tenaga Nuklir',
-                            'desc' => 'Mengoptimalkan penyusunan regulasi, perizinan, dan inspeksi untuk memastikan pemanfaatan tenaga nuklir yang aman dan damai di sektor kesehatan, industri, penelitian, serta instalasi dan bahan nuklir di seluruh wilayah Indonesia.',
-                        ],
-                        [
-                            'title' => 'Peningkatan Pengawasan Tenaga Nuklir di Bidang Kesehatan',
-                            'desc' => 'Memperkuat pengawasan perizinan dan inspeksi terhadap fasilitas, bahan, instalasi, serta petugas di bidang radiologi, kedokteran nuklir, dan radioterapi guna mendukung peningkatan kualitas pelayanan kesehatan, termasuk di daerah terpencil dan sulit dijangkau.',
-                        ],
-                    ],
-                ],
-            ],
-        ];
+        $trimmed = trim((string) $route);
+        if ($trimmed === '' || $trimmed === '#') {
+            return '';
+        }
+
+        if (preg_match('#/berita/(?:\d+/)?([^/?\#]+)#i', $trimmed, $matches)) {
+            return trim($matches[1]);
+        }
+
+        return '';
+    }
+
+    /**
+     * Menormalisasi URL gambar di dalam HTML dari database agar gambar lokal maupun legacy tampil dengan benar.
+     */
+    public function normalizeContentHtml(string $html): string
+    {
+        if (trim($html) === '') {
+            return '';
+        }
+
+        // 1. Ganti hardcoded localhost/127.0.0.1 pada /uploads/ menjadi path relatif /uploads/
+        $normalized = preg_replace(
+            '#https?://(?:127\.0\.0\.1|localhost)(?::\d+)?/uploads/#i',
+            '/uploads/',
+            $html
+        ) ?? $html;
+
+        // 2. Ganti path legacy /web/upload/... ke domain bapeten.go.id jika tidak ada di folder lokal public/web/upload
+        $legacyBase = rtrim((string) config('legacy_media.base_url', 'https://www.bapeten.go.id'), '/');
+        if ($legacyBase === '') {
+            $legacyBase = 'https://www.bapeten.go.id';
+        }
+
+        $normalized = preg_replace_callback(
+            '#(<img[^>]+src=["\'])(/web/upload/[^"\']+)(["\'])#i',
+            function (array $m) use ($legacyBase): string {
+                $localPath = public_path(ltrim($m[2], '/'));
+                if (is_file($localPath)) {
+                    return $m[1] . $m[2] . $m[3];
+                }
+
+                return $m[1] . $legacyBase . $m[2] . $m[3];
+            },
+            $normalized
+        ) ?? $normalized;
+
+        return $normalized;
     }
 }

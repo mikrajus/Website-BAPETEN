@@ -1,0 +1,268 @@
+/*
+ * Admin Base & Utilities
+ * 1. Reset & Tipografi Dasar
+ * 2. Grid System (Bootstrap 3)
+ * 3. Warna Latar (Background Helpers)
+ * 4. Utilitas Flex, Spacing, & Ukuran
+ */
+
+/* 1. Reset & Tipografi Dasar */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.42857143;
+    color: #444;
+    background-color: #ecf0f5;
+    margin: 0;
+}
+
+a {
+    color: #3c8dbc;
+    text-decoration: none;
+}
+
+a:hover,
+a:focus {
+    color: #367fa9;
+    text-decoration: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    margin: 0;
+    font-weight: 500;
+    line-height: 1.1;
+    color: inherit;
+}
+
+p {
+    margin: 0 0 10px;
+}
+
+code {
+    padding: 2px 4px;
+    font-size: 90%;
+    color: #c7254e;
+    background-color: #f9f2f4;
+    border-radius: 4px;
+}
+
+.pull-right {
+    float: right !important;
+}
+
+.pull-left {
+    float: left !important;
+}
+
+.clearfix:before,
+.clearfix:after {
+    display: table;
+    content: " ";
+}
+
+.clearfix:after {
+    clear: both;
+}
+
+/* 2. Grid System (Bootstrap 3) */
+.row {
+    margin-left: -15px;
+    margin-right: -15px;
+}
+
+.row:before,
+.row:after {
+    display: table;
+    content: " ";
+}
+
+.row:after {
+    clear: both;
+}
+
+.col-md-3, .col-sm-6, .col-xs-6, .col-md-4,
+.col-md-8, .col-md-6, .col-xs-12, .col-sm-12 {
+    position: relative;
+    min-height: 1px;
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+.col-xs-12 {
+    float: left;
+    width: 100%;
+}
+
+.col-xs-6 {
+    float: left;
+    width: 50%;
+}
+
+@media (min-width: 768px) {
+    .col-sm-6 {
+        float: left;
+        width: 50%;
+    }
+    .col-sm-12 {
+        float: left;
+        width: 100%;
+    }
+}
+
+@media (min-width: 992px) {
+    .col-md-3, .col-md-4, .col-md-6, .col-md-8 {
+        float: left;
+    }
+    .col-md-3 { width: 25%; }
+    .col-md-4 { width: 33.33333333%; }
+    .col-md-6 { width: 50%; }
+    .col-md-8 { width: 66.66666667%; }
+}
+
+@media (max-width: 480px) {
+    .col-xs-6 {
+        float: none;
+        width: 100%;
+    }
+}
+
+/* 3. Warna Latar (Background Helpers) */
+.bg-aqua { background-color: #00c0ef !important; }
+.bg-green { background-color: #0f4c81 !important; }
+.bg-yellow { background-color: #f39c12 !important; }
+.bg-red { background-color: #dd4b39 !important; }
+.bg-blue { background-color: #0073b7 !important; }
+.bg-maroon { background-color: #dd4b39 !important; }
+.bg-navy { background-color: #001f3f !important; }
+.bg-orange { background-color: #ff851b !important; }
+
+/* 4. Utilitas Flex, Spacing, & Ukuran */
+.d-ib { display: inline-block; }
+.d-inline { display: inline; }
+.d-flex { display: flex; }
+.d-none { display: none; }
+.flex-1 { flex: 1; min-width: 0; }
+.flex-none { flex: 0 0 auto; }
+.flex-120 { flex: 0 0 120px; }
+.flex-190 { flex: 0 0 190px; }
+.flex-220 { flex: 1 1 220px; min-width: 200px; }
+.flex-240 { flex: 1 1 240px; min-width: 200px; }
+.flex-260 { flex: 1 1 260px; min-width: 220px; padding: 0 4px; }
+.flex-wrap { flex-wrap: wrap; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.items-end { align-items: flex-end; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+.gap-8 { gap: 8px; }
+.gap-10 { gap: 10px; }
+.gap-20 { gap: 20px; }
+.break-all { word-break: break-all; }
+.pe-none { pointer-events: none; }
+.clear-both { clear: both; }
+.text-center { text-align: center; }
+
+.fs-12 { font-size: 12px; }
+.fs-13 { font-size: 13px; }
+.fs-15 { font-size: 15px; }
+.lh-30 { line-height: 30px; }
+.muted { color: #999; }
+.muted-12 { color: #999; font-size: 12px; }
+
+.m-0 { margin: 0; }
+.my-6 { margin: 6px 0; }
+.mt-0 { margin-top: 0; }
+.mt-3 { margin-top: 3px; }
+.mt-4 { margin-top: 4px; }
+.mt-6 { margin-top: 6px; }
+.mt-8 { margin-top: 8px; }
+.mt-10 { margin-top: 10px; }
+.mt-15 { margin-top: 15px; }
+.mt-n6 { margin-top: -6px; }
+.mb-0 { margin-bottom: 0; }
+.mb-6 { margin-bottom: 6px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-15 { margin-bottom: 15px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.mb-25 { margin-bottom: 25px; }
+.ml-6 { margin-left: 6px; }
+.ml-8 { margin-left: 8px; }
+.ml-20 { margin-left: 20px; }
+.mr-6 { margin-right: 6px; }
+.mr-25 { margin-right: 25px; }
+.p-24 { padding: 24px; }
+.px-4 { padding: 0 4px; }
+.pl-18 { padding-left: 18px; }
+.pt-6 { padding-top: 6px; }
+.pt-12 { padding-top: 12px; }
+.pt-18 { padding-top: 18px; }
+.py-4 { padding-top: 4px; padding-bottom: 4px; }
+.py-8 { padding-top: 8px; padding-bottom: 8px; }
+.py-10 { padding-top: 10px; padding-bottom: 10px; }
+
+.maxw-720 { max-width: 720px; }
+.maxw-800 { max-width: 800px; }
+.maxw-900 { max-width: 900px; }
+.minw-130 { min-width: 130px; }
+.minw-150 { min-width: 150px; }
+.minw-165 { min-width: 165px; }
+
+.w-auto { width: auto; }
+.h-28 { height: 28px; }
+.h-30 { height: 30px; }
+.w-45 { width: 45px; }
+.w-48 { width: 48px; }
+.w-50 { width: 50px; }
+.w-55 { width: 55px; }
+.w-56 { width: 56px; }
+.w-60 { width: 60px; }
+.w-70 { width: 70px; }
+.w-75 { width: 75px; }
+.w-80 { width: 80px; }
+.w-85 { width: 85px; }
+.w-90 { width: 90px; }
+.w-100 { width: 100px; }
+.w-110 { width: 110px; }
+.w-120 { width: 120px; }
+.w-130 { width: 130px; }
+.w-140 { width: 140px; }
+.w-150 { width: 150px; }
+.w-160 { width: 160px; }
+.w-170 { width: 170px; }
+.w-180 { width: 180px; }
+.w-190 { width: 190px; }
+.w-200 { width: 200px; }
+.w-215 { width: 215px; }
+.w-220 { width: 220px; }
+.w-230 { width: 230px; }
+.w-240 { width: 240px; }
+.w-260 { width: 260px; }
+.w-270 { width: 270px; }
+.w-280 { width: 280px; }
+.col-url-video { width: 430px; min-width: 480px; }
+.col-berita { width: 320px; min-width: 320px; }
+
+.bar-filter { padding-top: 8px; padding-bottom: 8px; background: #f7f9fb; }
+.baris-flex { display: flex; gap: 8px; align-items: center; }
+.baris-flex-end { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.flex-26 { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; }
+.aksi-tengah { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.aksi-kanan { display: flex; gap: 8px; justify-content: flex-end; }
+.aksi-kiri { display: flex; gap: 8px; justify-content: flex-start; align-items: center; flex-wrap: wrap; }
+.radius-kanan-0 { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.radius-kiri-0 { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 -4px; align-items: center; }
+.stat-num { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.stat-num.stat-warn { color: #f39c12; }
+.stat-num.stat-ok { color: #0f4c81; }

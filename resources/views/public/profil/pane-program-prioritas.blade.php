@@ -1,43 +1,31 @@
 {{--
     Menu Tab Profil: Program Prioritas
-    Menampilkan Arah Kebijakan BAPETEN (RPJMN 2025-2029 & RKP) serta
-    Kontribusi pada Agenda Prioritas Nasional (Prioritas Nasional 2 & 4).
-    Data sumber: ProfileContentService::programPrioritas()
+    Menampilkan daftar Program Prioritas BAPETEN yang ditarik langsung dari tabel `post` dan `menu`
+    (menu_id = 57 beserta sub-menu parent = 57: Program Prioritas 1, 2, 3, dst.).
 --}}
 <div class="tab-pane {{ $tab === 'program-prioritas' ? 'active' : '' }}" id="pane-program-prioritas">
-    <div class="content-card pp-outer-card">
-        @php($pp = $profilData['program_prioritas'])
-        <h2 class="pp-main-title">{{ $pp['title'] }}</h2>
-        <p class="pp-subtitle">{{ $pp['subtitle'] }}</p>
+    @php($pp = $profilData['program_prioritas'])
 
-        <div class="pp-section-label">I. ARAH KEBIJAKAN BAPETEN</div>
-        <div class="pp-policy-grid">
-            @foreach($pp['arah_kebijakan'] as $policy)
-                <div class="pp-policy-card {{ $policy['full'] ? 'pp-card-full' : '' }}">
-                    <h3 class="pp-policy-title">{{ $policy['title'] }}</h3>
-                    <p class="pp-policy-desc">{{ $policy['desc'] }}</p>
-                </div>
-            @endforeach
+    @if (! empty($pp['main']['content_html']))
+        <div class="content-card pp-outer-card" style="margin-bottom: 20px;">
+            <div class="section-kicker">Agenda Strategis</div>
+            <h2 class="sejarah-title">{{ $pp['main']['title'] }}</h2>
+            <div class="tf-divider"></div>
+            <div class="profil-db-content">
+                {!! $pp['main']['content_html'] !!}
+            </div>
         </div>
+    @endif
 
-        <div class="pp-section-label pp-section-label-spaced">II. KONTRIBUSI PADA AGENDA PRIORITAS NASIONAL</div>
-        <div class="pp-national-grid">
-            @foreach($pp['prioritas_nasional'] as $pn)
-                <div class="pp-national-card">
-                    <h3 class="pp-national-title">{{ $pn['title'] }}</h3>
-                    <p class="pp-national-intro">{{ $pn['intro'] }}</p>
+    @foreach ($pp['items'] as $idx => $item)
+        <div class="content-card pp-outer-card" id="prioritas-{{ $item['menu_id'] }}" style="margin-bottom: {{ $loop->last ? '0' : '20px' }};">
+            <div class="section-kicker">{{ $item['short_label'] ?? ('Program Prioritas ' . ($idx + 1)) }}</div>
+            <h2 class="sejarah-title">{{ $item['title'] }}</h2>
+            <div class="tf-divider"></div>
 
-                    @foreach($pn['items'] as $focus)
-                        <div class="pp-focus-item">
-                            <div class="pp-focus-title">{{ $focus['title'] }}</div>
-                            <p class="pp-focus-desc">{{ $focus['desc'] }}</p>
-                        </div>
-                    @endforeach
-                </div>
-            @endforeach
+            <div class="profil-db-content">
+                {!! $item['content_html'] !!}
+            </div>
         </div>
-
-        <div class="pp-source-note">Sumber:</div>
-    </div>
+    @endforeach
 </div>
-

@@ -221,16 +221,26 @@ class PublicPortalService
 
     public function getOrgChartImageUrl(): string
     {
-        $post = Post::whereRaw('LOWER(TRIM(judul)) = ?', ['struktur organisasi bapeten'])
+        $post = Post::where('menu_id', 54)
+            ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->first()
+            ?? Post::where('url', 'struktur-organisasi-bapeten-114017')
+                ->orderByDesc('id')
+                ->first()
+            ?? Post::whereRaw('LOWER(TRIM(judul)) = ?', ['struktur organisasi bapeten'])
+                ->orderByDesc('id')
+                ->first()
             ?? Post::where('judul', 'like', '%Struktur Organisasi BAPETEN%')
                 ->orderByDesc('id')
                 ->first();
 
         if ($post) {
             if (is_string($post->konten) && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $post->konten, $match)) {
-                return html_entity_decode($match[1], ENT_QUOTES, 'UTF-8');
+                $src = html_entity_decode($match[1], ENT_QUOTES, 'UTF-8');
+                $src = preg_replace('#^https?://(?:127\.0\.0\.1|localhost)(?::\d+)?/uploads/#i', '/uploads/', $src) ?? $src;
+
+                return $src;
             }
 
             if (is_string($post->image_news) && $post->image_news !== '') {

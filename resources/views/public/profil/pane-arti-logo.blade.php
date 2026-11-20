@@ -1,26 +1,15 @@
 {{--
     Menu Tab Profil: Arti Logo
-    Menampilkan visual lambang resmi BAPETEN di sisi kiri dan 5 kartu
-    makna filosofis lambang di sisi kanan.
-    Data sumber: ProfileContentService::artiLogo()
+    Menampilkan konten Arti Simbol BAPETEN yang ditarik langsung dari tabel `post` (menu_id = 56).
 --}}
 <div class="tab-pane {{ $tab === 'arti-logo' ? 'active' : '' }}" id="pane-arti-logo">
     <div class="content-card logo-outer-card">
-        <div class="logo-meaning-layout">
-            <div class="logo-showcase-card">
-                <img src="{{ asset('assets/img/logo_bapeten.jpg') }}" alt="Lambang BAPETEN" class="logo-showcase-img">
-                <div class="logo-showcase-caption">BADAN PENGAWAS<br>TENAGA NUKLIR</div>
-            </div>
+        <div class="section-kicker">Identitas &amp; Filosofi</div>
+        <h2 class="sejarah-title">{{ $profilData['arti_logo']['title'] }}</h2>
+        <div class="tf-divider"></div>
 
-            <div class="logo-meaning-stack">
-                @foreach($profilData['arti_logo'] as $logo)
-                    <div class="logo-meaning-card">
-                        <h3 class="logo-meaning-title">{{ $logo['title'] }}</h3>
-                        <p class="logo-meaning-desc">{{ $logo['desc'] }}</p>
-                    </div>
-                @endforeach
-            </div>
+        <div class="profil-db-content">
+            {!! $profilData['arti_logo']['content_html'] !!}
         </div>
     </div>
 </div>
-

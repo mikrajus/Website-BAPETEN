@@ -295,6 +295,11 @@ class HeaderNavigationService
                             'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'tugas-fungsi']),
                             'external' => false,
                         ],
+                        [
+                            'label' => $isEn ? 'BAPETEN Profile' : 'Profil BAPETEN',
+                            'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'profil-bapeten']),
+                            'external' => false,
+                        ],
                     ]),
                 ],
                 [
@@ -605,6 +610,10 @@ class HeaderNavigationService
 
         if ($lowerLabel === 'hasil kajian' && ($url === '' || $url === '#')) {
             return 'https://sites.google.com/view/produkkajian/beranda';
+        }
+
+        if ($parentKey === 'profil' && str_starts_with($lowerLabel, 'program prioritas')) {
+            return route('public.profil', ['tab' => 'program-prioritas']);
         }
 
         return $this->normalizeLegacyUrl($url);

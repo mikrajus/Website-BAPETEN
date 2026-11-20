@@ -406,3 +406,89 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Styling konten Rich-Text HTML yang ditarik dari database (post.konten) */
+.profil-db-content {
+    font-size: 14px;
+    line-height: 1.75;
+    color: #1f2937;
+}
+
+.profil-db-content::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+.profil-db-content p {
+    margin: 0 0 12px;
+    line-height: 1.75;
+}
+
+.profil-db-content p:last-child {
+    margin-bottom: 0;
+}
+
+.profil-db-content strong {
+    color: #0b467a;
+    font-weight: 700;
+}
+
+.profil-db-content ol,
+.profil-db-content ul {
+    margin: 8px 0 16px;
+    padding-left: 24px;
+}
+
+.profil-db-content li {
+    margin-bottom: 6px;
+    line-height: 1.7;
+}
+
+.profil-db-content blockquote {
+    margin: 10px 0 18px;
+    padding: 14px 20px;
+    background: #f5f2ea;
+    border-left: 4px solid #1f4e79;
+    border-radius: 0 8px 8px 0;
+}
+
+.profil-db-content blockquote ol,
+.profil-db-content blockquote ul {
+    margin-bottom: 0;
+}
+
+.profil-db-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+.profil-db-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 20px;
+    background: #ffffff;
+    font-size: 13.5px;
+}
+
+.profil-db-content table th,
+.profil-db-content table td {
+    border: 1px solid #d8ceb6;
+    padding: 10px 14px;
+    text-align: left;
+}
+
+.profil-db-content table th {
+    background: #1f4e79;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.profil-db-content table th strong {
+    color: #ffffff;
+}
+
+.profil-db-content table tr:nth-child(even) td {
+    background: #faf8f3;
+}

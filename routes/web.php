@@ -190,10 +190,36 @@ Route::prefix('webgo')->group(function () {
             ->name('admin.kontrol-panel.generator');
         Route::get('/kontrol-panel/route', [KontrolPanelController::class, 'route'])
             ->name('admin.kontrol-panel.route');
+        Route::post('/kontrol-panel/route/create', [KontrolPanelController::class, 'createRoute'])
+            ->name('admin.kontrol-panel.route.create');
+        Route::post('/kontrol-panel/route/assign', [KontrolPanelController::class, 'assignRoutes'])
+            ->name('admin.kontrol-panel.route.assign');
+        Route::post('/kontrol-panel/route/remove', [KontrolPanelController::class, 'removeRoutes'])
+            ->name('admin.kontrol-panel.route.remove');
+        Route::get('/kontrol-panel/route/refresh', [KontrolPanelController::class, 'refreshRoutes'])
+            ->name('admin.kontrol-panel.route.refresh');
         Route::get('/kontrol-panel/role', [KontrolPanelController::class, 'role'])
             ->name('admin.kontrol-panel.role');
+        Route::get('/kontrol-panel/role/create', [KontrolPanelController::class, 'createRole'])
+            ->name('admin.kontrol-panel.role.create');
+        Route::post('/kontrol-panel/role', [KontrolPanelController::class, 'storeRole'])
+            ->name('admin.kontrol-panel.role.store');
+        Route::get('/kontrol-panel/role/{name}', [KontrolPanelController::class, 'showRole'])
+            ->name('admin.kontrol-panel.role.show');
+        Route::get('/kontrol-panel/role/{name}/edit', [KontrolPanelController::class, 'editRole'])
+            ->name('admin.kontrol-panel.role.edit');
+        Route::put('/kontrol-panel/role/{name}', [KontrolPanelController::class, 'updateRole'])
+            ->name('admin.kontrol-panel.role.update');
+        Route::delete('/kontrol-panel/role/{name}', [KontrolPanelController::class, 'destroyRole'])
+            ->name('admin.kontrol-panel.role.destroy');
         Route::get('/kontrol-panel/assignment', [KontrolPanelController::class, 'assignment'])
             ->name('admin.kontrol-panel.assignment');
+        Route::get('/kontrol-panel/assignment/{id}', [KontrolPanelController::class, 'showAssignment'])
+            ->name('admin.kontrol-panel.assignment.show');
+        Route::post('/kontrol-panel/assignment/{id}/assign', [KontrolPanelController::class, 'assignUserRole'])
+            ->name('admin.kontrol-panel.assignment.assign');
+        Route::post('/kontrol-panel/assignment/{id}/revoke', [KontrolPanelController::class, 'revokeUserRole'])
+            ->name('admin.kontrol-panel.assignment.revoke');
     });
 });
 
