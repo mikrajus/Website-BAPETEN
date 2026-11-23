@@ -149,9 +149,12 @@ a {
 .main-nav {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     flex-wrap: wrap;
     gap: 4px;
+    flex: 1;
+    margin-left: auto;
+    text-align: right;
 }
 
 .nav-item {
@@ -188,6 +191,7 @@ a {
     left: 0;
     min-width: 268px;
     max-width: 310px;
+    text-align: left;
     background: rgba(246, 243, 234, 0.94);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -300,9 +304,11 @@ a {
     transition: background 0.15s, transform 0.15s;
 }
 
-.btn-emergency-header .siren-dot i {
-    font-size: 20px;
-    color: var(--bapeten-red);
+.btn-emergency-header .siren-dot-img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    display: block;
 }
 
 .btn-emergency-header:hover,
@@ -315,15 +321,14 @@ a {
 }
 
 .btn-emergency-header .siren-dot {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
-    background: #c29951;
+    background: transparent;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
-    margin-right: 10px;
+    margin-right: 4px;
     flex-shrink: 0;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }

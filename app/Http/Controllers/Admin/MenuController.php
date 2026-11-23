@@ -13,17 +13,35 @@ class MenuController extends Controller
 {
     use UploadsMedia;
 
-    public function index()
+    public function index(Request $request)
     {
-        $withParent = function () {
-            return Menu::with('parentMenu:id,name');
+        $q = trim((string) $request->query('q', ''));
+        $appendQuery = array_filter(['q' => $q], fn ($v) => $v !== '');
+
+        $withParent = function () use ($q) {
+            return Menu::with('parentMenu:id,name')
+                ->when($q !== '', function ($query) use ($q) {
+                    $cleanId = ltrim($q, '#');
+                    $like = '%'.$q.'%';
+                    $query->where(function ($inner) use ($like, $cleanId) {
+                        if (ctype_digit($cleanId)) {
+                            $inner->orWhere('id', (int) $cleanId)
+                                ->orWhere('parent', (int) $cleanId);
+                        }
+                        $inner->orWhere('name', 'like', $like)
+                            ->orWhere('english_name', 'like', $like)
+                            ->orWhere('route', 'like', $like)
+                            ->orWhere('content', 'like', $like)
+                            ->orWhereHas('parentMenu', fn ($p) => $p->where('name', 'like', $like));
+                    });
+                });
         };
 
-        $frontends = $withParent()->where('type', '2')->orderBy('order')->orderBy('id')->paginate(25, ['*'], 'f');
-        $backends = $withParent()->where('type', '1')->orderBy('order')->orderBy('id')->paginate(25, ['*'], 'b');
-        $rssMenus = $withParent()->where('type', '3')->orderBy('order')->orderBy('id')->paginate(25, ['*'], 'r');
+        $frontends = $withParent()->where('type', '2')->orderBy('order')->orderBy('id')->paginate(25, ['*'], 'f')->appends($appendQuery);
+        $backends = $withParent()->where('type', '1')->orderBy('order')->orderBy('id')->paginate(25, ['*'], 'b')->appends($appendQuery);
+        $rssMenus = $withParent()->where('type', '3')->orderBy('order')->orderBy('id')->paginate(25, ['*'], 'r')->appends($appendQuery);
 
-        return view('admin.menu.index', compact('frontends', 'backends', 'rssMenus'));
+        return view('admin.menu.index', compact('frontends', 'backends', 'rssMenus', 'q'));
     }
 
     public function show(int $id)

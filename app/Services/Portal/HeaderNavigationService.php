@@ -295,11 +295,6 @@ class HeaderNavigationService
                             'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'tugas-fungsi']),
                             'external' => false,
                         ],
-                        [
-                            'label' => $isEn ? 'BAPETEN Profile' : 'Profil BAPETEN',
-                            'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'profil-bapeten']),
-                            'external' => false,
-                        ],
                     ]),
                 ],
                 [

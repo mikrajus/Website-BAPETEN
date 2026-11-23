@@ -221,19 +221,16 @@ class PublicPortalService
 
     public function getOrgChartImageUrl(): string
     {
-        $post = Post::where('menu_id', 54)
-            ->orderByDesc('updated_at')
-            ->orderByDesc('id')
-            ->first()
-            ?? Post::where('url', 'struktur-organisasi-bapeten-114017')
-                ->orderByDesc('id')
-                ->first()
-            ?? Post::whereRaw('LOWER(TRIM(judul)) = ?', ['struktur organisasi bapeten'])
-                ->orderByDesc('id')
-                ->first()
-            ?? Post::where('judul', 'like', '%Struktur Organisasi BAPETEN%')
-                ->orderByDesc('id')
-                ->first();
+        $menu = \App\Models\Menu::find(54);
+        $slugFromRoute = '';
+        if ($menu && preg_match('#/berita/(?:\d+/)?([^/?\#]+)#i', (string) $menu->route, $m)) {
+            $slugFromRoute = trim($m[1]);
+        }
+
+        $post = ($slugFromRoute !== '' ? Post::where('url', $slugFromRoute)->orderByDesc('updated_at')->orderByDesc('id')->first() : null)
+            ?? Post::where('menu_id', 54)->orderByDesc('updated_at')->orderByDesc('id')->first()
+            ?? Post::where('url', 'struktur-organisasi-bapeten-114017')->orderByDesc('id')->first()
+            ?? Post::whereRaw('LOWER(TRIM(judul)) = ?', ['struktur organisasi bapeten'])->orderByDesc('id')->first();
 
         if ($post) {
             if (is_string($post->konten) && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $post->konten, $match)) {

@@ -1,26 +1,34 @@
-{{--
-    Menu Tab Profil: Ruang Lingkup
-    Menampilkan konten Ruang Lingkup Kegiatan yang ditarik langsung dari tabel `post` (menu_id = 55)
-    beserta sub-menu di bawahnya apabila tersedia di database.
---}}
+{{-- Tab Ruang Lingkup: desain kartu tetap seperti sebelumnya, isi ditarik dari route Menu Lingkup Kegiatan (#55) --}}
 <div class="tab-pane {{ $tab === 'ruang-lingkup' ? 'active' : '' }}" id="pane-ruang-lingkup">
     <div class="content-card rl-card">
-        <div class="section-kicker">Cakupan Pengawasan Ketenaganukliran</div>
-        <h2 class="sejarah-title">{{ $profilData['ruang_lingkup']['title'] }}</h2>
-        <div class="tf-divider"></div>
+        @if (! empty($profilData['ruang_lingkup']['sections']))
+            @foreach ($profilData['ruang_lingkup']['sections'] as $section)
+                <section class="rl-section">
+                    @if (! empty($section['heading']))
+                        <h2 class="rl-heading">{{ $section['heading'] }}</h2>
+                    @endif
+                    @if (! empty($section['intro']))
+                        <p class="rl-intro">{{ $section['intro'] }}</p>
+                    @endif
 
-        <div class="profil-db-content">
-            {!! $profilData['ruang_lingkup']['content_html'] !!}
-        </div>
-
-        @if (! empty($profilData['ruang_lingkup']['sub_sections']))
-            @foreach ($profilData['ruang_lingkup']['sub_sections'] as $subSec)
-                <div class="tf-divider" style="margin-top: 24px;"></div>
-                <h3 class="rl-heading">{{ $subSec['title'] }}</h3>
-                <div class="profil-db-content">
-                    {!! $subSec['content_html'] !!}
-                </div>
+                    @foreach ($section['items'] as $item)
+                        <div class="rl-item">
+                            <h3 class="rl-subheading">{{ $item['title'] }}</h3>
+                            @foreach ($item['paragraphs'] as $paragraph)
+                                <p class="rl-paragraph">{{ $paragraph }}</p>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </section>
             @endforeach
+        @else
+            @if (! empty($profilData['ruang_lingkup']['title']))
+                <h2 class="sejarah-title">{{ $profilData['ruang_lingkup']['title'] }}</h2>
+                <div class="tf-divider"></div>
+            @endif
+            <div class="profil-db-content">
+                {!! $profilData['ruang_lingkup']['content_html'] !!}
+            </div>
         @endif
     </div>
 </div>

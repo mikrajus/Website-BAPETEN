@@ -40,16 +40,156 @@
         }
 
         var seleksi = null;
+        var selFormat = wadah.querySelector('select[data-ed-cmd="formatBlock"]');
+        var selFont = wadah.querySelector('select[data-ed-cmd="fontName"]');
+        var selUkuran = wadah.querySelector('select[data-ed-cmd="fontSize"]');
+        var daftarTombolStatus = wadah.querySelectorAll(
+            'button[data-ed-cmd="bold"], button[data-ed-cmd="italic"], button[data-ed-cmd="underline"], ' +
+            'button[data-ed-cmd="strikeThrough"], button[data-ed-cmd="justifyLeft"], button[data-ed-cmd="justifyCenter"], ' +
+            'button[data-ed-cmd="justifyRight"], button[data-ed-cmd="justifyFull"], ' +
+            'button[data-ed-cmd="insertUnorderedList"], button[data-ed-cmd="insertOrderedList"]'
+        );
+
+        function deteksiFormatBlok(node) {
+            var blokValid = { H1: 'H1', H2: 'H2', H3: 'H3', H4: 'H4', P: 'P', PRE: 'PRE', BLOCKQUOTE: 'BLOCKQUOTE' };
+            var cur = node && node.nodeType === 3 ? node.parentNode : node;
+            while (cur && cur !== area) {
+                if (cur.nodeType === 1 && blokValid[cur.tagName]) {
+                    return blokValid[cur.tagName];
+                }
+                cur = cur.parentNode;
+            }
+            try {
+                var val = String(document.queryCommandValue('formatBlock') || '').replace(/[<>]/g, '').toUpperCase();
+                if (blokValid[val]) {
+                    return blokValid[val];
+                }
+            } catch (err) {}
+            return '';
+        }
+
+        function deteksiFont(node) {
+            if (!selFont) {
+                return '';
+            }
+            var cur = node && node.nodeType === 3 ? node.parentNode : node;
+            var kandidat = '';
+            while (cur && cur !== area) {
+                if (cur.nodeType === 1) {
+                    if (cur.tagName === 'FONT' && cur.getAttribute('face')) {
+                        kandidat = cur.getAttribute('face');
+                        break;
+                    }
+                    if (cur.style && cur.style.fontFamily) {
+                        kandidat = cur.style.fontFamily;
+                        break;
+                    }
+                }
+                cur = cur.parentNode;
+            }
+            if (!kandidat) {
+                try {
+                    kandidat = String(document.queryCommandValue('fontName') || '');
+                } catch (err) {}
+            }
+            var bersih = kandidat.replace(/["']/g, '').split(',')[0].trim().toLowerCase();
+            var opsi = selFont.options;
+            for (var i = 0; i < opsi.length; i++) {
+                if (opsi[i].value && opsi[i].value.toLowerCase() === bersih) {
+                    return opsi[i].value;
+                }
+            }
+            return '';
+        }
+
+        function deteksiUkuran(node) {
+            if (!selUkuran) {
+                return '';
+            }
+            var cur = node && node.nodeType === 3 ? node.parentNode : node;
+            while (cur && cur !== area) {
+                if (cur.nodeType === 1) {
+                    if (cur.tagName === 'FONT' && cur.getAttribute('size')) {
+                        return String(cur.getAttribute('size'));
+                    }
+                    if (cur.style && cur.style.fontSize) {
+                        var fs = cur.style.fontSize.toLowerCase();
+                        if (fs === 'small' || fs === '13px' || fs === '12px') { return '2'; }
+                        if (fs === 'medium' || fs === '15px' || fs === '16px') { return '3'; }
+                        if (fs === 'large' || fs === '18px') { return '4'; }
+                        if (fs === 'x-large' || fs === '24px') { return '5'; }
+                    }
+                }
+                cur = cur.parentNode;
+            }
+            try {
+                var qSize = String(document.queryCommandValue('fontSize') || '');
+                if (['2', '3', '4', '5'].indexOf(qSize) !== -1) {
+                    return qSize;
+                }
+            } catch (err) {}
+            return '';
+        }
+
+        function perbaruiStatusToolbar() {
+            var sel = window.getSelection ? window.getSelection() : null;
+            var node = null;
+            if (sel && sel.rangeCount && area.contains(sel.anchorNode)) {
+                node = sel.anchorNode;
+            } else if (seleksi && area.contains(seleksi.startContainer)) {
+                node = seleksi.startContainer;
+            }
+
+            if (!node) {
+                return;
+            }
+
+            if (selFormat) {
+                var fmt = deteksiFormatBlok(node);
+                selFormat.value = fmt;
+                selFormat.classList.toggle('aktif', fmt !== '');
+            }
+
+            if (selFont) {
+                var fnt = deteksiFont(node);
+                selFont.value = fnt;
+                selFont.classList.toggle('aktif', fnt !== '');
+            }
+
+            if (selUkuran) {
+                var ukr = deteksiUkuran(node);
+                selUkuran.value = ukr;
+                selUkuran.classList.toggle('aktif', ukr !== '');
+            }
+
+            Array.prototype.forEach.call(daftarTombolStatus, function (btn) {
+                var cmd = btn.getAttribute('data-ed-cmd');
+                var aktif = false;
+                try {
+                    aktif = !!document.queryCommandState(cmd);
+                } catch (err) {}
+                btn.classList.toggle('aktif', aktif);
+            });
+        }
 
         function simpanSeleksi() {
             var sel = window.getSelection ? window.getSelection() : null;
             if (sel && sel.rangeCount && area.contains(sel.anchorNode)) {
                 seleksi = sel.getRangeAt(0).cloneRange();
+                perbaruiStatusToolbar();
             }
         }
 
-        Array.prototype.forEach.call(['keyup', 'mouseup', 'input'], function (ev) {
+        Array.prototype.forEach.call(['keyup', 'mouseup', 'input', 'click', 'focus'], function (ev) {
             area.addEventListener(ev, simpanSeleksi);
+        });
+
+        document.addEventListener('selectionchange', function () {
+            var sel = window.getSelection ? window.getSelection() : null;
+            if (sel && sel.rangeCount && area.contains(sel.anchorNode)) {
+                seleksi = sel.getRangeAt(0).cloneRange();
+                perbaruiStatusToolbar();
+            }
         });
 
         function pulihkanSeleksi() {
@@ -343,10 +483,18 @@
             switch (cmd) {
                 case 'fontSize':
                     document.execCommand('fontSize', false, val);
-                    return;
+                    break;
+                case 'formatBlock':
+                    if (val) {
+                        document.execCommand('formatBlock', false, val);
+                    }
+                    break;
                 default:
                     document.execCommand(cmd, false, val === undefined ? null : val);
             }
+            sinkron();
+            simpanSeleksi();
+            perbaruiStatusToolbar();
         }
 
         var sumber = null;
@@ -470,11 +618,13 @@
                 return;
             }
             var cmd = sabit.getAttribute('data-ed-cmd');
-            area.focus();
-            jalankan(cmd, sabit.value);
-            if (sabit.tagName === 'SELECT') {
-                sabit.value = '';
+            var val = sabit.value;
+            if (!val) {
+                perbaruiStatusToolbar();
+                return;
             }
+            pulihkanSeleksi();
+            jalankan(cmd, val);
         });
     }
 

@@ -128,8 +128,8 @@
 }
 
 .tf-divider {
-    height: 1px;
-    background: #d8ceb6;
+    height: 2px;
+    background: var(--bapeten-gold);
     margin-bottom: 18px;
 }
 

@@ -3,24 +3,59 @@
 @section('title', 'Menu')
 
 @section('content')
+        @php
+            $q = $q ?? '';
+            $activeTab = 'frontends';
+            if ($q !== '' && $frontends->total() === 0) {
+                if ($backends->total() > 0) {
+                    $activeTab = 'backends';
+                } elseif ($rssMenus->total() > 0) {
+                    $activeTab = 'rssMenus';
+                }
+            }
+        @endphp
         <x-admin.page-header title="Menu" />
 
         <section class="content">
 
 <div class="box box-success">
     <div class="box-header with-border">
-        <h3 class="box-title"><i class="fa fa-plus-circle"></i> Tambah Menu</h3>
+        <h3 class="box-title"><i class="fa fa-bars"></i> Kelola Menu</h3>
         <div class="box-tools">
             <a href="{{ route('admin.menu.create') }}" class="btn btn-success btn-flat btn-sm">
                 <i class="fa fa-plus"></i> Tambah Menu
             </a>
         </div>
     </div>
+
+    <div class="box-header with-border">
+        <form action="{{ route('admin.menu.index') }}" method="GET">
+            <div class="baris-flex-end">
+                <div class="flex-240">
+                    <label class="control-label fs-12" for="q">Cari menu</label>
+                    <input type="search" id="q" name="q" class="form-control" value="{{ $q }}"
+                        placeholder="ID (#52), nama, nama Inggris, route, atau induk&hellip;">
+                </div>
+                <div class="flex-none">
+                    <button type="submit" class="btn btn-primary btn-flat"><i class="fa fa-search"></i> Cari</button>
+                    <a href="{{ route('admin.menu.index') }}" class="btn btn-default btn-flat">Reset</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @if ($q !== '')
+        <div class="box-header with-border bar-filter">
+            <span class="form-hint d-inline mr-6">Pencarian aktif:</span>
+            <a href="{{ route('admin.menu.index') }}" class="label label-primary"
+                title="Klik untuk buang pencarian ini">&times; Cari: &ldquo;{{ $q }}&rdquo;</a>
+        </div>
+    @endif
 </div>
 
 <div class="row">
     <div class="col-md-4">
-        <a href="#kotak-frontends" class="small-box bg-aqua kartu-tab pilih" data-target="kotak-frontends" role="button">
+        <a href="#kotak-frontends" class="small-box bg-aqua kartu-tab {{ $activeTab === 'frontends' ? 'pilih' : '' }}" data-target="kotak-frontends" role="button">
             <div class="inner">
                 <h3>{{ $frontends->total() }}</h3>
                 <p>Menu Frontend (type=2)</p>
@@ -30,7 +65,7 @@
         </a>
     </div>
     <div class="col-md-4">
-        <a href="#kotak-backends" class="small-box bg-navy kartu-tab" data-target="kotak-backends" role="button">
+        <a href="#kotak-backends" class="small-box bg-navy kartu-tab {{ $activeTab === 'backends' ? 'pilih' : '' }}" data-target="kotak-backends" role="button">
             <div class="inner">
                 <h3>{{ $backends->total() }}</h3>
                 <p>Menu Backend (type=1)</p>
@@ -40,7 +75,7 @@
         </a>
     </div>
     <div class="col-md-4">
-        <a href="#kotak-rssMenus" class="small-box bg-orange kartu-tab" data-target="kotak-rssMenus" role="button">
+        <a href="#kotak-rssMenus" class="small-box bg-orange kartu-tab {{ $activeTab === 'rssMenus' ? 'pilih' : '' }}" data-target="kotak-rssMenus" role="button">
             <div class="inner">
                 <h3>{{ $rssMenus->total() }}</h3>
                 <p>RSS (type=3)</p>
@@ -52,7 +87,7 @@
 </div>
 
 @foreach ([['Frontend', 'frontends', 'fa-globe', 'bg-aqua', 'Menu yang tampil pada situs publik (website).'], ['Backend', 'backends', 'fa-cogs', 'bg-navy', 'Menu pada halaman admin / backend.'], ['RSS', 'rssMenus', 'fa-rss', 'bg-orange', 'Menu / tautan berlangganan RSS.']] as $g)
-<div class="box box-primary kotak-menu" id="kotak-{{ $g[1] }}" style="{{ $g[1] === 'frontends' ? '' : 'display:none;' }}">
+<div class="box box-primary kotak-menu" id="kotak-{{ $g[1] }}" style="{{ $g[1] === $activeTab ? '' : 'display:none;' }}">
     <div class="box-header with-border">
         <h3 class="box-title">
             <span class="bulat {{ $g[3] }}"><i class="fa {{ $g[2] }}"></i></span>

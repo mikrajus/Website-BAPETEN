@@ -70,7 +70,9 @@
 
         <div class="header-actions-wrap">
             <button type="button" class="btn-emergency-header" onclick="openEmergencyModal()">
-                <span class="siren-dot"><i class="fa fa-bell"></i></span>
+                <span class="siren-dot">
+                    <img src="{{ asset('assets/img/kedaruratan-logo.png') }}" alt="Kedaruratan 24 Jam" class="siren-dot-img">
+                </span>
                 <span class="btn-text">
                     <span>{{ ($isEn ?? false) ? 'Emergency' : 'Kedaruratan' }}</span>
                     <span>{{ ($isEn ?? false) ? '24 Hours' : '24 Jam' }}</span>
