@@ -37,6 +37,14 @@
                         @endforeach
                     </div>
                 </div>
+
+                <div class="shortcut-block">
+                    <h3>{{ ($isEn ?? false) ? 'GPR Articles' : 'Artikel GPR' }}</h3>
+                    <div class="gpr-widget-wrap">
+                        {!! $shortcuts['gpr']['widget_html'] ?? '<div id="gpr-kominfo-widget-container"></div>' !!}
+                    </div>
+                    <script type="text/javascript" src="{{ $shortcuts['gpr']['script_url'] ?? 'https://widget.kominfo.go.id/gpr-widget-kominfo.min.js' }}" async></script>
+                </div>
             </div>
         </div>
     </section>

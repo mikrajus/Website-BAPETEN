@@ -61,7 +61,7 @@ class HomeController extends Controller
             'sliders' => $sliders,
             'serviceCards' => $this->homeContent->getServiceCards($locale),
             'strategic' => $this->homeContent->getStrategicInformation($locale, $siaranPersList, $beritaTerbaru),
-            'shortcuts' => $this->homeContent->getShortcuts(),
+            'shortcuts' => $this->homeContent->getShortcuts($locale),
             'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }

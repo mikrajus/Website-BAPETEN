@@ -24,28 +24,37 @@ class PublicPortalService
 
     public function getVisitorStats(): array
     {
-        return Cache::remember('public_visitor_stats', 120, function (): array {
-            try {
-                $today = DB::table('log')
-                    ->whereDate('created_at', now()->toDateString())
-                    ->count();
-                $thisMonth = DB::table('log')
-                    ->whereYear('created_at', now()->year)
-                    ->whereMonth('created_at', now()->month)
-                    ->count();
-                $total = DB::table('log')->count();
-            } catch (\Throwable $e) {
-                $today = 0;
-                $thisMonth = 0;
-                $total = 0;
-            }
+        try {
+            $now = now();
+            $today = DB::table('log')
+                ->whereDate('created_at', $now->toDateString())
+                ->count();
+            $thisWeek = DB::table('log')
+                ->whereBetween('created_at', [$now->copy()->startOfWeek(), $now->copy()->endOfWeek()])
+                ->count();
+            $thisMonth = DB::table('log')
+                ->whereYear('created_at', $now->year)
+                ->whereMonth('created_at', $now->month)
+                ->count();
+            $thisYear = DB::table('log')
+                ->whereYear('created_at', $now->year)
+                ->count();
+            $total = DB::table('log')->count();
+        } catch (\Throwable $e) {
+            $today = 0;
+            $thisWeek = 0;
+            $thisMonth = 0;
+            $thisYear = 0;
+            $total = 0;
+        }
 
-            return [
-                'today' => max(12, $today),
-                'month' => max(340, $thisMonth),
-                'total' => $total,
-            ];
-        });
+        return [
+            'today' => $today,
+            'week' => $thisWeek,
+            'month' => $thisMonth,
+            'year' => $thisYear,
+            'total' => $total,
+        ];
     }
 
     public function getActiveSliders(?int $limit = null): Collection

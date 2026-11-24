@@ -21,14 +21,11 @@
 
         <div class="strategic-grid">
             <div>
-                <div class="sp-col-label">
-                    <span class="sp-badge-gold">{{ $strategic['featured']['badge_category'] }}</span>
+                <div class="bt-col-header">
+                    <h3>{{ ($isEn ?? false) ? 'Press Release' : 'Siaran Pers' }}</h3>
                 </div>
                 <div class="sp-featured-wrap">
                     <div class="sp-img-box">
-                        <div class="sp-img-badges">
-                            <span class="sp-badge-navy">{{ $strategic['featured']['badge_number'] }}</span>
-                        </div>
                         <img src="{{ $strategic['featured']['image'] }}"
                              alt="{{ $strategic['featured']['title'] }}"
                              onerror="this.onerror=null;this.src='{{ asset('assets/img/default-news.svg') }}'">
@@ -37,8 +34,8 @@
                     <div class="sp-card-body">
                         <div class="sp-meta-row">
                             <div class="sp-meta-left">
-                                <span><i class="fa fa-calendar"></i> {{ $strategic['featured']['date'] }}</span>
-                                <span>|</span>
+                                <span class="sp-meta-date"><i class="fa fa-calendar"></i> {{ $strategic['featured']['date'] }}</span>
+                                <span class="sp-meta-sep">|</span>
                                 <span class="unit-name">{{ $strategic['featured']['unit'] }}</span>
                             </div>
                             <div class="sp-meta-views">
@@ -82,7 +79,6 @@
             <div>
                 <div class="bt-col-header">
                     <h3>{{ ($isEn ?? false) ? 'Latest News' : 'Berita Terkini' }}</h3>
-                    <span>{{ ($isEn ?? false) ? '3 News' : '3 Berita' }}</span>
                 </div>
 
                 <div class="bt-cards-stack">

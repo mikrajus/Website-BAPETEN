@@ -197,7 +197,6 @@ class HeaderNavigationService
                     'id' => $sub->id,
                     'label' => $label,
                     'url' => $url,
-                    'icon' => null,
                     'external' => $this->isExternalUrl($url),
                     'children' => $thirdLevel,
                 ];
@@ -222,7 +221,6 @@ class HeaderNavigationService
                     'id' => 'mm-' . $childMm->id,
                     'label' => $label,
                     'url' => $url,
-                    'icon' => null,
                     'external' => $this->isExternalUrl($url),
                     'children' => [],
                 ];
@@ -277,7 +275,6 @@ class HeaderNavigationService
                     'id' => 'core-tentang',
                     'label' => $isEn ? 'About BAPETEN' : 'Tentang BAPETEN',
                     'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'sejarah']),
-                    'icon' => null,
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(50, $isEn, $activeSubMenusByParent, 'profil', [
                         [
@@ -301,7 +298,6 @@ class HeaderNavigationService
                     'id' => 54,
                     'label' => $isEn ? 'Organizational Structure' : 'Struktur Organisasi',
                     'url' => route('public.profil', ['tab' => 'struktur']),
-                    'icon' => null,
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(54, $isEn, $activeSubMenusByParent, 'profil'),
                 ],
@@ -309,7 +305,6 @@ class HeaderNavigationService
                     'id' => 55,
                     'label' => $isEn ? 'Scope of Supervision' : 'Ruang Lingkup',
                     'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
-                    'icon' => null,
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(55, $isEn, $activeSubMenusByParent, 'profil', [
                         [
@@ -333,7 +328,6 @@ class HeaderNavigationService
                     'id' => 56,
                     'label' => $isEn ? 'Logo Meaning' : 'Arti Logo',
                     'url' => route('public.profil', ['tab' => 'arti-logo']),
-                    'icon' => null,
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(56, $isEn, $activeSubMenusByParent, 'profil'),
                 ],
@@ -341,7 +335,6 @@ class HeaderNavigationService
                     'id' => 57,
                     'label' => $isEn ? 'Priority Programs' : 'Program Prioritas',
                     'url' => route('public.profil', ['tab' => 'program-prioritas']),
-                    'icon' => null,
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(57, $isEn, $activeSubMenusByParent, 'profil'),
                 ],
@@ -354,7 +347,6 @@ class HeaderNavigationService
                     'id' => 58,
                     'label' => $isEn ? 'Licensing (FRZR & IBN)' : 'Perizinan (FRZR & IBN)',
                     'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']),
-                    'icon' => null,
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(58, $isEn, $activeSubMenusByParent, 'layanan', [
                         [
@@ -373,7 +365,6 @@ class HeaderNavigationService
                     'id' => 60,
                     'label' => $isEn ? 'Nuclear Inspection' : 'Inspeksi Ketenaganukliran',
                     'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']),
-                    'icon' => null,
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(60, $isEn, $activeSubMenusByParent, 'layanan', [
                         [
@@ -392,7 +383,6 @@ class HeaderNavigationService
                     'id' => 62,
                     'label' => $isEn ? 'Testing Institution Designation' : 'Penunjukan Sertifikasi',
                     'url' => route('public.layanan', ['tab' => 'penunjukan']),
-                    'icon' => null,
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(62, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
@@ -400,7 +390,6 @@ class HeaderNavigationService
                     'id' => 63,
                     'label' => $isEn ? 'Radiation Workers' : 'Pekerja Radiasi',
                     'url' => route('public.layanan', ['tab' => 'pekerja-radiasi']),
-                    'icon' => null,
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(63, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
@@ -408,7 +397,6 @@ class HeaderNavigationService
                     'id' => 199,
                     'label' => $isEn ? 'Nuclear Installation Officers' : 'Petugas IBN',
                     'url' => route('public.layanan', ['tab' => 'petugas-ibn']),
-                    'icon' => null,
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(199, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
@@ -416,7 +404,6 @@ class HeaderNavigationService
                     'id' => 201,
                     'label' => $isEn ? 'Equipment Certification' : 'Sertifikasi',
                     'url' => route('public.layanan', ['tab' => 'sertifikasi']),
-                    'icon' => null,
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(201, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],

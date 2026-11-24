@@ -3,7 +3,13 @@
 <div class="srv-card {{ !empty($card['emergency']) ? 'emergency' : '' }}">
     <div class="srv-card-body">
         <div class="srv-top-row">
-            <div class="srv-icon-gold"><i class="fa {{ $card['icon'] }}"></i></div>
+            <div class="srv-icon-gold">
+                @if(!empty($card['image']))
+                    <img src="{{ $card['image'] }}" alt="{{ $card['badge'] }}" class="srv-icon-img">
+                @else
+                    <i class="fa {{ $card['icon'] }}"></i>
+                @endif
+            </div>
             <span class="srv-pill-gold">{{ $card['badge'] }}</span>
         </div>
         <h3>{{ $card['title'] }}</h3>
