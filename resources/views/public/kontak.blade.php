@@ -4,7 +4,7 @@
 
 @section('content')
     <x-public.page-hero
-        title="Kontak Kami"
+        :title="$kontakData['title'] ?? 'Kontak Kami'"
         subtitle="Hubungi kantor pusat, loket pelayanan perizinan, atau layanan kehumasan Badan Pengawas Tenaga Nuklir."
         section-class="kontak-hero"
     />
@@ -19,23 +19,31 @@
                 </iframe>
             </div>
 
-            <div class="kontak-grid">
-                @foreach($kontakCards as $card)
-                    <div class="k-card">
-                        <h3><i class="fa {{ $card['icon'] }}"></i> {{ $card['title'] }}</h3>
-                        @foreach($card['items'] as $item)
-                            <div class="k-item">
-                                <strong>{{ $item['label'] }}</strong>
-                                @if(!empty($item['highlight']))
-                                    <span class="k-hotline-val">{{ $item['value'] }}</span>
-                                @else
-                                    {{ $item['value'] }}
-                                @endif
-                            </div>
-                        @endforeach
-                    </div>
-                @endforeach
-            </div>
+            @if(!empty($kontakData['cards']))
+                <div class="kontak-grid">
+                    @foreach($kontakData['cards'] as $card)
+                        <div class="k-card">
+                            <h3><i class="fa {{ $card['icon'] }}"></i> {{ $card['title'] }}</h3>
+                            @foreach($card['items'] as $item)
+                                <div class="k-item">
+                                    @if(!empty($item['label']))
+                                        <strong>{{ $item['label'] }}</strong>
+                                    @endif
+                                    @if(!empty($item['highlight']))
+                                        <span class="k-hotline-val">{{ $item['value'] }}</span>
+                                    @else
+                                        {{ $item['value'] }}
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+            @elseif(!empty($kontakData['content_html']))
+                <div class="terms-card">
+                    {!! $kontakData['content_html'] !!}
+                </div>
+            @endif
         </div>
     </section>
 @endsection

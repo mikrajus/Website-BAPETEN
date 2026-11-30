@@ -67,6 +67,7 @@ class PostKategoriController extends Controller
     public function store(Request $request)
     {
         PostKategori::create($this->validateRequest($request));
+        \App\Services\Portal\HeaderNavigationService::clearCache();
 
         return redirect()->route('admin.post-kategori.index')->with('success', 'Kategori berhasil ditambahkan.');
     }
@@ -115,6 +116,7 @@ class PostKategoriController extends Controller
     {
         $kategori = PostKategori::findOrFail($id);
         $kategori->update($this->validateRequest($request, $id));
+        \App\Services\Portal\HeaderNavigationService::clearCache();
 
         return redirect()->route('admin.post-kategori.index')->with('success', 'Kategori berhasil diperbarui.');
     }
@@ -125,6 +127,7 @@ class PostKategoriController extends Controller
         $kategori = PostKategori::findOrFail($id);
         $newState = (string) $kategori->is_active === '1' ? '0' : '1';
         $kategori->update(['is_active' => $newState]);
+        \App\Services\Portal\HeaderNavigationService::clearCache();
 
         $statusLabel = $newState === '1' ? 'diaktifkan' : 'dinonaktifkan';
 

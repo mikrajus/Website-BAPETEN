@@ -17,6 +17,22 @@ class PublicPortalService
 
     public const BAHASA_EN = '2';
 
+    private const LIST_COLUMNS = [
+        'id',
+        'bahasa',
+        'url',
+        'judul',
+        'thumbnail',
+        'image_news',
+        'abstrak',
+        'sumber',
+        'status_id',
+        'kategori_id',
+        'tgl_tayang',
+        'created_at',
+        'lihat',
+    ];
+
     public function resolveBahasaCode(string $locale): string
     {
         return $locale === 'en' ? self::BAHASA_EN : self::BAHASA_ID;
@@ -24,41 +40,43 @@ class PublicPortalService
 
     public function getVisitorStats(): array
     {
-        try {
-            $now = now();
-            $todayStr = $now->toDateString();
-            $weekStart = $now->copy()->startOfWeek()->toDateTimeString();
-            $weekEnd = $now->copy()->endOfWeek()->toDateTimeString();
-            $year = (int) $now->year;
-            $month = (int) $now->month;
+        return Cache::remember('portal.visitor_stats', 120, function (): array {
+            try {
+                $now = now();
+                $todayStr = $now->toDateString();
+                $weekStart = $now->copy()->startOfWeek()->toDateTimeString();
+                $weekEnd = $now->copy()->endOfWeek()->toDateTimeString();
+                $year = (int) $now->year;
+                $month = (int) $now->month;
 
-            $row = DB::table('log')
-                ->selectRaw(
-                    'COUNT(*) as total,
-                     SUM(CASE WHEN DATE(created_at) = ? THEN 1 ELSE 0 END) as today,
-                     SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as week,
-                     SUM(CASE WHEN YEAR(created_at) = ? AND MONTH(created_at) = ? THEN 1 ELSE 0 END) as month,
-                     SUM(CASE WHEN YEAR(created_at) = ? THEN 1 ELSE 0 END) as year',
-                    [$todayStr, $weekStart, $weekEnd, $year, $month, $year]
-                )
-                ->first();
+                $row = DB::table('log')
+                    ->selectRaw(
+                        'COUNT(*) as total,
+                         SUM(CASE WHEN DATE(created_at) = ? THEN 1 ELSE 0 END) as today,
+                         SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as week,
+                         SUM(CASE WHEN YEAR(created_at) = ? AND MONTH(created_at) = ? THEN 1 ELSE 0 END) as month,
+                         SUM(CASE WHEN YEAR(created_at) = ? THEN 1 ELSE 0 END) as year',
+                        [$todayStr, $weekStart, $weekEnd, $year, $month, $year]
+                    )
+                    ->first();
 
-            return [
-                'today' => (int) ($row->today ?? 0),
-                'week' => (int) ($row->week ?? 0),
-                'month' => (int) ($row->month ?? 0),
-                'year' => (int) ($row->year ?? 0),
-                'total' => (int) ($row->total ?? 0),
-            ];
-        } catch (\Throwable $e) {
-            return [
-                'today' => 0,
-                'week' => 0,
-                'month' => 0,
-                'year' => 0,
-                'total' => 0,
-            ];
-        }
+                return [
+                    'today' => (int) ($row->today ?? 0),
+                    'week' => (int) ($row->week ?? 0),
+                    'month' => (int) ($row->month ?? 0),
+                    'year' => (int) ($row->year ?? 0),
+                    'total' => (int) ($row->total ?? 0),
+                ];
+            } catch (\Throwable $e) {
+                return [
+                    'today' => 0,
+                    'week' => 0,
+                    'month' => 0,
+                    'year' => 0,
+                    'total' => 0,
+                ];
+            }
+        });
     }
 
     public function getActiveSliders(?int $limit = null): Collection
@@ -94,7 +112,8 @@ class PublicPortalService
     {
         $bahasaCode = $this->resolveBahasaCode($locale);
 
-        $posts = Post::with('kategori')
+        $posts = Post::with('kategori:id,nama_kategori')
+            ->select(self::LIST_COLUMNS)
             ->where('status_id', 1)
             ->where('kategori_id', 7)
             ->where('bahasa', $bahasaCode)
@@ -103,7 +122,8 @@ class PublicPortalService
             ->get();
 
         if ($posts->isEmpty()) {
-            $posts = Post::with('kategori')
+            $posts = Post::with('kategori:id,nama_kategori')
+                ->select(self::LIST_COLUMNS)
                 ->where('status_id', 1)
                 ->where('kategori_id', 7)
                 ->orderByDesc('id')
@@ -239,7 +259,8 @@ class PublicPortalService
         $categories = $this->getPublicationCategories($locale);
         $kategoriId = $categories[$kategoriSlug]['id'] ?? null;
 
-        $query = Post::with('kategori')
+        $query = Post::with('kategori:id,nama_kategori')
+            ->select(self::LIST_COLUMNS)
             ->where('status_id', 1)
             ->where('bahasa', $bahasaCode)
             ->orderByDesc('id');
@@ -293,7 +314,9 @@ class PublicPortalService
     {
         $bahasaCode = $this->resolveBahasaCode($locale);
 
-        $related = Post::with('kategori')
+        $related = Post::with('kategori:id,nama_kategori')
+            ->select(self::LIST_COLUMNS)
+            ->where('status_id', 1)
             ->where('bahasa', $bahasaCode)
             ->where('id', '!=', $excludePostId)
             ->orderByDesc('id')
@@ -302,7 +325,13 @@ class PublicPortalService
 
         return $related->isNotEmpty()
             ? $related
-            : Post::with('kategori')->where('id', '!=', $excludePostId)->orderByDesc('id')->take($limit)->get();
+            : Post::with('kategori:id,nama_kategori')
+                ->select(self::LIST_COLUMNS)
+                ->where('status_id', 1)
+                ->where('id', '!=', $excludePostId)
+                ->orderByDesc('id')
+                ->take($limit)
+                ->get();
     }
 
     public function getPimpinanList(): Collection
@@ -340,7 +369,7 @@ class PublicPortalService
             ->get();
     }
 
-    public function getOrgChartImageUrl(): string
+    public function getOrgChartImageUrl(): ?string
     {
         $menu = \App\Models\Menu::find(54);
         $slugFromRoute = '';
@@ -353,19 +382,24 @@ class PublicPortalService
             ?? Post::where('url', 'struktur-organisasi-bapeten-114017')->orderByDesc('id')->first()
             ?? Post::whereRaw('LOWER(TRIM(judul)) = ?', ['struktur organisasi bapeten'])->orderByDesc('id')->first();
 
-        if ($post) {
-            if (is_string($post->konten) && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $post->konten, $match)) {
-                $src = html_entity_decode($match[1], ENT_QUOTES, 'UTF-8');
-                $src = preg_replace('#^https?://(?:127\.0\.0\.1|localhost)(?::\d+)?/uploads/#i', '/uploads/', $src) ?? $src;
-
-                return $src;
-            }
-
-            if (is_string($post->image_news) && $post->image_news !== '') {
-                return $post->image_news_url;
-            }
+        if (! $post) {
+            return null;
         }
 
-        return asset('assets/img/struktur-organisasi.jpeg');
+        if (is_string($post->konten) && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $post->konten, $match)) {
+            $src = html_entity_decode($match[1], ENT_QUOTES, 'UTF-8');
+
+            return preg_replace('#^https?://(?:127\.0\.0\.1|localhost)(?::\d+)?/uploads/#i', '/uploads/', $src) ?? $src;
+        }
+
+        if (is_string($post->image_news) && $post->image_news !== '') {
+            return $post->image_news_url;
+        }
+
+        if (is_string($post->thumbnail) && $post->thumbnail !== '') {
+            return $post->thumbnail_url;
+        }
+
+        return null;
     }
 }

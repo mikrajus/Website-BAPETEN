@@ -17,20 +17,6 @@ class ServiceCatalogContentService
     ) {}
 
     /**
-     * Statistik distribusi izin aktif per provinsi.
-     */
-    public function getLicenseStatsByProvince(): array
-    {
-        return [
-            ['province' => 'DKI Jakarta', 'label' => '3.845 Izin (20.8%)', 'width_class' => 'w-bar-88'],
-            ['province' => 'Jawa Barat', 'label' => '3.120 Izin (16.9%)', 'width_class' => 'w-bar-74'],
-            ['province' => 'Jawa Timur', 'label' => '2.690 Izin (14.6%)', 'width_class' => 'w-bar-64'],
-            ['province' => 'Jawa Tengah', 'label' => '2.115 Izin (11.5%)', 'width_class' => 'w-bar-52'],
-            ['province' => 'Banten, Sumatera Utara & Provinsi Lainnya', 'label' => '6.650 Izin (36.2%)', 'width_class' => 'w-bar-94'],
-        ];
-    }
-
-    /**
      * Mengambil seluruh data menu pada halaman Layanan Publik (/layanan-publik).
      */
     public function getLayananData(): array
@@ -383,54 +369,184 @@ class ServiceCatalogContentService
     }
 
     /**
-     * Daftar butir Syarat dan Kondisi penggunaan portal (/syarat-dan-kondisi).
+     * Mengambil data halaman Kontak Kami (/kontak-kami) langsung dari database
+     * (Menu Kontak Kami / Post #5586 url='kontak-kami') dan memetakan tabel HTML-nya ke kartu kontak.
      */
-    public function getTermsItems(): array
+    public function getKontakData(): array
     {
+        $menu = Menu::query()
+            ->where(function ($q) {
+                $q->where('route', 'like', '%kontak-kami%')
+                    ->orWhereRaw('LOWER(TRIM(name)) = ?', ['kontak kami']);
+            })
+            ->orderByDesc('is_active')
+            ->orderByDesc('id')
+            ->first();
+
+        $post = Post::query()
+            ->where(function ($q) use ($menu) {
+                $q->where('url', 'kontak-kami')
+                    ->orWhere('id', 5586);
+                if ($menu) {
+                    $q->orWhere('menu_id', $menu->id);
+                }
+            })
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->first();
+
+        $rawHtml = $post?->konten ?: ($menu?->content ?: '');
+        $contentHtml = $this->profileContent->normalizeContentHtml((string) $rawHtml);
+        $cards = $this->parseKontakCardsFromHtml($contentHtml);
+
         return [
-            ['title' => 'Penerimaan Ketentuan', 'desc' => 'Dengan mengakses dan menggunakan portal resmi Badan Pengawas Tenaga Nuklir (BAPETEN), pengguna dianggap telah membaca, memahami, dan menyetujui seluruh syarat dan kondisi yang berlaku pada situs ini.'],
-            ['title' => 'Hak Kekayaan Intelektual & Kutipan Informasi', 'desc' => 'Seluruh konten berupa teks berita, regulasi, panduan keselamatan, foto, dan publikasi resmi merupakan milik BAPETEN. Pengutipan diperbolehkan untuk tujuan edukasi dan informasi publik dengan wajib mencantumkan sumber resmi (bapeten.go.id).'],
-            ['title' => 'Keakuratan Informasi Regulasi', 'desc' => 'Apabila terdapat perbedaan penafsiran antara ringkasan informasi pada halaman web dengan naskah asli Peraturan Perundang-undangan / Peraturan BAPETEN, maka yang berlaku sah secara hukum adalah dokumen resmi yang tercatat dalam Lembaran Negara / JDIH BAPETEN.'],
-            ['title' => 'Keamanan Sistem & Larangan Penyalahgunaan', 'desc' => 'Pengguna dilarang melakukan tindakan peretasan, pemindaian kerentanan tanpa izin, modifikasi data, atau pengiriman trafik berbahaya yang dapat mengganggu ketersediaan layanan publik dan portal darurat nuklir BAPETEN.'],
-            ['title' => 'Tautan ke Situs Eksternal', 'desc' => 'Portal ini memuat tautan ke sistem layanan terintegrasi dan lembaga internasional (seperti IAEA, FNCA, SP4N LAPOR). BAPETEN tidak bertanggung jawab atas kebijakan privasi atau perubahan konten pada situs eksternal tersebut.'],
-            ['title' => 'Perlindungan Data Pengunjung', 'desc' => 'Pencatatan alamat IP dan statistik kunjungan halaman dilakukan semata-mata untuk peningkatan mutu layanan informasi publik dan audit keamanan informasi sesuai standar SPBE nasional.'],
-            ['title' => 'Perubahan Ketentuan & Hukum yang Berlaku', 'desc' => 'Syarat dan kondisi ini diatur berdasarkan Hukum Negara Kesatuan Republik Indonesia dan dapat diperbarui sewaktu-waktu sesuai perkembangan kebijakan pengelolaan informasi publik BAPETEN.'],
+            'id' => $post?->id,
+            'title' => $post?->judul ?: ($menu ? trim(strip_tags((string) $menu->name)) : 'Kontak Kami'),
+            'content_html' => $contentHtml,
+            'cards' => $cards,
         ];
     }
 
     /**
-     * Daftar kartu informasi kontak resmi BAPETEN (/kontak-kami).
+     * Mem-parsing tabel HTML dari Post #5586 (Kontak Kami) menjadi struktur kartu kontak (.k-card).
+     *
+     * @return array<int, array{icon: string, title: string, items: array<int, array{label: string, value: string, highlight?: bool}>}>
      */
-    public function getKontakCards(): array
+    private function parseKontakCardsFromHtml(string $html): array
     {
+        if (trim($html) === '' || ! str_contains(strtolower($html), '<tr')) {
+            return [];
+        }
+
+        $cards = [];
+        $currentCard = null;
+
+        if (! preg_match_all('/<tr\b[^>]*>(.*?)<\/tr>/isu', $html, $trMatches)) {
+            return [];
+        }
+
+        foreach ($trMatches[1] as $trInner) {
+            if (! preg_match_all('/<t[dh]\b[^>]*>(.*?)<\/t[dh]>/isu', $trInner, $tdMatches)) {
+                continue;
+            }
+
+            $cells = $tdMatches[1];
+            if (count($cells) === 1 && preg_match('/<strong>(.*?)<\/strong>/isu', $cells[0], $strongMatch)) {
+                $heading = $this->cleanHtmlCellText($strongMatch[1]);
+                if ($heading === '') {
+                    continue;
+                }
+
+                if ($currentCard !== null && ! empty($currentCard['items'])) {
+                    $cards[] = $currentCard;
+                }
+
+                $currentCard = [
+                    'icon' => $this->resolveKontakCardIcon($heading),
+                    'title' => $heading,
+                    'items' => [],
+                ];
+                continue;
+            }
+
+            if ($currentCard === null) {
+                continue;
+            }
+
+            if (count($cells) >= 2) {
+                $label = $this->cleanHtmlCellText($cells[0]);
+                $value = $this->normalizeObfuscatedContactText($this->cleanHtmlCellText($cells[1]));
+                if ($label !== '' || $value !== '') {
+                    $currentCard['items'][] = [
+                        'label' => $label,
+                        'value' => $value,
+                        'highlight' => str_contains(strtolower($label), 'kedaruratan') || str_contains(strtolower($value), '24 jam'),
+                    ];
+                }
+            } elseif (count($cells) === 1) {
+                $value = $this->normalizeObfuscatedContactText($this->cleanHtmlCellText($cells[0]));
+                if ($value !== '') {
+                    $currentCard['items'][] = [
+                        'label' => '',
+                        'value' => $value,
+                        'highlight' => str_contains(strtolower($value), '24 jam'),
+                    ];
+                }
+            }
+        }
+
+        if ($currentCard !== null && ! empty($currentCard['items'])) {
+            $cards[] = $currentCard;
+        }
+
+        return $cards;
+    }
+
+    private function cleanHtmlCellText(string $cellHtml): string
+    {
+        $withBreaks = preg_replace('/<\/p>|<br\s*\/?>/i', ' | ', $cellHtml) ?? $cellHtml;
+        $decoded = html_entity_decode(strip_tags($withBreaks), ENT_QUOTES, 'UTF-8');
+        $normalized = preg_replace('/\s+/u', ' ', $decoded) ?? $decoded;
+        $normalized = preg_replace('/(?:\s*\|\s*)+/', ' | ', $normalized) ?? $normalized;
+
+        return trim($normalized, " \t\n\r\0\x0B|");
+    }
+
+    private function normalizeObfuscatedContactText(string $text): string
+    {
+        return str_ireplace(['[at]', '[dot]'], ['@', '.'], $text);
+    }
+
+    private function resolveKontakCardIcon(string $heading): string
+    {
+        $lower = strtolower($heading);
+
+        return match (true) {
+            str_contains($lower, 'perizinan') => 'fa-id-card-o',
+            str_contains($lower, 'inspeksi') => 'fa-shield',
+            str_contains($lower, 'keteknikan') || str_contains($lower, 'kesiapsiagaan') => 'fa-exclamation-triangle',
+            str_contains($lower, 'pendidikan') || str_contains($lower, 'pelatihan') => 'fa-graduation-cap',
+            str_contains($lower, 'bendahara') => 'fa-credit-card',
+            str_contains($lower, 'kepegawaian') => 'fa-users',
+            str_contains($lower, 'hubungan masyarakat') || str_contains($lower, 'komunikasi') => 'fa-comments-o',
+            str_contains($lower, 'alamat') => 'fa-map-marker',
+            default => 'fa-building',
+        };
+    }
+
+    /**
+     * Mengambil data halaman Syarat dan Kondisi (/syarat-dan-kondisi) dari database jika tersedia.
+     */
+    public function getSyaratData(): array
+    {
+        $menu = Menu::query()
+            ->where(function ($q) {
+                $q->where('route', 'like', '%syarat%')
+                    ->orWhereRaw('LOWER(TRIM(name)) LIKE ?', ['%syarat%']);
+            })
+            ->orderByDesc('is_active')
+            ->orderByDesc('id')
+            ->first();
+
+        $post = Post::query()
+            ->where(function ($q) use ($menu) {
+                $q->where('url', 'syarat-dan-kondisi')
+                    ->orWhere('url', 'like', 'syarat-dan-kondisi-%');
+                if ($menu) {
+                    $q->orWhere('menu_id', $menu->id);
+                }
+            })
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->first();
+
+        $rawHtml = $post?->konten ?: ($menu?->content ?: '');
+        $contentHtml = $this->profileContent->normalizeContentHtml((string) $rawHtml);
+
         return [
-            [
-                'icon' => 'fa-building',
-                'title' => 'Kantor BAPETEN',
-                'items' => [
-                    ['label' => 'Gedung A (Kuningan)', 'value' => 'Jl. K.H. Abdul Rohim, Kuningan Barat, Mampang Prapatan, Jakarta Selatan 12710'],
-                    ['label' => 'Gedung B & C (Hayam Wuruk)', 'value' => 'Jl. Hayam Wuruk No. 2 - 4, Jakarta Pusat 10120'],
-                    ['label' => 'Telepon & Faksimile', 'value' => 'Telp: +(62)(21) 6385 8269-70 | Fax: +(62)(21) 6385 8275'],
-                ],
-            ],
-            [
-                'icon' => 'fa-id-card-o',
-                'title' => 'Loket Perizinan DPFRZR',
-                'items' => [
-                    ['label' => 'Lokasi Layanan Tatap Muka & Konsultasi', 'value' => 'Gedung C Lantai Dasar BAPETEN, Jl. Hayam Wuruk No. 2 - 4, Jakarta Pusat'],
-                    ['label' => 'Jam Pelayanan', 'value' => 'Senin – Kamis: 08.00 – 16.00 WIB | Jumat: 08.00 – 16.30 WIB'],
-                    ['label' => 'Helpdesk Perizinan B@LIS', 'value' => 'dpfrzr@bapeten.go.id | Call Center: (021) 6385 4879'],
-                ],
-            ],
-            [
-                'icon' => 'fa-comments-o',
-                'title' => 'Hubungan Masyarakat & PPID',
-                'items' => [
-                    ['label' => 'Biro Hukum, Kerja Sama, dan Komunikasi Publik (BHKK)', 'value' => 'Layanan Permohonan Informasi Publik (PPID) & Pengaduan Masyarakat'],
-                    ['label' => 'Email Resmi', 'value' => 'info@bapeten.go.id | kotaksaran@bapeten.go.id'],
-                    ['label' => 'Hotline Kedaruratan Nuklir 24 Jam', 'value' => '0811-1045-200', 'highlight' => true],
-                ],
-            ],
+            'id' => $post?->id,
+            'title' => $post?->judul ?: ($menu ? trim(strip_tags((string) $menu->name)) : 'Syarat dan Kondisi Penggunaan Portal Resmi BAPETEN'),
+            'content_html' => $contentHtml,
         ];
     }
 }

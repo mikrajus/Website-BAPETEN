@@ -12,8 +12,6 @@ class LogController extends Controller
 {
     public function index(Request $request)
     {
-        $this->seedLogFromExistingDbIfNeeded();
-
         $tab = $request->query('tab', 'backend');
         if (! in_array($tab, ['backend', 'frontend'], true)) {
             $tab = 'backend';

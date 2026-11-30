@@ -5,6 +5,7 @@ namespace App\Services\Portal;
 use App\Models\Menu;
 use App\Models\Post;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class HomeContentService
@@ -191,70 +192,74 @@ class HomeContentService
 
     private function fetchRssFeedItems(string $feedUrl, string $defaultSource): array
     {
-        try {
-            $ctx = stream_context_create([
-                'http' => [
-                    'timeout' => 4,
-                    'user_agent' => 'BAPETEN-Portal-RSS/1.0',
-                ],
-                'ssl' => [
-                    'verify_peer' => false,
-                    'verify_peer_name' => false,
-                ],
-            ]);
-            $xmlRaw = @file_get_contents($feedUrl, false, $ctx);
-            if (! is_string($xmlRaw) || trim($xmlRaw) === '') {
-                return [];
-            }
+        $cacheKey = 'portal.gpr_rss.' . md5($feedUrl . '|' . $defaultSource);
 
-            $xml = @simplexml_load_string($xmlRaw, 'SimpleXMLElement', LIBXML_NOCDATA);
-            if (! $xml) {
-                return [];
-            }
-
-            $entries = [];
-            if (isset($xml->channel->item)) {
-                foreach ($xml->channel->item as $item) {
-                    $entries[] = [
-                        'title' => trim((string) $item->title),
-                        'link' => trim((string) $item->link),
-                        'date' => trim((string) $item->pubDate),
-                    ];
+        return Cache::remember($cacheKey, 600, function () use ($feedUrl, $defaultSource): array {
+            try {
+                $ctx = stream_context_create([
+                    'http' => [
+                        'timeout' => 4,
+                        'user_agent' => 'BAPETEN-Portal-RSS/1.0',
+                    ],
+                    'ssl' => [
+                        'verify_peer' => false,
+                        'verify_peer_name' => false,
+                    ],
+                ]);
+                $xmlRaw = @file_get_contents($feedUrl, false, $ctx);
+                if (! is_string($xmlRaw) || trim($xmlRaw) === '') {
+                    return [];
                 }
-            } elseif (isset($xml->entry)) {
-                foreach ($xml->entry as $entry) {
-                    $link = '';
-                    if (isset($entry->link['href'])) {
-                        $link = trim((string) $entry->link['href']);
-                    } elseif (isset($entry->link)) {
-                        $link = trim((string) $entry->link);
+
+                $xml = @simplexml_load_string($xmlRaw, 'SimpleXMLElement', LIBXML_NOCDATA);
+                if (! $xml) {
+                    return [];
+                }
+
+                $entries = [];
+                if (isset($xml->channel->item)) {
+                    foreach ($xml->channel->item as $item) {
+                        $entries[] = [
+                            'title' => trim((string) $item->title),
+                            'link' => trim((string) $item->link),
+                            'date' => trim((string) $item->pubDate),
+                        ];
                     }
-                    $entries[] = [
-                        'title' => trim((string) $entry->title),
-                        'link' => $link,
-                        'date' => trim((string) ($entry->updated ?? $entry->published ?? '')),
+                } elseif (isset($xml->entry)) {
+                    foreach ($xml->entry as $entry) {
+                        $link = '';
+                        if (isset($entry->link['href'])) {
+                            $link = trim((string) $entry->link['href']);
+                        } elseif (isset($entry->link)) {
+                            $link = trim((string) $entry->link);
+                        }
+                        $entries[] = [
+                            'title' => trim((string) $entry->title),
+                            'link' => $link,
+                            'date' => trim((string) ($entry->updated ?? $entry->published ?? '')),
+                        ];
+                    }
+                }
+
+                $items = [];
+                foreach (array_slice($entries, 0, 5) as $entry) {
+                    if ($entry['title'] === '') {
+                        continue;
+                    }
+                    $dateLabel = $entry['date'] !== '' ? date('d M Y', strtotime($entry['date']) ?: time()) : '';
+                    $items[] = [
+                        'title' => $entry['title'],
+                        'url' => $entry['link'] !== '' ? $entry['link'] : '#',
+                        'external' => true,
+                        'meta' => $dateLabel !== '' ? ($defaultSource . ' • ' . $dateLabel) : $defaultSource,
                     ];
                 }
-            }
 
-            $items = [];
-            foreach (array_slice($entries, 0, 5) as $idx => $entry) {
-                if ($entry['title'] === '') {
-                    continue;
-                }
-                $dateLabel = $entry['date'] !== '' ? date('d M Y', strtotime($entry['date']) ?: time()) : '';
-                $items[] = [
-                    'title' => $entry['title'],
-                    'url' => $entry['link'] !== '' ? $entry['link'] : '#',
-                    'external' => true,
-                    'meta' => $dateLabel !== '' ? ($defaultSource . ' • ' . $dateLabel) : $defaultSource,
-                ];
+                return $items;
+            } catch (\Throwable $e) {
+                return [];
             }
-
-            return $items;
-        } catch (\Throwable $e) {
-            return [];
-        }
+        });
     }
 
     private function mapMenuToShortcutCard(Menu $m, int $index, bool $isEn): array

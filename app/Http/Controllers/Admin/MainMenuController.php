@@ -64,7 +64,9 @@ class MainMenuController extends Controller
         $data['updated_by'] = Auth::id();
 
         MainMenu::create($data);
-        app(\App\Services\Portal\HeaderNavigationService::class)->syncMainMenusToMenuParents();
+        $navService = app(\App\Services\Portal\HeaderNavigationService::class);
+        $navService->syncMainMenusToMenuParents();
+        $navService::clearCache();
 
         return redirect()->route('admin.main-menu.index')->with('success', 'Menu utama berhasil ditambahkan.');
     }
@@ -103,7 +105,9 @@ class MainMenuController extends Controller
         $data['updated_by'] = Auth::id();
 
         $mainMenu->update($data);
-        app(\App\Services\Portal\HeaderNavigationService::class)->syncMainMenusToMenuParents();
+        $navService = app(\App\Services\Portal\HeaderNavigationService::class);
+        $navService->syncMainMenusToMenuParents();
+        $navService::clearCache();
 
         return redirect()->route('admin.main-menu.index')->with('success', 'Menu utama berhasil diperbarui.');
     }
@@ -114,6 +118,7 @@ class MainMenuController extends Controller
 
         $this->deleteMedia('main_menu/'.$mainMenu->icon);
         $mainMenu->delete();
+        \App\Services\Portal\HeaderNavigationService::clearCache();
 
         return redirect()->route('admin.main-menu.index')->with('success', 'Menu utama berhasil dihapus.');
     }

@@ -73,6 +73,7 @@ class MenuController extends Controller
         }
 
         Menu::create($data);
+        HeaderNavigationService::clearCache();
 
         return redirect()->route('admin.menu.index')->with('success', 'Menu berhasil ditambahkan.');
     }
@@ -106,6 +107,7 @@ class MenuController extends Controller
         }
 
         $menu->update($data);
+        HeaderNavigationService::clearCache();
 
         return redirect()->route('admin.menu.index')->with('success', 'Menu berhasil diperbarui.');
     }
@@ -123,6 +125,7 @@ class MenuController extends Controller
         }
 
         $menu->delete();
+        HeaderNavigationService::clearCache();
 
         return redirect()->route('admin.menu.index')->with('success', 'Menu berhasil dihapus.');
     }

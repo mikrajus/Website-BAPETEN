@@ -17,11 +17,13 @@
     </div>
 
     <div id="orgViewVisual">
-        <div class="org-chart-wrap">
-            <img src="{{ $orgChartImageUrl }}"
-                 alt="Struktur Organisasi BAPETEN"
-                 class="org-chart-img">
-        </div>
+        @if(!empty($orgChartImageUrl))
+            <div class="org-chart-wrap">
+                <img src="{{ $orgChartImageUrl }}"
+                     alt="Struktur Organisasi BAPETEN"
+                     class="org-chart-img">
+            </div>
+        @endif
 
         @if($pimpinanList->isNotEmpty())
             <div class="pimpinan-section">

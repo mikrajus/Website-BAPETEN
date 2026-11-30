@@ -3,10 +3,12 @@
     <div class="content-card logo-outer-card">
         @if (! empty($profilData['arti_logo']['items']))
             <div class="logo-meaning-layout">
-                <div class="logo-showcase-card">
-                    <img src="{{ $profilData['arti_logo']['image_url'] ?? asset('assets/img/logo_bapeten.jpg') }}" alt="{{ $profilData['arti_logo']['title'] }}" class="logo-showcase-img">
-                    <div class="logo-showcase-caption">{{ strtoupper($profilData['arti_logo']['caption'] ?? $profilData['arti_logo']['title']) }}</div>
-                </div>
+                @if (! empty($profilData['arti_logo']['image_url']))
+                    <div class="logo-showcase-card">
+                        <img src="{{ $profilData['arti_logo']['image_url'] }}" alt="{{ $profilData['arti_logo']['title'] }}" class="logo-showcase-img">
+                        <div class="logo-showcase-caption">{{ strtoupper($profilData['arti_logo']['caption'] ?? $profilData['arti_logo']['title']) }}</div>
+                    </div>
+                @endif
 
                 <div class="logo-meaning-stack">
                     @foreach ($profilData['arti_logo']['items'] as $logo)

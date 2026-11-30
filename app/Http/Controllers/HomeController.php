@@ -93,7 +93,6 @@ class HomeController extends Controller
             'tab' => (string) $request->query('tab', 'perizinan'),
             'sub' => (string) $request->query('sub', 'frzr'),
             'layananData' => $this->catalogContent->getLayananData(),
-            'provinceStats' => $this->catalogContent->getLicenseStatsByProvince(),
         ]);
     }
 
@@ -159,7 +158,7 @@ class HomeController extends Controller
         $this->currentLocale($request);
 
         return view('public.syarat', [
-            'termsItems' => $this->catalogContent->getTermsItems(),
+            'syaratData' => $this->catalogContent->getSyaratData(),
         ]);
     }
 
@@ -168,7 +167,7 @@ class HomeController extends Controller
         $this->currentLocale($request);
 
         return view('public.kontak', [
-            'kontakCards' => $this->catalogContent->getKontakCards(),
+            'kontakData' => $this->catalogContent->getKontakData(),
         ]);
     }
 }

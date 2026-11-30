@@ -747,7 +747,7 @@ class ProfileContentService
         }
         $section['image_url'] = $section['thumbnail_url']
             ?: ($section['image_news_url']
-            ?: ($parsed['content_image_url'] ?: asset('assets/img/logo_bapeten.jpg')));
+            ?: ($parsed['content_image_url'] ?: null));
 
         return $section;
     }

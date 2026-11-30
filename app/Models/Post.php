@@ -106,20 +106,22 @@ class Post extends Model
 
     public function getFormattedDateAttribute(): string
     {
-        if (! $this->tgl_tayang) {
-            return '17 Maret 2026';
+        $raw = $this->tgl_tayang ?: $this->created_at;
+        if (! $raw) {
+            return '';
         }
 
-        return \Carbon\Carbon::parse($this->tgl_tayang)->translatedFormat('d F Y');
+        return \Carbon\Carbon::parse($raw)->translatedFormat('d F Y');
     }
 
     public function getShortDateAttribute(): string
     {
-        if (! $this->tgl_tayang) {
-            return '15 Mar 2026';
+        $raw = $this->tgl_tayang ?: $this->created_at;
+        if (! $raw) {
+            return '';
         }
 
-        return \Carbon\Carbon::parse($this->tgl_tayang)->translatedFormat('d M Y');
+        return \Carbon\Carbon::parse($raw)->translatedFormat('d M Y');
     }
 
     public function getExcerptAttribute(): string

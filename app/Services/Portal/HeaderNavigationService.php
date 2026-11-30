@@ -5,15 +5,46 @@ namespace App\Services\Portal;
 use App\Models\MainMenu;
 use App\Models\Menu;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class HeaderNavigationService
 {
+    private const CACHE_KEY_PREFIX = 'portal.header_menu_tree.';
+
+    private const CACHE_TTL_SECONDS = 300;
+
     /**
-     * Menggabungkan menu bawaan (hardcode PHP) dengan menu dinamis dari database
-     * (`main_menu` untuk Header Level 1, dan `menu` untuk Sub-menu Level 2 & Level 3).
+     * Menghapus cache navigasi header (dipanggil otomatis saat admin mengubah Menu / MainMenu).
+     */
+    public static function clearCache(): void
+    {
+        Cache::forget(self::CACHE_KEY_PREFIX . 'id');
+        Cache::forget(self::CACHE_KEY_PREFIX . 'en');
+    }
+
+    /**
+     * Mengambil pohon menu header (di-cache 5 menit) dan menandai status `active` sesuai URL request saat ini.
      */
     public function getHeaderMenu(string $locale = 'id'): array
+    {
+        $normLocale = $locale === 'en' ? 'en' : 'id';
+
+        $items = Cache::remember(
+            self::CACHE_KEY_PREFIX . $normLocale,
+            self::CACHE_TTL_SECONDS,
+            fn () => $this->buildHeaderMenuTree($normLocale)
+        );
+
+        foreach ($items as &$item) {
+            $item['active'] = $this->isMenuActive((string) ($item['key'] ?? ''), (string) ($item['url'] ?? '#'));
+        }
+        unset($item);
+
+        return $items;
+    }
+
+    private function buildHeaderMenuTree(string $locale = 'id'): array
     {
         $isEn = $locale === 'en';
 
