@@ -36,7 +36,11 @@ class PostStatusController extends Controller
     public function show(int $id)
     {
         $status = PostStatus::findOrFail($id);
-        $beritas = Post::with('kategori')->where('status_id', $id)->orderBy('id', 'desc')->get();
+        $beritas = Post::with('kategori:id,nama_kategori')
+            ->select(['id', 'judul', 'kategori_id', 'status_id', 'tgl_tayang', 'created_at'])
+            ->where('status_id', $id)
+            ->orderByDesc('id')
+            ->paginate(50);
 
         return view('admin.post-status.show', compact('status', 'beritas'));
     }

@@ -19,14 +19,14 @@
     @if(!empty($card['emergency']))
         <button type="button" class="srv-footer-link" onclick="openEmergencyModal()">
             <span>{{ $card['cta'] }}</span>
-            <i class="fa fa-arrow-circle-o-right"></i>
+            <i class="fa fa-arrow-circle-right"></i>
         </button>
     @else
         <a href="{{ $card['url'] }}"
            @if(!empty($card['external'])) target="_blank" rel="noopener" @endif
            class="srv-footer-link">
             <span>{{ $card['cta'] }}</span>
-            <i class="fa fa-arrow-circle-o-right"></i>
+            <i class="fa fa-arrow-circle-right"></i>
         </a>
     @endif
 </div>

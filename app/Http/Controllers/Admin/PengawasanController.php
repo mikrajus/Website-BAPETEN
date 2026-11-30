@@ -27,10 +27,14 @@ class PengawasanController extends Controller
             ->orderBy('id')
             ->get();
 
+        $counts = Pengawasan::query()
+            ->selectRaw("COUNT(*) as total, SUM(CASE WHEN is_active = '1' THEN 1 ELSE 0 END) as aktif, SUM(CASE WHEN is_active = '0' THEN 1 ELSE 0 END) as nonaktif")
+            ->first();
+
         $statistik = [
-            'aktif' => Pengawasan::where('is_active', '1')->count(),
-            'nonaktif' => Pengawasan::where('is_active', '0')->count(),
-            'total' => Pengawasan::count(),
+            'aktif' => (int) ($counts->aktif ?? 0),
+            'nonaktif' => (int) ($counts->nonaktif ?? 0),
+            'total' => (int) ($counts->total ?? 0),
         ];
 
         return view('admin.pengawasan.index', compact('pengawasans', 'status', 'statistik'));
@@ -46,8 +50,8 @@ class PengawasanController extends Controller
         $data = $this->validateRequest($request);
 
         $data['file'] = $request->input('file');
-        $data['is_upload'] = $request->has('is_upload') ? 1 : 0;
-        $data['is_active'] = $request->has('is_active') ? 1 : 0;
+        $data['is_upload'] = $request->boolean('is_upload') ? 1 : 0;
+        $data['is_active'] = $request->boolean('is_active') ? 1 : 0;
         $data['created_at'] = now();
         $data['updated_at'] = now();
         $data['created_by'] = Auth::id();
@@ -77,8 +81,8 @@ class PengawasanController extends Controller
             $data['file'] = $pengawasan->file;
         }
 
-        $data['is_upload'] = $request->has('is_upload') ? 1 : 0;
-        $data['is_active'] = $request->has('is_active') ? 1 : 0;
+        $data['is_upload'] = $request->boolean('is_upload') ? 1 : 0;
+        $data['is_active'] = $request->boolean('is_active') ? 1 : 0;
         $data['updated_at'] = now();
         $data['updated_by'] = Auth::id();
 

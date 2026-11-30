@@ -10,8 +10,8 @@
         <div class="lp-left-col">
             <div class="lp-white-card">
                 <div class="lp-card-head">
-                    <div class="lp-card-icon">
-                        <i class="fa fa-file-text-o"></i>
+                    <div class="lp-card-icon lp-card-icon-image">
+                        <img src="{{ asset('assets/img/perizinan.png') }}" alt="{{ $layananData['frzr']['title'] }}" class="lp-card-icon-img">
                     </div>
                     <div>
                         <h2 class="lp-card-title">{{ $layananData['frzr']['title'] }}</h2>

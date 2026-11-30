@@ -157,6 +157,19 @@
     flex-shrink: 0;
 }
 
+.lp-card-icon.lp-card-icon-image {
+    width: 34px;
+    height: 34px;
+    background: transparent;
+}
+
+.lp-card-icon-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
 .lp-card-title {
     font-size: 15.5px;
     font-weight: 800;
@@ -555,8 +568,78 @@
     margin: 0 0 24px;
 }
 
-.lp-perizinan-view.is-hidden {
+.lp-perizinan-view.is-hidden,
+.lp-penunjukan-sub-view.is-hidden {
     display: none !important;
+}
+
+/* Konten HTML dinamis dari database pada tab Layanan Publik */
+.lp-db-content {
+    font-size: 13px;
+    line-height: 1.68;
+    color: #1e293b;
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid #e5e7eb;
+    overflow-x: auto;
+}
+
+.lp-db-content p {
+    margin: 0 0 12px;
+    line-height: 1.68;
+}
+
+.lp-db-content p:last-child {
+    margin-bottom: 0;
+}
+
+.lp-db-content ol,
+.lp-db-content ul {
+    margin: 0 0 14px;
+    padding-left: 22px;
+}
+
+.lp-db-content li {
+    margin-bottom: 6px;
+    line-height: 1.62;
+}
+
+.lp-db-content a {
+    color: #0b467a;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.lp-db-content a:hover {
+    color: #082f54;
+}
+
+.lp-db-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 12.5px;
+    background: #ffffff;
+}
+
+.lp-db-content table th,
+.lp-db-content table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.lp-db-content table thead tr {
+    background: #eef4fa;
+    color: #0b467a;
+    font-weight: 700;
+}
+
+.lp-db-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
 }
 
 /* Responsif */

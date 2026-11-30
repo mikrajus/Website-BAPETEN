@@ -26,35 +26,39 @@ class PublicPortalService
     {
         try {
             $now = now();
-            $today = DB::table('log')
-                ->whereDate('created_at', $now->toDateString())
-                ->count();
-            $thisWeek = DB::table('log')
-                ->whereBetween('created_at', [$now->copy()->startOfWeek(), $now->copy()->endOfWeek()])
-                ->count();
-            $thisMonth = DB::table('log')
-                ->whereYear('created_at', $now->year)
-                ->whereMonth('created_at', $now->month)
-                ->count();
-            $thisYear = DB::table('log')
-                ->whereYear('created_at', $now->year)
-                ->count();
-            $total = DB::table('log')->count();
-        } catch (\Throwable $e) {
-            $today = 0;
-            $thisWeek = 0;
-            $thisMonth = 0;
-            $thisYear = 0;
-            $total = 0;
-        }
+            $todayStr = $now->toDateString();
+            $weekStart = $now->copy()->startOfWeek()->toDateTimeString();
+            $weekEnd = $now->copy()->endOfWeek()->toDateTimeString();
+            $year = (int) $now->year;
+            $month = (int) $now->month;
 
-        return [
-            'today' => $today,
-            'week' => $thisWeek,
-            'month' => $thisMonth,
-            'year' => $thisYear,
-            'total' => $total,
-        ];
+            $row = DB::table('log')
+                ->selectRaw(
+                    'COUNT(*) as total,
+                     SUM(CASE WHEN DATE(created_at) = ? THEN 1 ELSE 0 END) as today,
+                     SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as week,
+                     SUM(CASE WHEN YEAR(created_at) = ? AND MONTH(created_at) = ? THEN 1 ELSE 0 END) as month,
+                     SUM(CASE WHEN YEAR(created_at) = ? THEN 1 ELSE 0 END) as year',
+                    [$todayStr, $weekStart, $weekEnd, $year, $month, $year]
+                )
+                ->first();
+
+            return [
+                'today' => (int) ($row->today ?? 0),
+                'week' => (int) ($row->week ?? 0),
+                'month' => (int) ($row->month ?? 0),
+                'year' => (int) ($row->year ?? 0),
+                'total' => (int) ($row->total ?? 0),
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'today' => 0,
+                'week' => 0,
+                'month' => 0,
+                'year' => 0,
+                'total' => 0,
+            ];
+        }
     }
 
     public function getActiveSliders(?int $limit = null): Collection
@@ -74,6 +78,8 @@ class PublicPortalService
         $bahasaCode = $this->resolveBahasaCode($locale);
 
         $posts = Post::with('kategori')
+            ->where('status_id', 1)
+            ->where('kategori_id', 2)
             ->where('bahasa', $bahasaCode)
             ->orderByDesc('id')
             ->take($limit)
@@ -81,7 +87,31 @@ class PublicPortalService
 
         return $posts->isNotEmpty()
             ? $posts
-            : Post::with('kategori')->orderByDesc('id')->take($limit)->get();
+            : Post::with('kategori')->where('status_id', 1)->where('kategori_id', 2)->orderByDesc('id')->take($limit)->get();
+    }
+
+    public function getIconsepNews(string $locale, int $limit = 4): Collection
+    {
+        $bahasaCode = $this->resolveBahasaCode($locale);
+
+        $posts = Post::with('kategori')
+            ->where('status_id', 1)
+            ->where('kategori_id', 7)
+            ->where('bahasa', $bahasaCode)
+            ->orderByDesc('id')
+            ->take($limit)
+            ->get();
+
+        if ($posts->isEmpty()) {
+            $posts = Post::with('kategori')
+                ->where('status_id', 1)
+                ->where('kategori_id', 7)
+                ->orderByDesc('id')
+                ->take($limit)
+                ->get();
+        }
+
+        return $posts->isNotEmpty() ? $posts : $this->getLatestNews($locale, $limit);
     }
 
     public function getPressReleases(string $locale, Collection $fallbackPosts, int $limit = 4): Collection
@@ -89,14 +119,9 @@ class PublicPortalService
         $bahasaCode = $this->resolveBahasaCode($locale);
 
         $pressReleases = Post::with('kategori')
+            ->where('status_id', 1)
+            ->where('kategori_id', 8)
             ->where('bahasa', $bahasaCode)
-            ->where(function ($query) {
-                $query->where('kategori_id', 8)
-                    ->orWhere('judul', 'like', '%Siaran Pers%')
-                    ->orWhere('judul', 'like', '%Press%')
-                    ->orWhere('judul', 'like', '%Nuclear%')
-                    ->orWhere('judul', 'like', '%Gempa%');
-            })
             ->orderByDesc('id')
             ->take($limit)
             ->get();
@@ -106,17 +131,102 @@ class PublicPortalService
             : $fallbackPosts->take($limit);
     }
 
+    /**
+     * Mengambil daftar tab kategori pada halaman Publikasi (/publikasi) langsung dari
+     * sub-menu aktif di bawah Menu Publikasi (parent = 8) pada tabel `menu` dan `post_kategori`.
+     */
     public function getPublicationCategories(string $locale): array
     {
         $isEn = $locale === 'en';
 
-        return [
-            'berita' => ['label' => $isEn ? 'News' : 'Berita', 'id' => 1, 'url' => route('public.publikasi', ['kategori' => 'berita'])],
-            'siaran-pers' => ['label' => $isEn ? 'Press Release' : 'Siaran Pers', 'id' => 8, 'url' => route('public.publikasi', ['kategori' => 'siaran-pers'])],
-            'pengumuman' => ['label' => $isEn ? 'Announcements' : 'Pengumuman', 'id' => 5, 'url' => route('public.publikasi', ['kategori' => 'pengumuman'])],
-            'pojok-literasi' => ['label' => $isEn ? 'Literacy Corner' : 'Pojok Literasi', 'id' => 2, 'url' => route('public.publikasi', ['kategori' => 'pojok-literasi'])],
-            'pojok-pltn' => ['label' => $isEn ? 'NPP Supervision Corner' : 'Pojok Pengawasan PLTN', 'id' => 3, 'url' => route('public.publikasi', ['kategori' => 'pojok-pltn'])],
+        // Peta slug tab ke ID tabel `post_kategori` (pojok-literasi = null karena ditunda/dikosongkan dulu)
+        $slugToKategoriId = [
+            'berita' => 2,
+            'siaran-pers' => 8,
+            'pengumuman' => 5,
+            'pojok-literasi' => null,
+            'pojok-pltn' => 10,
         ];
+
+        $activeKategoriIds = \App\Models\PostKategori::query()
+            ->where('is_active', '1')
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->flip();
+
+        $pubMenus = \App\Models\Menu::query()
+            ->where('parent', 8)
+            ->where('type', '2')
+            ->where('is_active', 1)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
+
+        $categories = [];
+
+        foreach ($pubMenus as $menu) {
+            $slug = $this->detectPublicationSlugFromMenu($menu);
+            if ($slug === null || ! array_key_exists($slug, $slugToKategoriId)) {
+                continue;
+            }
+
+            $katId = $slugToKategoriId[$slug];
+            // Jika kategori terhubung ke post_kategori namun statusnya dinonaktifkan di /webgo/post-kategori, sembunyikan
+            if ($katId !== null && ! $activeKategoriIds->has($katId)) {
+                continue;
+            }
+
+            $rawLabel = trim(strip_tags((string) ($isEn && ! empty($menu->english_name) ? $menu->english_name : $menu->name)));
+            if ($rawLabel === '') {
+                continue;
+            }
+
+            $label = (! $isEn && strtolower($rawLabel) === 'press release')
+                ? 'Siaran Pers'
+                : $rawLabel;
+
+            $categories[$slug] = [
+                'label' => $label,
+                'id' => $katId,
+                'menu_id' => (int) $menu->id,
+                'url' => route('public.publikasi', ['kategori' => $slug]),
+            ];
+        }
+
+        return $categories;
+    }
+
+    private function detectPublicationSlugFromMenu(\App\Models\Menu $menu): ?string
+    {
+        $route = strtolower(trim((string) $menu->route));
+        $name = strtolower(trim(strip_tags((string) $menu->name)));
+
+        if (preg_match('/[?&]kategori=([a-z0-9_-]+)/i', $route, $m)) {
+            $param = strtolower($m[1]);
+            if ($param === '8') {
+                return 'siaran-pers';
+            }
+            if ($param === '5') {
+                return 'pengumuman';
+            }
+            if ($param === '2') {
+                return 'berita';
+            }
+            if ($param === '10') {
+                return 'pojok-pltn';
+            }
+
+            return $param;
+        }
+
+        return match (true) {
+            $name === 'berita' || $name === 'news' => 'berita',
+            str_contains($name, 'siaran pers') || str_contains($name, 'press release') => 'siaran-pers',
+            str_contains($name, 'pengumuman') || str_contains($name, 'announcement') => 'pengumuman',
+            str_contains($name, 'literasi') => 'pojok-literasi',
+            str_contains($name, 'pltn') => 'pojok-pltn',
+            default => null,
+        };
     }
 
     public function getPaginatedPublications(
@@ -126,24 +236,26 @@ class PublicPortalService
         int $perPage = 10
     ): LengthAwarePaginator {
         $bahasaCode = $this->resolveBahasaCode($locale);
+        $categories = $this->getPublicationCategories($locale);
+        $kategoriId = $categories[$kategoriSlug]['id'] ?? null;
 
         $query = Post::with('kategori')
+            ->where('status_id', 1)
             ->where('bahasa', $bahasaCode)
             ->orderByDesc('id');
+
+        // Murni berdasarkan kategori_id di tabel `post`. Jika kategori belum ditetapkan (misal Pojok Literasi), kosongkan hasil.
+        if ($kategoriId === null) {
+            $query->whereRaw('1 = 0');
+        } else {
+            $query->where('kategori_id', (int) $kategoriId);
+        }
 
         if ($searchQuery !== '') {
             $query->where(function ($sub) use ($searchQuery) {
                 $sub->where('judul', 'like', "%{$searchQuery}%")
                     ->orWhere('abstrak', 'like', "%{$searchQuery}%")
                     ->orWhere('konten', 'like', "%{$searchQuery}%");
-            });
-        } elseif ($kategoriSlug === 'siaran-pers' && $locale === 'id') {
-            $query->where(function ($sub) {
-                $sub->where('kategori_id', 8)->orWhere('judul', 'like', '%Siaran Pers%');
-            });
-        } elseif ($kategoriSlug === 'pengumuman' && $locale === 'id') {
-            $query->where(function ($sub) {
-                $sub->where('kategori_id', 5)->orWhere('judul', 'like', '%Pengumuman%');
             });
         }
 

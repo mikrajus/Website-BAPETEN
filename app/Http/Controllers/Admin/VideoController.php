@@ -39,10 +39,14 @@ class VideoController extends Controller
     public function show(int $id)
     {
         $video = Video::findOrFail($id);
+        $userIds = array_values(array_filter([$video->created_by, $video->updated_by]));
+        $usernames = ! empty($userIds)
+            ? User::whereIn('id', $userIds)->pluck('username', 'id')
+            : collect();
 
         $kait = [
-            'createdBy' => User::find($video->created_by)?->username ?? ($video->created_by ?: '-'),
-            'updatedBy' => User::find($video->updated_by)?->username ?? ($video->updated_by ?: '-'),
+            'createdBy' => $usernames[$video->created_by] ?? ($video->created_by ?: '-'),
+            'updatedBy' => $usernames[$video->updated_by] ?? ($video->updated_by ?: '-'),
         ];
 
         return view('admin.videos.show', compact('video') + $kait);

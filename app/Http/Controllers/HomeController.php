@@ -62,7 +62,6 @@ class HomeController extends Controller
             'serviceCards' => $this->homeContent->getServiceCards($locale),
             'strategic' => $this->homeContent->getStrategicInformation($locale, $siaranPersList, $beritaTerbaru),
             'shortcuts' => $this->homeContent->getShortcuts($locale),
-            'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }
 
@@ -83,7 +82,6 @@ class HomeController extends Controller
             'pimpinanList' => $this->portalService->getPimpinanList(),
             'unitKerjaList' => $this->portalService->getUnitKerjaList(),
             'orgChartImageUrl' => $this->portalService->getOrgChartImageUrl(),
-            'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }
 
@@ -96,7 +94,6 @@ class HomeController extends Controller
             'sub' => (string) $request->query('sub', 'frzr'),
             'layananData' => $this->catalogContent->getLayananData(),
             'provinceStats' => $this->catalogContent->getLicenseStatsByProvince(),
-            'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }
 
@@ -107,18 +104,23 @@ class HomeController extends Controller
 
         $kategoriSlug = (string) $request->query('kategori', 'berita');
         if (! isset($kategoriMap[$kategoriSlug])) {
-            $kategoriSlug = 'berita';
+            $kategoriSlug = (string) (array_key_first($kategoriMap) ?? 'berita');
         }
+
+        $activeKategori = $kategoriMap[$kategoriSlug] ?? [
+            'label' => $locale === 'en' ? 'Publications' : 'Publikasi',
+            'id' => null,
+            'url' => route('public.publikasi'),
+        ];
 
         $q = trim((string) $request->query('q', ''));
 
         return view('public.publikasi', [
             'kategoriSlug' => $kategoriSlug,
             'kategoriMap' => $kategoriMap,
-            'activeKategori' => $kategoriMap[$kategoriSlug],
+            'activeKategori' => $activeKategori,
             'q' => $q,
             'posts' => $this->portalService->getPaginatedPublications($locale, $kategoriSlug, $q, 10),
-            'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }
 
@@ -131,19 +133,24 @@ class HomeController extends Controller
         return view('public.berita-detail', [
             'post' => $post,
             'beritaLainnya' => $this->portalService->getRelatedPosts((int) $post->id, $locale, 4),
-            'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }
 
     public function iconsep(Request $request): ViewContract
     {
         $locale = $this->currentLocale($request);
+        $iconsepData = $this->catalogContent->getIconsepData();
+
+        $tab = (string) $request->query('tab', $iconsepData['default_tab'] ?? 'background');
+        if (! isset($iconsepData['tabs'][$tab])) {
+            $tab = (string) ($iconsepData['default_tab'] ?? array_key_first($iconsepData['tabs'] ?? []) ?? '');
+        }
 
         return view('public.iconsep', [
-            'tab' => (string) $request->query('tab', 'background'),
-            'iconsepData' => $this->catalogContent->getIconsepData(),
-            'beritaLainnya' => $this->portalService->getLatestNews($locale, 4),
-            'visitorStats' => $this->portalService->getVisitorStats(),
+            'tab' => $tab,
+            'sliders' => $this->portalService->getActiveSliders(),
+            'iconsepData' => $iconsepData,
+            'beritaLainnya' => $this->portalService->getIconsepNews($locale, 4),
         ]);
     }
 
@@ -153,7 +160,6 @@ class HomeController extends Controller
 
         return view('public.syarat', [
             'termsItems' => $this->catalogContent->getTermsItems(),
-            'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }
 
@@ -163,7 +169,6 @@ class HomeController extends Controller
 
         return view('public.kontak', [
             'kontakCards' => $this->catalogContent->getKontakCards(),
-            'visitorStats' => $this->portalService->getVisitorStats(),
         ]);
     }
 }

@@ -123,9 +123,12 @@ class PostKategoriController extends Controller
     public function toggle(int $id)
     {
         $kategori = PostKategori::findOrFail($id);
-        $kategori->update(['is_active' => (string) $kategori->is_active === '1' ? '0' : '1']);
+        $newState = (string) $kategori->is_active === '1' ? '0' : '1';
+        $kategori->update(['is_active' => $newState]);
 
-        return back()->with('success', 'Kategori "'.$kategori->nama_kategori.'" berhasil dinonaktifkan.');
+        $statusLabel = $newState === '1' ? 'diaktifkan' : 'dinonaktifkan';
+
+        return back()->with('success', 'Kategori "'.$kategori->nama_kategori.'" berhasil '.$statusLabel.'.');
     }
 
     public function destroy(int $id)

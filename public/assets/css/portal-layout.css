@@ -365,16 +365,19 @@ a {
 }
 
 .footer-zi-badge {
-    width: 44px;
+    width: 48px;
     height: 44px;
-    border-radius: 10px;
-    background: #0b3c69;
-    border: 1.25px solid #c8963e;
-    color: #eab308;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+}
+
+.footer-zi-badge-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
 }
 
 .footer-zi-text {

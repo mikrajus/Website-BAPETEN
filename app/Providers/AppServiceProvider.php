@@ -26,10 +26,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('public.partials.footer', function ($view) {
-            $locale = (string) session('public_locale', app()->getLocale() ?: 'id');
-            $gprData = app(HomeContentService::class)->getGprData($locale);
-            $visitorStats = app(\App\Services\PublicPortalService::class)->getVisitorStats();
-            $view->with('gprData', $gprData)->with('visitorStats', $visitorStats);
+            if (! array_key_exists('visitorStats', $view->getData())) {
+                $view->with('visitorStats', app(\App\Services\PublicPortalService::class)->getVisitorStats());
+            }
         });
     }
 }

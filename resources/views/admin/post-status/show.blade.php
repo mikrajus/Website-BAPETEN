@@ -12,9 +12,9 @@
 
         <section class="content">
 
-@if ($beritas->count() > 0)
+@if ($beritas->total() > 0)
     <div class="info-daftar">
-        Menampilkan {{ $beritas->count() }} berita berstatus &ldquo;{{ $status->nama_status }}&rdquo;
+        Menampilkan {{ $beritas->firstItem() }}&ndash;{{ $beritas->lastItem() }} dari {{ number_format($beritas->total()) }} berita berstatus &ldquo;{{ $status->nama_status }}&rdquo;
     </div>
 @endif
 
@@ -71,6 +71,15 @@
             </table>
         </div>
     </div>
+
+    @if ($beritas->lastPage() > 1)
+        <div class="box-footer clearfix small">
+            <div class="pull-right mt-n6">
+                {{ $beritas->links() }}
+            </div>
+            <span class="muted-12">Menampilkan {{ $beritas->firstItem() }}&ndash;{{ $beritas->lastItem() }} dari {{ number_format($beritas->total()) }} berita</span>
+        </div>
+    @endif
 </div>
         </section>
 @endsection

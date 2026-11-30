@@ -1,39 +1,107 @@
+{{-- Halaman I-CoNSEP (/i-consep) --}}
 @extends('layouts.public')
 
 @section('title', 'I-CoNSEP — BAPETEN')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/portal-profil.css') }}">
+@endpush
+
 @section('content')
-    <x-public.page-hero
-        badge="NUCLEAR SECURITY & EMERGENCY PREPAREDNESS"
-        title="I-CoNSEP (Indonesia Center on Nuclear Security and Emergency Preparedness)"
-        subtitle="Pusat Koordinasi Nasional Keamanan Nuklir dan Kesiapsiagaan Tanggap Darurat Ketenaganukliran Republik Indonesia."
-        section-class="iconsep-hero"
-        badge-class="iconsep-badge"
+    <x-public.breadcrumb
+        :items="[]"
+        current="I-Consep"
     />
 
-    <x-public.tab-bar
-        :tabs="$iconsepData['tabs']"
-        :active="$tab"
-        bar-class="ic-tabs-bar"
-        nav-class="ic-tabs-nav"
-        btn-class="ic-tab-btn"
-        js-handler="switchIcTab"
-    />
+    {{-- Banner Slider Dinamis dari tabel `slider` --}}
+    <section class="hero-slider ic-hero-slider" id="heroSlider">
+        @forelse($sliders as $s)
+            <div class="hero-slide hero-slide-dynamic {{ $loop->first ? 'active' : '' }}" data-bg="{{ $s->thumb_url }}"></div>
+        @empty
+            <div class="hero-slide active hero-slide-default"></div>
+        @endforelse
 
-    <section class="ic-body">
+        @if($sliders->count() > 1)
+            <button type="button" class="hero-arrow prev" onclick="moveSlide(-1)" aria-label="Previous Slide">
+                <i class="fa fa-chevron-left"></i>
+            </button>
+            <button type="button" class="hero-arrow next" onclick="moveSlide(1)" aria-label="Next Slide">
+                <i class="fa fa-chevron-right"></i>
+            </button>
+        @endif
+    </section>
+
+    <section class="ic-page-wrap">
         <div class="container">
-            <div class="ic-card">
-                @foreach($iconsepData['panes'] as $paneKey => $pane)
-                    <div class="ic-pane {{ $tab === $paneKey ? 'active' : '' }}" id="ic-{{ $paneKey }}">
-                        <h2>{{ $pane['title'] }}</h2>
-                        @foreach($pane['paragraphs'] as $paragraph)
-                            <p>{{ $paragraph }}</p>
+            @if(!empty($iconsepData['tabs']))
+                <div class="ic-pill-bar" role="tablist" aria-label="Sub-menu I-CoNSEP">
+                    @foreach($iconsepData['tabs'] as $tabKey => $tabItem)
+                        <button type="button"
+                                class="ic-tab-btn ic-pill-btn {{ $tab === $tabKey ? 'active' : '' }}"
+                                onclick="switchIcTab('{{ $tabKey }}', this)">
+                            {{ $tabItem['label'] }}
+                        </button>
+                    @endforeach
+                </div>
+            @endif
+
+            @foreach($iconsepData['panes'] as $paneKey => $pane)
+                <div class="ic-pane {{ $tab === $paneKey ? 'active' : '' }}" id="ic-{{ $paneKey }}">
+                    <div class="ic-meta-row">
+                        @if(!empty($pane['date']))
+                            <span class="ic-meta-date">
+                                <i class="fa fa-calendar" aria-hidden="true"></i>
+                                <span>{{ $pane['date'] }}</span>
+                            </span>
+                        @endif
+
+                        @if(!empty($pane['unit']))
+                            @if(!empty($pane['date']))
+                                <span class="ic-meta-sep">|</span>
+                            @endif
+                            <span class="ic-meta-unit">{{ $pane['unit'] }}</span>
+                        @endif
+
+                        @if(!empty($pane['date']) || !empty($pane['unit']))
+                            <span class="ic-meta-sep">|</span>
+                        @endif
+                        <span class="ic-meta-views">
+                            <i class="fa fa-eye" aria-hidden="true"></i>
+                            <span>{{ $pane['views'] }} {{ ($isEn ?? false) ? 'views' : 'dilihat' }}</span>
+                        </span>
+                    </div>
+
+                    @if(!empty($pane['content_html']))
+                        <div class="ic-content-card">
+                            <div class="ic-db-content">
+                                {!! $pane['content_html'] !!}
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            @endforeach
+
+            @if($beritaLainnya->isNotEmpty())
+                <div class="ic-related-section">
+                    <h2 class="ic-related-heading">{{ ($isEn ?? false) ? 'Other News' : 'Berita Lainnya' }}</h2>
+                    <div class="ic-related-grid">
+                        @foreach($beritaLainnya as $rel)
+                            <article class="ic-rel-card">
+                                <a href="{{ $rel->detail_url }}" class="ic-rel-thumb">
+                                    <img src="{{ $rel->thumbnail_url }}"
+                                         alt="{{ $rel->judul }}"
+                                         onerror="this.onerror=null;this.src='{{ asset('assets/img/default-news-thumb.svg') }}'">
+                                </a>
+                                <div class="ic-rel-body">
+                                    <h3 class="ic-rel-title">
+                                        <a href="{{ $rel->detail_url }}">{{ $rel->short_title }}</a>
+                                    </h3>
+                                </div>
+                            </article>
                         @endforeach
                     </div>
-                @endforeach
-            </div>
-
-            <x-public.related-posts :posts="$beritaLainnya" :show-all-link="false" />
+                </div>
+            @endif
         </div>
     </section>
 @endsection

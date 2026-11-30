@@ -153,6 +153,78 @@ class HeaderNavigationService
                 ]);
             }
         }
+
+        $this->syncPublikasiSubMenusToDb();
+    }
+
+    /**
+     * Memastikan 5 sub-menu kategori Publikasi (Berita, Siaran Pers, Pengumuman,
+     * Pojok Literasi, Pojok Pengawasan PLTN) terdaftar di tabel `menu` (parent = 8)
+     * sehingga dikelola sepenuhnya lewat database (/webgo/menu) tanpa hardcode.
+     */
+    public function syncPublikasiSubMenusToDb(): void
+    {
+        $pubParent = Menu::query()
+            ->where('type', '2')
+            ->where(function ($q) {
+                $q->where('id', 8)->orWhereRaw('LOWER(TRIM(name)) = ?', ['publikasi']);
+            })
+            ->first();
+
+        if (! $pubParent) {
+            return;
+        }
+
+        $parentId = (int) $pubParent->id;
+
+        // Perbarui #172 (Press Release) agar konsisten sebagai sub-menu Siaran Pers
+        $pressMenu = Menu::query()->find(172);
+        if ($pressMenu && (int) $pressMenu->parent === $parentId) {
+            if (strtolower(trim((string) $pressMenu->name)) === 'press release') {
+                $pressMenu->update([
+                    'name' => 'Siaran Pers',
+                    'english_name' => 'Press Releases',
+                    'route' => '/publikasi?kategori=siaran-pers',
+                    'order' => 2,
+                ]);
+            }
+        }
+
+        $defaults = [
+            ['name' => 'Berita', 'english_name' => 'News', 'route' => '/publikasi?kategori=berita', 'order' => 1],
+            ['name' => 'Siaran Pers', 'english_name' => 'Press Releases', 'route' => '/publikasi?kategori=siaran-pers', 'order' => 2],
+            ['name' => 'Pengumuman', 'english_name' => 'Announcements', 'route' => '/publikasi?kategori=pengumuman', 'order' => 3],
+            ['name' => 'Pojok Literasi', 'english_name' => 'Literacy Corner', 'route' => '/publikasi?kategori=pojok-literasi', 'order' => 4],
+            ['name' => 'Pojok Pengawasan PLTN', 'english_name' => 'NPP Supervision Corner', 'route' => '/publikasi?kategori=pojok-pltn', 'order' => 5],
+        ];
+
+        foreach ($defaults as $item) {
+            $exists = Menu::query()
+                ->where('parent', $parentId)
+                ->where('type', '2')
+                ->where(function ($q) use ($item) {
+                    $q->whereRaw('LOWER(TRIM(name)) = ?', [strtolower($item['name'])])
+                        ->orWhere('route', $item['route']);
+                })
+                ->exists();
+
+            if (! $exists) {
+                Menu::create([
+                    'name' => $item['name'],
+                    'english_name' => $item['english_name'],
+                    'content' => '',
+                    'parent' => $parentId,
+                    'route' => $item['route'],
+                    'order' => $item['order'],
+                    'data' => null,
+                    'type' => '2',
+                    'position' => 2,
+                    'is_active' => 1,
+                    'is_header' => 0,
+                    'kolom' => null,
+                ]);
+            }
+        }
     }
 
     /**
@@ -166,8 +238,12 @@ class HeaderNavigationService
         Collection $activeSubMenusByParent,
         Collection $childMainMenus
     ): array {
-        // 1. Ambil daftar sub-menu utama dari hardcode PHP
-        $subMenus = $this->getCoreSubMenus($key, $isEn, $activeSubMenusByParent);
+        // 1. Ambil daftar sub-menu utama dari hardcode PHP (hanya yang statusnya aktif di tabel `menu`)
+        $activeMenuIds = $activeSubMenusByParent->flatten(1)->pluck('id')->map(fn ($id) => (int) $id)->flip();
+        $subMenus = $this->filterActiveCoreSubMenus(
+            $this->getCoreSubMenus($key, $isEn, $activeSubMenusByParent),
+            $activeMenuIds
+        );
 
         $existingLabels = collect($subMenus)
             ->map(fn ($item) => strtolower(trim($item['label'])))
@@ -181,6 +257,9 @@ class HeaderNavigationService
         foreach ($matchingParentIds as $parentId) {
             foreach ($activeSubMenusByParent->get($parentId, collect()) as $sub) {
                 $rawNameId = trim(strip_tags((string) $sub->name));
+                if (strtolower($rawNameId) === 'press release') {
+                    $rawNameId = 'Siaran Pers';
+                }
                 $rawNameEn = trim(strip_tags((string) ($sub->english_name ?: $sub->name)));
                 $label = $isEn ? $rawNameEn : $rawNameId;
                 $normId = strtolower($rawNameId);
@@ -231,6 +310,30 @@ class HeaderNavigationService
         return $subMenus;
     }
 
+    private function filterActiveCoreSubMenus(array $items, Collection $activeMenuIds): array
+    {
+        $filtered = [];
+
+        foreach ($items as $item) {
+            $id = $item['id'] ?? null;
+            if (is_int($id) && ! $activeMenuIds->has($id)) {
+                continue;
+            }
+
+            if (! empty($item['children']) && is_array($item['children'])) {
+                $item['children'] = $this->filterActiveCoreSubMenus($item['children'], $activeMenuIds);
+            }
+
+            if ($id === 'core-tentang' && empty($item['children'])) {
+                continue;
+            }
+
+            $filtered[] = $item;
+        }
+
+        return $filtered;
+    }
+
     private function buildThirdLevelFromDb(
         int $menuId,
         bool $isEn,
@@ -251,7 +354,13 @@ class HeaderNavigationService
                 continue;
             }
 
-            $url = $this->resolveSubMenuUrl((string) $leaf->route, $rawNameId, $parentKey);
+            $url = match ($menuId) {
+                62 => route('public.layanan', ['tab' => 'penunjukan', 'sub' => 'menu-' . $leaf->id]),
+                63 => route('public.layanan', ['tab' => 'pekerja-radiasi', 'sub' => 'menu-' . $leaf->id]),
+                199 => route('public.layanan', ['tab' => 'petugas-ibn', 'sub' => 'menu-' . $leaf->id]),
+                201 => route('public.layanan', ['tab' => 'sertifikasi', 'sub' => 'menu-' . $leaf->id]),
+                default => $this->resolveSubMenuUrl((string) $leaf->route, $rawNameId, $parentKey),
+            };
             $items[] = [
                 'id' => $leaf->id,
                 'label' => $label,
@@ -278,16 +387,19 @@ class HeaderNavigationService
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(50, $isEn, $activeSubMenusByParent, 'profil', [
                         [
+                            'id' => 51,
                             'label' => $isEn ? 'History' : 'Sejarah',
                             'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'sejarah']),
                             'external' => false,
                         ],
                         [
+                            'id' => 53,
                             'label' => $isEn ? 'Vision & Mission' : 'Visi & Misi',
                             'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'visi-misi']),
                             'external' => false,
                         ],
                         [
+                            'id' => 52,
                             'label' => $isEn ? 'Duties & Functions' : 'Tugas & Fungsi',
                             'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'tugas-fungsi']),
                             'external' => false,
@@ -308,16 +420,19 @@ class HeaderNavigationService
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(55, $isEn, $activeSubMenusByParent, 'profil', [
                         [
+                            'id' => 216,
                             'label' => $isEn ? 'Main Secretariat' : 'Sekretariat Utama',
                             'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
                             'external' => false,
                         ],
                         [
+                            'id' => 217,
                             'label' => $isEn ? 'Deputy for Licensing and Inspection' : 'Kedeputian Perizinan dan Inspeksi',
                             'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
                             'external' => false,
                         ],
                         [
+                            'id' => 218,
                             'label' => $isEn ? 'Deputy for Nuclear Safety Assessment' : 'Kedeputian Pengkajian Keselamatan Nuklir',
                             'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
                             'external' => false,
@@ -411,43 +526,7 @@ class HeaderNavigationService
         }
 
         if ($key === 'publikasi') {
-            return [
-                [
-                    'id' => 'pub-berita',
-                    'label' => $isEn ? 'News' : 'Berita',
-                    'url' => route('public.publikasi', ['kategori' => 'berita']),
-                    'external' => false,
-                    'children' => [],
-                ],
-                [
-                    'id' => 'pub-pers',
-                    'label' => $isEn ? 'Press Releases' : 'Siaran Pers',
-                    'url' => route('public.publikasi', ['kategori' => 'siaran-pers']),
-                    'external' => false,
-                    'children' => [],
-                ],
-                [
-                    'id' => 'pub-pengumuman',
-                    'label' => $isEn ? 'Announcements' : 'Pengumuman',
-                    'url' => route('public.publikasi', ['kategori' => 'pengumuman']),
-                    'external' => false,
-                    'children' => [],
-                ],
-                [
-                    'id' => 'pub-literasi',
-                    'label' => $isEn ? 'Literacy Corner' : 'Pojok Literasi',
-                    'url' => route('public.publikasi', ['kategori' => 'pojok-literasi']),
-                    'external' => false,
-                    'children' => [],
-                ],
-                [
-                    'id' => 'pub-pltn',
-                    'label' => $isEn ? 'NPP Supervision Corner' : 'Pojok Pengawasan PLTN',
-                    'url' => route('public.publikasi', ['kategori' => 'pojok-pltn']),
-                    'external' => false,
-                    'children' => [],
-                ],
-            ];
+            return [];
         }
 
         return [];
@@ -480,12 +559,7 @@ class HeaderNavigationService
                 'sertifikasi pb/ta',
                 'sertifikasi',
             ],
-            'publikasi' => [
-                'press release',
-                'siaran pers',
-                'berita',
-                'pengumuman',
-            ],
+            'publikasi' => [],
             default => [],
         };
     }

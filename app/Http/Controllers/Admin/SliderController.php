@@ -28,8 +28,11 @@ class SliderController extends Controller
             ->orderBy('id')
             ->get();
 
-        $total = Slider::count();
-        $aktif = (int) Slider::where('is_active', '1')->count();
+        $counts = Slider::query()
+            ->selectRaw("COUNT(*) as total, SUM(CASE WHEN is_active = '1' THEN 1 ELSE 0 END) as aktif")
+            ->first();
+        $total = (int) ($counts->total ?? 0);
+        $aktif = (int) ($counts->aktif ?? 0);
 
         return view('admin.sliders.index', [
             'sliders' => $sliders,
@@ -81,10 +84,14 @@ class SliderController extends Controller
     public function show(int $id)
     {
         $slider = Slider::findOrFail($id);
+        $userIds = array_values(array_filter([$slider->created_by, $slider->updated_by]));
+        $usernames = ! empty($userIds)
+            ? User::whereIn('id', $userIds)->pluck('username', 'id')
+            : collect();
 
         $kait = [
-            'createdBy' => User::find($slider->created_by)?->username ?? ($slider->created_by ?: '-'),
-            'updatedBy' => User::find($slider->updated_by)?->username ?? ($slider->updated_by ?: '-'),
+            'createdBy' => $usernames[$slider->created_by] ?? ($slider->created_by ?: '-'),
+            'updatedBy' => $usernames[$slider->updated_by] ?? ($slider->updated_by ?: '-'),
         ];
 
         return view('admin.sliders.show', compact('slider') + $kait);

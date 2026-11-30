@@ -63,6 +63,8 @@ class MenuController extends Controller
     {
         $data = $this->validateRequest($request);
         $data['parent'] = $request->filled('parent') ? $data['parent'] : null;
+        $data['is_active'] = $request->boolean('is_active') ? 1 : 0;
+        $data['is_header'] = $request->boolean('is_header') ? 1 : 0;
 
         if ($request->hasFile('data')) {
             $data['data'] = basename($this->storeMediaUpload($request->file('data'), 'menu', 'menu_'));
@@ -93,6 +95,8 @@ class MenuController extends Controller
 
         $data = $this->validateRequest($request);
         $data['parent'] = $request->filled('parent') ? $data['parent'] : null;
+        $data['is_active'] = $request->boolean('is_active') ? 1 : 0;
+        $data['is_header'] = $request->boolean('is_header') ? 1 : 0;
 
         if ($request->hasFile('data')) {
             $this->deleteMedia('menu/'.$menu->data);

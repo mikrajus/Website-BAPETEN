@@ -2,6 +2,9 @@
 
 namespace App\Services\Portal;
 
+use App\Models\Menu;
+use App\Models\Post;
+
 /**
  * Mengelola katalog data konten untuk halaman Layanan Publik (/layanan-publik),
  * halaman I-CoNSEP (/i-consep), Syarat & Kondisi (/syarat-dan-kondisi), dan Kontak Kami (/kontak-kami).
@@ -9,7 +12,8 @@ namespace App\Services\Portal;
 class ServiceCatalogContentService
 {
     public function __construct(
-        private readonly LayananPerizinanInspeksiService $perizinanInspeksi
+        private readonly LayananPerizinanInspeksiService $perizinanInspeksi,
+        private readonly ProfileContentService $profileContent
     ) {}
 
     /**
@@ -38,12 +42,7 @@ class ServiceCatalogContentService
             'tahapan_balis' => $this->perizinanInspeksi->tahapanBalis(),
             'dasar_hukum' => $this->perizinanInspeksi->dasarHukum(),
             'inspeksi' => $this->perizinanInspeksi->inspeksi(),
-            'extra_panes' => [
-                'penunjukan' => $this->penunjukanPane(),
-                'pekerja-radiasi' => $this->pekerjaRadiasiPane(),
-                'petugas-ibn' => $this->petugasIbnPane(),
-                'sertifikasi' => $this->sertifikasiPane(),
-            ],
+            'extra_panes' => $this->buildAllExtraPanes(),
         ];
     }
 
@@ -63,109 +62,324 @@ class ServiceCatalogContentService
     }
 
     /**
-     * Konten menu Penunjukan Sertifikasi (LUK/LP).
+     * Konten menu Penunjukan Sertifikasi (#62), Pekerja Radiasi (#63),
+     * Petugas IBN (#199), dan Sertifikasi (#201) murni dari database dalam satu batch query.
      */
-    private function penunjukanPane(): array
+    private function buildAllExtraPanes(): array
     {
+        $parentConfig = [
+            'penunjukan' => ['id' => 62, 'include_parent_as_sub' => true],
+            'pekerja-radiasi' => ['id' => 63, 'include_parent_as_sub' => false],
+            'petugas-ibn' => ['id' => 199, 'include_parent_as_sub' => false],
+            'sertifikasi' => ['id' => 201, 'include_parent_as_sub' => false],
+        ];
+
+        $parentIds = array_column($parentConfig, 'id');
+
+        $menus = Menu::query()
+            ->where(function ($q) use ($parentIds) {
+                $q->whereIn('id', $parentIds)
+                    ->orWhere(function ($sub) use ($parentIds) {
+                        $sub->whereIn('parent', $parentIds)
+                            ->where('is_active', 1);
+                    });
+            })
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
+
+        $parentsById = $menus->whereIn('id', $parentIds)->keyBy('id');
+        $childrenByParent = $menus->whereIn('parent', $parentIds)->groupBy('parent');
+        $postsByMenuId = $this->resolvePostsForMenus($menus);
+
+        $panes = [];
+        foreach ($parentConfig as $paneKey => $cfg) {
+            $parentId = $cfg['id'];
+            $parentMenu = $parentsById->get($parentId);
+            $childMenus = $childrenByParent->get($parentId, collect());
+
+            $panes[$paneKey] = $this->formatDbMenuPane(
+                $parentMenu,
+                $childMenus,
+                $postsByMenuId,
+                $cfg['include_parent_as_sub']
+            );
+        }
+
+        return $panes;
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, Menu>  $childMenus
+     * @param  array<int, Post>  $postsByMenuId
+     */
+    private function formatDbMenuPane(
+        ?Menu $parentMenu,
+        $childMenus,
+        array $postsByMenuId,
+        bool $includeParentAsFirstSubIfHasPost
+    ): array {
+        $subItems = [];
+        $cards = [];
+
+        if ($parentMenu && (int) $parentMenu->is_active === 1) {
+            $parentPost = $postsByMenuId[$parentMenu->id] ?? null;
+            $parentRawHtml = $parentPost?->konten ?: ((string) $parentMenu->content);
+            $parentHtml = $this->profileContent->normalizeContentHtml($parentRawHtml);
+
+            if ($includeParentAsFirstSubIfHasPost || $parentHtml !== '') {
+                $parentKey = 'menu-' . $parentMenu->id;
+                $parentName = trim(strip_tags((string) $parentMenu->name));
+                $parentLabel = $parentPost?->judul ?: $parentName;
+
+                $subItems[$parentKey] = [
+                    'key' => $parentKey,
+                    'menu_id' => (int) $parentMenu->id,
+                    'post_id' => $parentPost?->id,
+                    'label' => $parentLabel,
+                    'title' => $parentPost?->judul ?: $parentLabel,
+                    'route' => (string) $parentMenu->route,
+                    'summary' => $parentHtml !== '' ? $this->extractSummaryFromHtml($parentHtml) : '',
+                    'content_html' => $parentHtml,
+                ];
+            }
+        }
+
+        foreach ($childMenus as $menu) {
+            $post = $postsByMenuId[$menu->id] ?? null;
+            $rawName = trim(strip_tags((string) $menu->name));
+            $label = $rawName;
+            $title = $post?->judul ?: $label;
+            $rawHtml = $post?->konten ?: ((string) $menu->content);
+            $contentHtml = $this->profileContent->normalizeContentHtml($rawHtml);
+            $key = 'menu-' . $menu->id;
+            $summary = $contentHtml !== '' ? $this->extractSummaryFromHtml($contentHtml) : '';
+
+            $subItems[$key] = [
+                'key' => $key,
+                'menu_id' => (int) $menu->id,
+                'post_id' => $post?->id,
+                'label' => $label,
+                'title' => $title,
+                'route' => (string) $menu->route,
+                'summary' => $summary,
+                'content_html' => $contentHtml,
+            ];
+
+            if ($summary !== '') {
+                $cards[] = [
+                    'key' => $key,
+                    'title' => $label,
+                    'desc' => $summary,
+                ];
+            }
+        }
+
+        $parentTitle = $parentMenu ? trim(strip_tags((string) $parentMenu->name)) : '';
+
         return [
-            'title' => 'Penunjukan Lembaga Uji & Lembaga Pelatihan',
-            'desc' => 'BAPETEN memberikan penunjukan resmi kepada lembaga independen yang memenuhi standar kompetensi untuk menyelenggarakan pengujian keselamatan radiasi dan pelatihan SDM ketenaganukliran:',
-            'cards' => [
-                ['title' => 'Lembaga Uji Kesesuaian (LUK)', 'desc' => 'Lembaga yang ditunjuk untuk menguji kesesuaian pesawat sinar-X radiologi diagnostik dan intervensional agar menghasilkan citra diagnostik optimal dengan dosis aman.'],
-                ['title' => 'Laboratorium Dosimetri & Kalibrasi', 'desc' => 'Lembaga evaluasi dosis eksterna pekerja radiasi (TLD/OSL) dan kalibrasi alat ukur radiasi serta keluaran sumber radioterapi.'],
-            ],
+            'title' => $parentTitle,
+            'desc' => '',
+            'default_sub' => array_key_first($subItems) ?? '',
+            'sub_items' => $subItems,
+            'cards' => $cards,
         ];
     }
 
     /**
-     * Konten menu Pekerja Radiasi (PPR/PKZR).
+     * Mengambil Post terkait untuk sekumpulan record Menu sekaligus (mencegah N+1 query).
+     *
+     * @param  \Illuminate\Support\Collection<int, Menu>  $menus
+     * @return array<int, Post>
      */
-    private function pekerjaRadiasiPane(): array
+    private function resolvePostsForMenus($menus): array
     {
-        return [
-            'title' => 'Sertifikasi Kompetensi Pekerja Radiasi (PPR)',
-            'desc' => 'Layanan ujian lisensi dan penerbitan Surat Izin Bekerja (SIB) bagi Petugas Proteksi Radiasi (PPR) bidang Medik (Tingkat 1 & 2), PPR Industri (Tingkat 1, 2, & 3), Ahli Rangkaian Radiografi (ARR), serta Operator Radiografi Industri (OR).',
-            'cards' => [
-                ['title' => 'PPR Bidang Kesehatan (Medik)', 'desc' => 'Wajib dimiliki oleh fasilitas Radioterapi, Kedokteran Nuklir, dan Radiologi Diagnostik/Intervensional untuk mengawasi program proteksi dan keselamatan radiasi di Rumah Sakit.'],
-                ['title' => 'PPR & Pekerja Radiasi Industri', 'desc' => 'Sertifikasi personel untuk kegiatan Uji Tak Rusak (NDT), Well Logging, Gauging, dan fasilitas iradiator kategori I–IV.'],
-            ],
-        ];
+        if ($menus->isEmpty()) {
+            return [];
+        }
+
+        $slugs = [];
+        $postIds = [];
+        $menuIds = [];
+        $routeLookupByMenu = [];
+
+        foreach ($menus as $menu) {
+            $menuIds[] = (int) $menu->id;
+            $extracted = $this->extractSlugOrIdFromMenuRoute((string) $menu->route);
+            if ($extracted !== null) {
+                $routeLookupByMenu[$menu->id] = $extracted;
+                if ($extracted['slug'] !== '') {
+                    $slugs[] = $extracted['slug'];
+                }
+                if ($extracted['id'] !== null) {
+                    $postIds[] = $extracted['id'];
+                }
+            }
+        }
+
+        $posts = Post::query()
+            ->where(function ($q) use ($slugs, $postIds, $menuIds) {
+                if (! empty($slugs)) {
+                    $q->orWhereIn('url', array_unique($slugs));
+                }
+                if (! empty($postIds)) {
+                    $q->orWhereIn('id', array_unique($postIds));
+                }
+                if (! empty($menuIds)) {
+                    $q->orWhereIn('menu_id', array_unique($menuIds));
+                }
+            })
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $postsBySlug = [];
+        $postsById = [];
+        $postsByMenu = [];
+
+        foreach ($posts as $post) {
+            $postsById[$post->id] = $post;
+            if (! empty($post->url) && ! isset($postsBySlug[$post->url])) {
+                $postsBySlug[$post->url] = $post;
+            }
+            if (! empty($post->menu_id) && ! isset($postsByMenu[$post->menu_id])) {
+                $postsByMenu[$post->menu_id] = $post;
+            }
+        }
+
+        $resolved = [];
+        foreach ($menus as $menu) {
+            $lookup = $routeLookupByMenu[$menu->id] ?? null;
+            if ($lookup !== null) {
+                if ($lookup['slug'] !== '' && isset($postsBySlug[$lookup['slug']])) {
+                    $resolved[$menu->id] = $postsBySlug[$lookup['slug']];
+                    continue;
+                }
+                if ($lookup['id'] !== null && isset($postsById[$lookup['id']])) {
+                    $resolved[$menu->id] = $postsById[$lookup['id']];
+                    continue;
+                }
+            }
+
+            if (isset($postsByMenu[$menu->id])) {
+                $resolved[$menu->id] = $postsByMenu[$menu->id];
+            }
+        }
+
+        return $resolved;
+    }
+
+    private function extractSlugOrIdFromMenuRoute(string $route): ?array
+    {
+        $trimmed = trim($route);
+        if ($trimmed === '' || $trimmed === '#') {
+            return null;
+        }
+
+        if (preg_match('#/berita/(\d+)/([^/?\#]+)#i', $trimmed, $m)) {
+            return [
+                'id' => (int) $m[1],
+                'slug' => trim($m[2]),
+            ];
+        }
+
+        if (preg_match('#/berita/([^/?\#]+)#i', $trimmed, $m)) {
+            $segment = trim($m[1]);
+
+            return [
+                'id' => is_numeric($segment) ? (int) $segment : null,
+                'slug' => $segment,
+            ];
+        }
+
+        return null;
+    }
+
+    private function extractSummaryFromHtml(string $html): string
+    {
+        if (preg_match_all('/<p\b[^>]*>(.*?)<\/p>/isu', $html, $matches)) {
+            foreach ($matches[1] as $pInner) {
+                $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($pInner), ENT_QUOTES, 'UTF-8')) ?? '');
+                if ($text === '' || mb_strlen($text) < 40) {
+                    continue;
+                }
+
+                return $text;
+            }
+        }
+
+        $fallback = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8')) ?? '');
+
+        return mb_strlen($fallback) > 220 ? (mb_substr($fallback, 0, 217) . '...') : $fallback;
     }
 
     /**
-     * Konten menu Petugas IBN.
-     */
-    private function petugasIbnPane(): array
-    {
-        return [
-            'title' => 'Sertifikasi Petugas Instalasi dan Bahan Nuklir (IBN)',
-            'desc' => 'Pengujian kompetensi teknis dan keselamatan bagi personel yang mengoperasikan serta memelihara reaktor nuklir dan fasilitas bahan nuklir guna menjamin budaya keselamatan tingkat tinggi.',
-            'cards' => [
-                ['title' => 'Operator & Supervisor Reaktor', 'desc' => 'Ujian tulis, ujian lisan, dan ujian praktik ruang kendali utama (Main Control Room) bagi calon Operator Reaktor (OR) dan Supervisor Reaktor (SR).'],
-                ['title' => 'Petugas Proteksi & Perawatan IBN', 'desc' => 'Sertifikasi bagi Petugas Proteksi Radiasi Instalasi Nuklir, Petugas Dosimetri, dan Teknisi Perawatan Mekanik/Instrumen Reaktor.'],
-            ],
-        ];
-    }
-
-    /**
-     * Konten menu Sertifikasi (Penguji & Ahli).
-     */
-    private function sertifikasiPane(): array
-    {
-        return [
-            'title' => 'Sertifikasi Zat Radioaktif, Bungkusan & Peralatan Radiasi',
-            'desc' => 'Penerbitan sertifikat standar mutu dan keselamatan terhadap zat radioaktif terbungkus, bungkusan pengangkut zat radioaktif (Tipe A dan Tipe B), serta peralatan pembangkit radiasi pengion sebelum diedarkan atau digunakan di Indonesia.',
-            'cards' => [],
-        ];
-    }
-
-    /**
-     * Data halaman I-CoNSEP (/i-consep).
+     * Data halaman I-CoNSEP (/i-consep) murni dari database (Menu parent = 61 dan Post terkait).
      */
     public function getIconsepData(): array
     {
+        $childMenus = Menu::query()
+            ->where('parent', 61)
+            ->where('is_active', 1)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
+
+        $postsByMenuId = $this->resolvePostsForMenus($childMenus);
+
+        $tabs = [];
+        $panes = [];
+
+        foreach ($childMenus as $menu) {
+            $post = $postsByMenuId[$menu->id] ?? null;
+            $label = trim(strip_tags((string) $menu->name));
+            $key = $this->resolveIconsepTabKey($label, (int) $menu->id);
+            $rawHtml = $post?->konten ?: ((string) $menu->content);
+            $contentHtml = $this->profileContent->normalizeContentHtml($rawHtml);
+
+            $rawDate = $post?->tgl_tayang ?: $post?->created_at;
+            $formattedDate = $rawDate
+                ? \Carbon\Carbon::parse($rawDate)->translatedFormat('d F Y')
+                : '';
+
+            $tabs[$key] = [
+                'key' => $key,
+                'menu_id' => (int) $menu->id,
+                'label' => $label,
+            ];
+
+            $panes[$key] = [
+                'key' => $key,
+                'menu_id' => (int) $menu->id,
+                'post_id' => $post?->id,
+                'label' => $label,
+                'title' => $post?->judul ?: $label,
+                'date' => $formattedDate,
+                'unit' => trim((string) ($post?->sumber ?? '')),
+                'views' => number_format((int) ($post?->lihat ?? 0)),
+                'content_html' => $contentHtml,
+            ];
+        }
+
         return [
-            'tabs' => [
-                'background' => ['label' => 'Background'],
-                'objectives' => ['label' => 'Objectives & Legals'],
-                'roles' => ['label' => 'Roles'],
-                'activities' => ['label' => 'Activities'],
-                'resources' => ['label' => 'Other Resources'],
-            ],
-            'panes' => [
-                'background' => [
-                    'title' => 'Background of I-CoNSEP',
-                    'paragraphs' => [
-                        'I-CoNSEP (Indonesia Center on Nuclear Security and Emergency Preparedness) merupakan inisiatif strategis nasional yang dikelola oleh BAPETEN untuk mengintegrasikan sistem pemantauan deteksi radiasi, keamanan bahan nuklir, serta kesiapsiagaan dan penanggulangan kedaruratan nuklir di seluruh wilayah Indonesia.',
-                        'Melalui jaringan Radiation Portal Monitor (RPM) di pelabuhan internasional dan stasiun pemantau radiasi lingkungan otomatis (RDMS), I-CoNSEP mendukung pencegahan lalu lintas ilegal bahan nuklir dan zat radioaktif serta memberikan peringatan dini secara real-time.',
-                    ],
-                ],
-                'objectives' => [
-                    'title' => 'Objectives & Legal Basis',
-                    'paragraphs' => [
-                        'Landasan hukum pembentukan dan pengoperasian I-CoNSEP mengacu pada Undang-Undang Nomor 10 Tahun 1997 tentang Ketenaganukliran, Peraturan Pemerintah Nomor 54 Tahun 2012 tentang Keselamatan dan Keamanan Instalasi Nuklir, serta Konvensi Internasional Perlindungan Fisik Bahan Nuklir (CPPNM).',
-                    ],
-                ],
-                'roles' => [
-                    'title' => 'Strategic Roles',
-                    'paragraphs' => [
-                        'Mengkoordinasikan respons cepat lintas kementerian/lembaga (BAPETEN, BRIN, Bea Cukai, Polri, TNI, BNPB, dan Kemenkes) dalam menangani insiden kedaruratan radiologi dan keamanan nuklir nasional.',
-                    ],
-                ],
-                'activities' => [
-                    'title' => 'Key Activities',
-                    'paragraphs' => [
-                        'Pelaksanaan latihan penanggulangan kedaruratan nuklir nasional, pemantauan 24/7 melalui ruang kendali NDSC (Nuclear Emergency Data Center), inspeksi keamanan sumber radioaktif kategori 1 dan 2, serta kerja sama pertukaran data ITRAP/ITDB dengan IAEA.',
-                    ],
-                ],
-                'resources' => [
-                    'title' => 'Other Resources & Publications',
-                    'paragraphs' => [
-                        'Dokumen panduan teknis kesiapsiagaan darurat radiologi, peta pemantauan dosis radiasi lingkungan Indonesia, dan direktori kontak darurat NDSC BAPETEN.',
-                    ],
-                ],
-            ],
+            'default_tab' => array_key_first($tabs) ?? '',
+            'tabs' => $tabs,
+            'panes' => $panes,
         ];
+    }
+
+    private function resolveIconsepTabKey(string $label, int $menuId): string
+    {
+        $lower = strtolower($label);
+
+        return match (true) {
+            str_contains($lower, 'background') => 'background',
+            str_contains($lower, 'objective') => 'objectives',
+            str_contains($lower, 'role') => 'roles',
+            str_contains($lower, 'activit') => 'activities',
+            str_contains($lower, 'resource') => 'resources',
+            default => 'menu-' . $menuId,
+        };
     }
 
     /**

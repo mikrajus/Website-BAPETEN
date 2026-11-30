@@ -126,8 +126,9 @@ class HomeContentService
     }
 
     /**
-     * 3. Artikel GPR: ditarik langsung dari tabel `menu` (type = 3 / RSS, #163 GPR Kominfo)
-     * yang menyimpan container `<div id="gpr-kominfo-widget-container"></div>` untuk widget resmi Kominfo.
+     * 3. Artikel GPR: membaca langsung kolom `route` dan `content` dari tabel `menu` (type = 3 / Tab RSS).
+     * - Jika `route` berisi link widget JS (seperti widget GPR Kominfo), memuat widget dari link DB tersebut.
+     * - Jika `route` berisi link RSS Feed XML, menarik dan mem-parsing daftar artikel dari link RSS tersebut.
      */
     public function getGprData(string $locale = 'id'): array
     {
@@ -140,20 +141,120 @@ class HomeContentService
             ->orderBy('id')
             ->first();
 
-        $headerTitle = $headerMenu
-            ? trim(strip_tags((string) ($isEn && ! empty($headerMenu->english_name) ? $headerMenu->english_name : $headerMenu->name)))
-            : 'GPR Kominfo';
+        if (! $headerMenu) {
+            return [
+                'id' => null,
+                'mode' => 'empty',
+                'header_title' => '',
+                'status_tag' => $isEn ? 'Latest' : 'Terkini',
+                'widget_html' => '',
+                'script_url' => '',
+                'items' => [],
+            ];
+        }
 
-        $widgetHtml = ($headerMenu && trim((string) $headerMenu->content) !== '')
-            ? (string) $headerMenu->content
-            : '<div id="gpr-kominfo-widget-container"></div>';
+        $headerTitle = trim(strip_tags((string) ($isEn && ! empty($headerMenu->english_name) ? $headerMenu->english_name : $headerMenu->name)));
+        $routeUrl = trim((string) $headerMenu->route);
+        $contentHtml = trim((string) $headerMenu->content);
+
+        // Apabila link pada kolom `route` adalah script widget JS (atau konten berisi container widget GPR)
+        if (str_ends_with(strtolower($routeUrl), '.js') || str_contains($contentHtml, 'gpr-kominfo-widget-container')) {
+            $hasInlineScript = stripos($contentHtml, '<script') !== false;
+
+            return [
+                'id' => $headerMenu->id,
+                'mode' => 'widget',
+                'header_title' => $headerTitle,
+                'status_tag' => $isEn ? 'Latest' : 'Terkini',
+                'widget_html' => $contentHtml !== '' ? $contentHtml : '<div id="gpr-kominfo-widget-container"></div>',
+                'script_url' => (! $hasInlineScript && $routeUrl !== '' && $routeUrl !== '#') ? $routeUrl : '',
+                'items' => [],
+            ];
+        }
+
+        // Apabila admin memasukkan link RSS Feed (XML) pada kolom `route` di menu RSS (type=3)
+        $items = [];
+        if ($routeUrl !== '' && $routeUrl !== '#' && (str_starts_with($routeUrl, 'http://') || str_starts_with($routeUrl, 'https://'))) {
+            $items = $this->fetchRssFeedItems($routeUrl, $headerTitle);
+        }
 
         return [
-            'id' => $headerMenu?->id,
+            'id' => $headerMenu->id,
+            'mode' => 'rss',
             'header_title' => $headerTitle,
-            'widget_html' => $widgetHtml,
-            'script_url' => 'https://widget.kominfo.go.id/gpr-widget-kominfo.min.js',
+            'status_tag' => $isEn ? 'Latest' : 'Terkini',
+            'widget_html' => $contentHtml,
+            'script_url' => '',
+            'items' => $items,
         ];
+    }
+
+    private function fetchRssFeedItems(string $feedUrl, string $defaultSource): array
+    {
+        try {
+            $ctx = stream_context_create([
+                'http' => [
+                    'timeout' => 4,
+                    'user_agent' => 'BAPETEN-Portal-RSS/1.0',
+                ],
+                'ssl' => [
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                ],
+            ]);
+            $xmlRaw = @file_get_contents($feedUrl, false, $ctx);
+            if (! is_string($xmlRaw) || trim($xmlRaw) === '') {
+                return [];
+            }
+
+            $xml = @simplexml_load_string($xmlRaw, 'SimpleXMLElement', LIBXML_NOCDATA);
+            if (! $xml) {
+                return [];
+            }
+
+            $entries = [];
+            if (isset($xml->channel->item)) {
+                foreach ($xml->channel->item as $item) {
+                    $entries[] = [
+                        'title' => trim((string) $item->title),
+                        'link' => trim((string) $item->link),
+                        'date' => trim((string) $item->pubDate),
+                    ];
+                }
+            } elseif (isset($xml->entry)) {
+                foreach ($xml->entry as $entry) {
+                    $link = '';
+                    if (isset($entry->link['href'])) {
+                        $link = trim((string) $entry->link['href']);
+                    } elseif (isset($entry->link)) {
+                        $link = trim((string) $entry->link);
+                    }
+                    $entries[] = [
+                        'title' => trim((string) $entry->title),
+                        'link' => $link,
+                        'date' => trim((string) ($entry->updated ?? $entry->published ?? '')),
+                    ];
+                }
+            }
+
+            $items = [];
+            foreach (array_slice($entries, 0, 5) as $idx => $entry) {
+                if ($entry['title'] === '') {
+                    continue;
+                }
+                $dateLabel = $entry['date'] !== '' ? date('d M Y', strtotime($entry['date']) ?: time()) : '';
+                $items[] = [
+                    'title' => $entry['title'],
+                    'url' => $entry['link'] !== '' ? $entry['link'] : '#',
+                    'external' => true,
+                    'meta' => $dateLabel !== '' ? ($defaultSource . ' • ' . $dateLabel) : $defaultSource,
+                ];
+            }
+
+            return $items;
+        } catch (\Throwable $e) {
+            return [];
+        }
     }
 
     private function mapMenuToShortcutCard(Menu $m, int $index, bool $isEn): array

@@ -10,8 +10,8 @@
         <div class="lp-left-col">
             <div class="lp-inspeksi-inner-card">
                 <div class="lp-card-head">
-                    <div class="lp-card-icon lp-card-icon-shield">
-                        <i class="fa fa-shield"></i>
+                    <div class="lp-card-icon lp-card-icon-image">
+                        <img src="{{ asset('assets/img/inpeksi-logo.png') }}" alt="{{ $layananData['inspeksi']['ibn']['title'] }}" class="lp-card-icon-img">
                     </div>
                     <div>
                         <h2 class="lp-card-title">{{ $layananData['inspeksi']['ibn']['title'] }}</h2>

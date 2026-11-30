@@ -40,10 +40,28 @@
 
                 <div class="shortcut-block">
                     <h3>{{ ($isEn ?? false) ? 'GPR Articles' : 'Artikel GPR' }}</h3>
-                    <div class="gpr-widget-wrap">
-                        {!! $shortcuts['gpr']['widget_html'] ?? '<div id="gpr-kominfo-widget-container"></div>' !!}
-                    </div>
-                    <script type="text/javascript" src="{{ $shortcuts['gpr']['script_url'] ?? 'https://widget.kominfo.go.id/gpr-widget-kominfo.min.js' }}" async></script>
+                    @if(($shortcuts['gpr']['mode'] ?? '') === 'widget')
+                        <div class="gpr-widget-wrap">
+                            {!! $shortcuts['gpr']['widget_html'] !!}
+                        </div>
+                        @if(!empty($shortcuts['gpr']['script_url']))
+                            <script type="text/javascript" src="{{ $shortcuts['gpr']['script_url'] }}" async></script>
+                        @endif
+                    @elseif(!empty($shortcuts['gpr']['items']))
+                        <div class="gpr-card gpr-home-card">
+                            <div class="gpr-list">
+                                @foreach($shortcuts['gpr']['items'] as $gprItem)
+                                    <a href="{{ $gprItem['url'] }}"
+                                       @if(!empty($gprItem['external'])) target="_blank" rel="noopener" @endif
+                                       class="gpr-item">
+                                        <div>
+                                            <div class="gpr-item-date">{{ $gprItem['meta'] }}</div>
+                                        </div>
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

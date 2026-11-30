@@ -136,6 +136,38 @@ function switchInspeksiSub(subName, btn) {
     toggleServiceSubView('#lpane-inspeksi', 'inspeksi-sub', subName, btn);
 }
 
+function switchPenunjukanSub(subKey, btn) {
+    switchDynamicLayananSub('lpane-penunjukan', 'penunjukan-sub-', subKey, btn);
+}
+
+function switchPekerjaRadiasiSub(subKey, btn) {
+    switchDynamicLayananSub('lpane-pekerja-radiasi', 'pekerja-radiasi-sub-', subKey, btn);
+}
+
+function switchPetugasIbnSub(subKey, btn) {
+    switchDynamicLayananSub('lpane-petugas-ibn', 'petugas-ibn-sub-', subKey, btn);
+}
+
+function switchSertifikasiSub(subKey, btn) {
+    switchDynamicLayananSub('lpane-sertifikasi', 'sertifikasi-sub-', subKey, btn);
+}
+
+function switchDynamicLayananSub(paneId, viewPrefix, subKey, btn) {
+    const pane = document.getElementById(paneId);
+    if (!pane) return;
+
+    pane.querySelectorAll('.lp-sub-pill').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.subKey === subKey);
+    });
+    if (btn && btn.classList.contains('lp-sub-pill')) {
+        btn.classList.add('active');
+    }
+
+    pane.querySelectorAll('.lp-penunjukan-sub-view').forEach(function (view) {
+        view.classList.toggle('is-hidden', view.id !== viewPrefix + subKey);
+    });
+}
+
 // Filter & pencarian struktur organisasi
 function setOrgDisplayMode(mode, btn) {
     document.querySelectorAll('.org-switch-btn').forEach(function (b) { b.classList.remove('active'); });
