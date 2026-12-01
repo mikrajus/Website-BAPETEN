@@ -25,48 +25,55 @@
                     <h3>{{ ($isEn ?? false) ? 'Press Release' : 'Siaran Pers' }}</h3>
                 </div>
                 <div class="sp-featured-wrap">
-                    <div class="sp-img-box">
-                        <img src="{{ $strategic['featured']['image'] }}"
-                             alt="{{ $strategic['featured']['title'] }}"
-                             onerror="this.onerror=null;this.src='{{ asset('assets/img/default-news.svg') }}'">
-                    </div>
-
-                    <div class="sp-card-body">
-                        <div class="sp-meta-row">
-                            <div class="sp-meta-left">
-                                <span class="sp-meta-date"><i class="fa fa-calendar"></i> {{ $strategic['featured']['date'] }}</span>
-                                <span class="sp-meta-sep">|</span>
-                                <span class="unit-name">{{ $strategic['featured']['unit'] }}</span>
-                            </div>
-                            <div class="sp-meta-views">
-                                | <i class="fa fa-eye"></i> {{ $strategic['featured']['views'] }}
-                            </div>
+                    @if(!empty($strategic['featured']))
+                        <div class="sp-img-box">
+                            <img src="{{ $strategic['featured']['image'] }}"
+                                 alt="{{ $strategic['featured']['title'] }}"
+                                 onerror="this.onerror=null;this.src='{{ asset('assets/img/default-news.svg') }}'">
                         </div>
 
-                        <h3 class="sp-title" id="featuredSpeechTitle">
-                            <a href="{{ $strategic['featured']['url'] }}">
-                                {{ $strategic['featured']['title'] }}
-                            </a>
-                        </h3>
-
-                        <p class="sp-desc" id="featuredSpeechDesc">
-                            {{ $strategic['featured']['description'] }}
-                        </p>
-
-                        <div class="sp-actions-row">
-                            <div class="sp-btns-left">
-                                <button type="button" class="btn-sp-gold" onclick="speakFeatured()">
-                                    <i class="fa fa-volume-up"></i> {{ ($isEn ?? false) ? 'Listen' : 'Dengarkan' }}
-                                </button>
-                                <button type="button" class="btn-sp-gold" onclick="shareArticle('{{ $strategic['featured']['url'] }}')">
-                                    <i class="fa fa-share-alt"></i> {{ ($isEn ?? false) ? 'Share' : 'Bagikan' }}
-                                </button>
+                        <div class="sp-card-body">
+                            <div class="sp-meta-row">
+                                <div class="sp-meta-left">
+                                    <span class="sp-meta-date"><i class="fa fa-calendar"></i> {{ $strategic['featured']['date'] }}</span>
+                                    <span class="sp-meta-sep">|</span>
+                                    <span class="unit-name">{{ $strategic['featured']['unit'] }}</span>
+                                </div>
+                                <div class="sp-meta-views">
+                                    | <i class="fa fa-eye"></i> {{ $strategic['featured']['views'] }}
+                                </div>
                             </div>
-                            <a href="{{ $strategic['featured']['url'] }}" class="sp-readmore">
-                                {{ ($isEn ?? false) ? 'Read More' : 'Baca Selengkapnya' }} <i class="fa fa-arrow-circle-right"></i>
-                            </a>
+
+                            <h3 class="sp-title" id="featuredSpeechTitle">
+                                <a href="{{ $strategic['featured']['url'] }}">
+                                    {{ $strategic['featured']['title'] }}
+                                </a>
+                            </h3>
+
+                            <p class="sp-desc" id="featuredSpeechDesc">
+                                {{ $strategic['featured']['description'] }}
+                            </p>
+
+                            <div class="sp-actions-row">
+                                <div class="sp-btns-left">
+                                    <button type="button" class="btn-sp-gold" onclick="speakFeatured(this)" aria-pressed="false">
+                                        <i class="fa fa-volume-up" aria-hidden="true"></i> {{ ($isEn ?? false) ? 'Listen' : 'Dengarkan' }}
+                                    </button>
+                                    <button type="button" class="btn-sp-gold" onclick="shareArticle('{{ $strategic['featured']['url'] }}')">
+                                        <i class="fa fa-share-alt"></i> {{ ($isEn ?? false) ? 'Share' : 'Bagikan' }}
+                                    </button>
+                                </div>
+                                <a href="{{ $strategic['featured']['url'] }}" class="sp-readmore">
+                                    {{ ($isEn ?? false) ? 'Read More' : 'Baca Selengkapnya' }} <i class="fa fa-arrow-circle-right"></i>
+                                </a>
+                            </div>
                         </div>
-                    </div>
+                    @else
+                        <div class="sp-empty-state">
+                            <i class="fa fa-bullhorn" aria-hidden="true"></i>
+                            <p>{{ ($isEn ?? false) ? 'No press releases have been published yet.' : 'Belum ada siaran pers yang dipublikasikan.' }}</p>
+                        </div>
+                    @endif
                 </div>
                 <div class="sp-bottom-index-wrap">
                     <a href="{{ route('public.publikasi', ['kategori' => 'siaran-pers']) }}" class="btn-indeks-lengkap">

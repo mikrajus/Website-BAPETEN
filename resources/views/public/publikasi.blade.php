@@ -27,11 +27,34 @@
                 </p>
             </div>
 
+            @php
+                $pubPills = ! empty($pillItems) ? $pillItems : collect($kategoriMap)->map(fn ($item, $slugKey) => [
+                    'key' => $slugKey,
+                    'label' => $item['label'],
+                    'url' => $item['url'],
+                    'external' => false,
+                    'is_pane' => true,
+                    'children' => [],
+                ])->values()->all();
+            @endphp
+
             <div class="pub-tabbar-box" role="tablist" aria-label="Kategori Publikasi">
-                @foreach($kategoriMap as $slugKey => $katItem)
-                    <a href="{{ $katItem['url'] }}"
-                       class="pub-tab-pill {{ $kategoriSlug === $slugKey ? 'active' : '' }}">
-                        {{ $katItem['label'] }}
+                @foreach($pubPills as $pillItem)
+                    @php
+                        $isActivePill = ! empty($pillItem['is_pane']) && $kategoriSlug === $pillItem['key'];
+                        $pillUrl = ($pillItem['url'] ?? '#') !== '#'
+                            ? $pillItem['url']
+                            : ($pillItem['children'][0]['url'] ?? '#');
+                        $isExternal = ! empty($pillItem['external'])
+                            || (($pillItem['url'] ?? '#') === '#' && ! empty($pillItem['children'][0]['external']));
+                    @endphp
+                    <a href="{{ $pillUrl }}"
+                       class="pub-tab-pill {{ $isActivePill ? 'active' : '' }}"
+                       @if($isExternal) target="_blank" rel="noopener" @endif>
+                        <span>{{ $pillItem['label'] }}</span>
+                        @if($isExternal)
+                            <i class="fa fa-external-link pub-tab-ext-icon" aria-hidden="true"></i>
+                        @endif
                     </a>
                 @endforeach
             </div>

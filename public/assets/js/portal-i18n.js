@@ -1,24 +1,3 @@
-// Konfigurasi default TTS untuk Widget Aksesbilitas v2.1.2 (agar aman tanpa API key eksternal)
-var api_key_google_cloud = window.api_key_google_cloud || null;
-
-if (typeof window.responsiveVoice === 'undefined') {
-    window.responsiveVoice = {
-        voiceSupport: function () {
-            return 'speechSynthesis' in window;
-        },
-        speak: function (text) {
-            if (!('speechSynthesis' in window) || !text) return;
-            window.speechSynthesis.cancel();
-            var u = new SpeechSynthesisUtterance(String(text));
-            u.lang = document.body?.dataset?.locale === 'en' ? 'en-US' : 'id-ID';
-            window.speechSynthesis.speak(u);
-        },
-        cancel: function () {
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        }
-    };
-}
-
 const BAPETEN_EN_DICT = {
     'PROFIL INSTITUSI': 'INSTITUTIONAL PROFILE',
     'Profil Resmi Badan Pengawas Tenaga Nuklir (BAPETEN)': 'Official Profile of the Nuclear Energy Regulatory Agency (BAPETEN)',
@@ -26,7 +5,7 @@ const BAPETEN_EN_DICT = {
     'Tentang BAPETEN': 'About BAPETEN',
     'Struktur Organisasi': 'Organizational Structure',
     'Ruang Lingkup': 'Scope of Supervision',
-    'Arti Logo': 'Logo Meaning',
+    'Arti Logo': 'Emblem Meaning',
     'Program Prioritas': 'Priority Programs',
     'Sejarah': 'History',
     'Visi Misi': 'Vision & Mission',
@@ -100,8 +79,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const ph = inp.getAttribute('placeholder');
         if (ph && ph.startsWith('Cari dalam')) {
             inp.setAttribute('placeholder', ph.replace('Cari dalam', 'Search in'));
-        } else if (ph === 'Cari Unit Kerja') {
-            inp.setAttribute('placeholder', 'Search Organizational Unit');
+        } else if (ph === 'Cari') {
+            inp.setAttribute('placeholder', 'Search');
         }
     });
 });

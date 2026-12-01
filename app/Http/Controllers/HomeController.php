@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Portal\HeaderNavigationService;
 use App\Services\Portal\HomeContentService;
 use App\Services\Portal\ProfileContentService;
 use App\Services\Portal\ServiceCatalogContentService;
@@ -18,7 +19,8 @@ class HomeController extends Controller
         private readonly PublicPortalService $portalService,
         private readonly HomeContentService $homeContent,
         private readonly ProfileContentService $profileContent,
-        private readonly ServiceCatalogContentService $catalogContent
+        private readonly ServiceCatalogContentService $catalogContent,
+        private readonly HeaderNavigationService $headerNav
     ) {}
 
     private function currentLocale(Request $request): string
@@ -55,7 +57,7 @@ class HomeController extends Controller
 
         $sliders = $this->portalService->getActiveSliders();
         $beritaTerbaru = $this->portalService->getLatestNews($locale, 8);
-        $siaranPersList = $this->portalService->getPressReleases($locale, $beritaTerbaru, 4);
+        $siaranPersList = $this->portalService->getPressReleases($locale, 4);
 
         return view('home', [
             'sliders' => $sliders,
@@ -67,7 +69,7 @@ class HomeController extends Controller
 
     public function profil(Request $request): ViewContract
     {
-        $this->currentLocale($request);
+        $locale = $this->currentLocale($request);
         $profilData = $this->profileContent->getProfilData();
 
         $tab = (string) $request->query('tab', 'tentang');
@@ -75,10 +77,18 @@ class HomeController extends Controller
             $tab = 'tentang';
         }
 
+        $pillItems = $this->headerNav->getPagePillItems(
+            'profil',
+            $locale,
+            'tab',
+            array_keys($profilData['tabs'])
+        );
+
         return view('public.profil', [
             'tab' => $tab,
             'sub' => (string) $request->query('sub', 'sejarah'),
             'profilData' => $profilData,
+            'pillItems' => $pillItems,
             'pimpinanList' => $this->portalService->getPimpinanList(),
             'unitKerjaList' => $this->portalService->getUnitKerjaList(),
             'orgChartImageUrl' => $this->portalService->getOrgChartImageUrl(),
@@ -87,12 +97,25 @@ class HomeController extends Controller
 
     public function layanan(Request $request): ViewContract
     {
-        $this->currentLocale($request);
+        $locale = $this->currentLocale($request);
+        $layananData = $this->catalogContent->getLayananData();
+        $tab = (string) $request->query('tab', 'perizinan');
+        if (! isset($layananData['tabs'][$tab])) {
+            $tab = 'perizinan';
+        }
+
+        $pillItems = $this->headerNav->getPagePillItems(
+            'layanan',
+            $locale,
+            'tab',
+            array_keys($layananData['tabs'])
+        );
 
         return view('public.layanan', [
-            'tab' => (string) $request->query('tab', 'perizinan'),
+            'tab' => $tab,
             'sub' => (string) $request->query('sub', 'frzr'),
-            'layananData' => $this->catalogContent->getLayananData(),
+            'layananData' => $layananData,
+            'pillItems' => $pillItems,
         ]);
     }
 
@@ -112,11 +135,19 @@ class HomeController extends Controller
             'url' => route('public.publikasi'),
         ];
 
+        $pillItems = $this->headerNav->getPagePillItems(
+            'publikasi',
+            $locale,
+            'kategori',
+            array_keys($kategoriMap)
+        );
+
         $q = trim((string) $request->query('q', ''));
 
         return view('public.publikasi', [
             'kategoriSlug' => $kategoriSlug,
             'kategoriMap' => $kategoriMap,
+            'pillItems' => $pillItems,
             'activeKategori' => $activeKategori,
             'q' => $q,
             'posts' => $this->portalService->getPaginatedPublications($locale, $kategoriSlug, $q, 10),

@@ -87,10 +87,10 @@
                                 <label class="control-label">Tipe</label>
                                 <div class="checkbox">
                                     <label>
-                                        <input type="radio" name="tipe" value="1" id="tipe-1" checked onchange="toggleTipeFile()"> Gambar
+                                        <input type="radio" name="tipe" value="1" id="tipe-1" {{ (string) old('tipe', '1') === '1' ? 'checked' : '' }} onchange="toggleTipeFile()"> Gambar
                                     </label>
                                     <label class="ml-20">
-                                        <input type="radio" name="tipe" value="2" id="tipe-2" onchange="toggleTipeFile()"> Video
+                                        <input type="radio" name="tipe" value="2" id="tipe-2" {{ (string) old('tipe', '1') === '2' ? 'checked' : '' }} onchange="toggleTipeFile()"> Video
                                     </label>
                                 </div>
                             </div>

@@ -81,7 +81,7 @@ class HomeContentService
     public function getStrategicInformation(string $locale, Collection $siaranPersList, Collection $beritaTerbaru): array
     {
         $isEn = $locale === 'en';
-        $featuredPost = $siaranPersList->first() ?? $beritaTerbaru->first();
+        $featuredPost = $siaranPersList->first();
 
         return [
             'featured' => $this->buildFeaturedRelease($isEn, $featuredPost),
@@ -350,20 +350,10 @@ class HomeContentService
         return str_starts_with($url, 'http://') || str_starts_with($url, 'https://');
     }
 
-    private function buildFeaturedRelease(bool $isEn, ?object $featuredPost): array
+    private function buildFeaturedRelease(bool $isEn, ?object $featuredPost): ?array
     {
         if (! $featuredPost) {
-            return [
-                'badge_category' => $isEn ? 'Press Release' : 'Siaran Pers',
-                'badge_number' => '-',
-                'date' => '-',
-                'unit' => $isEn ? 'Bureau of Legal Affairs, Cooperation, and Public Communication' : 'Biro Hukum, Kerja Sama, dan Komunikasi Publik',
-                'views' => $isEn ? '0 views' : '0 dilihat',
-                'title' => $isEn ? 'No press release available' : 'Belum ada siaran pers tersedia',
-                'description' => $isEn ? 'Press release content will appear here once published.' : 'Konten siaran pers akan tampil di sini setelah dipublikasikan.',
-                'image' => asset('assets/img/default-news.svg'),
-                'url' => route('public.publikasi', ['kategori' => 'siaran-pers']),
-            ];
+            return null;
         }
 
         return [
@@ -384,13 +374,10 @@ class HomeContentService
         return $beritaTerbaru
             ->take(3)
             ->map(function (object $dbPost) use ($isEn): array {
-                $rawText = trim(strip_tags((string) ($dbPost->konten ?: $dbPost->abstrak ?: '')));
-                $minutes = max(1, (int) ceil(str_word_count($rawText) / 200));
-
                 return [
+                    'id' => (int) $dbPost->id,
                     'title' => Str::limit((string) $dbPost->judul, 85),
                     'excerpt' => Str::limit($dbPost->excerpt, 130) ?: ($isEn ? 'Read the full article on the detail page.' : 'Baca berita selengkapnya pada halaman detail.'),
-                    'read_time' => $minutes . ($isEn ? ' min read' : ' menit baca'),
                     'url' => $dbPost->detail_url,
                     'thumb' => $dbPost->thumbnail_url,
                 ];

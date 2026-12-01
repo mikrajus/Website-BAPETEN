@@ -86,7 +86,7 @@
                 <label class="control-label fs-12" for="status">Status berita</label>
                 <select id="status" name="status" class="form-control" onchange="this.form.submit()">
                     @foreach ($filterStatus as $val => $label)
-                        <option value="{{ $val }}" @selected($status === $val)>{{ $label }}</option>
+                        <option value="{{ $val }}" @selected((string) $status === (string) $val)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
@@ -94,7 +94,7 @@
                 <label class="control-label fs-12" for="sort">Urutkan</label>
                 <select id="sort" name="sort" class="form-control" onchange="this.form.submit()">
                     @foreach ($sorts as $val => $label)
-                        <option value="{{ $val }}" @selected($sort === $val)>{{ $label }}</option>
+                        <option value="{{ $val }}" @selected((string) $sort === (string) $val)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>

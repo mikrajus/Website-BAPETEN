@@ -64,7 +64,7 @@
                 if (blokValid[val]) {
                     return blokValid[val];
                 }
-            } catch (err) {}
+            } catch (err) { }
             return '';
         }
 
@@ -90,7 +90,7 @@
             if (!kandidat) {
                 try {
                     kandidat = String(document.queryCommandValue('fontName') || '');
-                } catch (err) {}
+                } catch (err) { }
             }
             var bersih = kandidat.replace(/["']/g, '').split(',')[0].trim().toLowerCase();
             var opsi = selFont.options;
@@ -127,7 +127,7 @@
                 if (['2', '3', '4', '5'].indexOf(qSize) !== -1) {
                     return qSize;
                 }
-            } catch (err) {}
+            } catch (err) { }
             return '';
         }
 
@@ -167,7 +167,7 @@
                 var aktif = false;
                 try {
                     aktif = !!document.queryCommandState(cmd);
-                } catch (err) {}
+                } catch (err) { }
                 btn.classList.toggle('aktif', aktif);
             });
         }
@@ -372,7 +372,7 @@
                 var data = null;
                 try {
                     data = JSON.parse(xhr.responseText);
-                } catch (e) {}
+                } catch (e) { }
                 if (xhr.status >= 200 && xhr.status < 300 && data && data.url) {
                     sukses(data);
                 } else {

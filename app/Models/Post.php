@@ -34,6 +34,9 @@ class Post extends Model
         '3' => 'Intranet',
     ];
 
+    /** Batas maksimal unggahan gambar pada kolom `image_news` */
+    public const MAX_IMAGE_NEWS = 6;
+
     /** Pilihan status komentar (kolom enum `status_komentar`) */
     public const STATUS_KOMENTAR = [
         '0' => 'Tidak Aktif',
@@ -94,9 +97,86 @@ class Post extends Model
         return MediaUrl::src($this->thumbnail, 'thumb');
     }
 
+    /**
+     * Daftar path gambar berita (mendukung format lama 1 string maupun array JSON hingga 6 gambar).
+     *
+     * @return list<string>
+     */
+    public function getImageNewsListAttribute(): array
+    {
+        $raw = $this->attributes['image_news'] ?? null;
+        if (! is_string($raw)) {
+            return [];
+        }
+
+        $trimmed = trim($raw);
+        if ($trimmed === '') {
+            return [];
+        }
+
+        if (str_starts_with($trimmed, '[')) {
+            $decoded = json_decode($trimmed, true);
+            if (is_array($decoded)) {
+                return array_slice(
+                    array_values(array_filter(
+                        array_map(static fn ($item) => is_string($item) ? trim($item) : '', $decoded),
+                        static fn (string $path) => $path !== ''
+                    )),
+                    0,
+                    self::MAX_IMAGE_NEWS
+                );
+            }
+        }
+
+        return [$trimmed];
+    }
+
+    /**
+     * Daftar URL lengkap gambar berita yang siap dirender di halaman publik/admin.
+     *
+     * @return list<string>
+     */
+    public function getImageNewsUrlsAttribute(): array
+    {
+        return array_values(array_map(
+            static fn (string $path) => MediaUrl::src($path, 'image-news'),
+            $this->image_news_list
+        ));
+    }
+
+    /**
+     * Format penyimpanan kolom `image_news`: 1 gambar tetap disimpan sebagai string biasa (kompatibel legacy),
+     * sedangkan 2–6 gambar disimpan sebagai JSON array.
+     *
+     * @param  array<int, string>  $paths
+     */
+    public static function encodeImageNews(array $paths): ?string
+    {
+        $clean = array_slice(
+            array_values(array_filter(
+                array_map(static fn ($path) => is_string($path) ? trim($path) : '', $paths),
+                static fn (string $path) => $path !== ''
+            )),
+            0,
+            self::MAX_IMAGE_NEWS
+        );
+
+        if ($clean === []) {
+            return null;
+        }
+
+        if (count($clean) === 1) {
+            return $clean[0];
+        }
+
+        return json_encode($clean, JSON_UNESCAPED_SLASHES);
+    }
+
     public function getImageNewsUrlAttribute()
     {
-        return MediaUrl::src($this->image_news, 'image-news');
+        $first = $this->image_news_list[0] ?? null;
+
+        return MediaUrl::src($first, 'image-news');
     }
 
     public function getDetailUrlAttribute(): string

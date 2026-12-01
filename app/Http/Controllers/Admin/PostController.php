@@ -11,8 +11,10 @@ use App\Models\PostKategori;
 use App\Models\PostStatus;
 use App\Models\PostTipe;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 // CRUD berita beserta unggahan gambar untuk isi artikelnya.
 class PostController extends Controller
@@ -92,7 +94,17 @@ class PostController extends Controller
 
     public function create()
     {
-        return view('admin.posts.create', $this->formOptions());
+        $defaults = array_merge([
+            'bahasa' => '1',
+            'jenis_server' => '1',
+            'status_id' => '2',
+            'kategori_id' => '',
+            'status_komentar' => '0',
+        ], (array) session('admin_post_defaults', []));
+
+        return view('admin.posts.create', array_merge($this->formOptions(), [
+            'defaults' => $defaults,
+        ]));
     }
 
     public function store(Request $request)
@@ -103,8 +115,14 @@ class PostController extends Controller
             $data['thumbnail'] = $this->storeMediaUpload($request->file('thumbnail'), 'thumb', 'small_thumb_');
         }
 
-        if ($request->hasFile('image_news')) {
-            $data['image_news'] = $this->storeMediaUpload($request->file('image_news'), 'image-news', 'news_');
+        unset($data['image_news'], $data['keep_image_news'], $data['image_news_managed']);
+        $uploadedImages = $this->extractUploadedNewsImages($request);
+        if ($uploadedImages !== []) {
+            $storedPaths = [];
+            foreach ($uploadedImages as $file) {
+                $storedPaths[] = $this->storeMediaUpload($file, 'image-news', 'news_');
+            }
+            $data['image_news'] = Post::encodeImageNews($storedPaths);
         }
 
         $data['url'] = $this->makeSlug($data['url'] ?? null, $data['judul']);
@@ -115,6 +133,17 @@ class PostController extends Controller
         $data['lihat'] = 0;
 
         Post::create($data);
+
+        // Simpan pilihan terakhir admin di session agar tidak perlu mencentang ulang saat tambah berita berikutnya
+        session([
+            'admin_post_defaults' => [
+                'bahasa' => (string) $data['bahasa'],
+                'jenis_server' => (string) $data['jenis_server'],
+                'status_id' => (string) $data['status_id'],
+                'kategori_id' => (string) $data['kategori_id'],
+                'status_komentar' => (string) $data['status_komentar'],
+            ],
+        ]);
 
         return redirect()->route('admin.posts.index')->with('success', 'Berita berhasil ditambahkan.');
     }
@@ -176,9 +205,36 @@ class PostController extends Controller
             $data['thumbnail'] = $this->storeMediaUpload($request->file('thumbnail'), 'thumb', 'small_thumb_');
         }
 
-        if ($request->hasFile('image_news')) {
-            $this->deleteMedia($post->image_news);
-            $data['image_news'] = $this->storeMediaUpload($request->file('image_news'), 'image-news', 'news_');
+        unset($data['image_news'], $data['keep_image_news'], $data['image_news_managed']);
+
+        $existingImages = $post->image_news_list;
+        $uploadedImages = $this->extractUploadedNewsImages($request);
+        $isManaged = $request->boolean('image_news_managed');
+
+        if ($isManaged || $uploadedImages !== []) {
+            $keptImages = $isManaged
+                ? array_values(array_intersect(
+                    $existingImages,
+                    array_map('strval', (array) $request->input('keep_image_news', []))
+                ))
+                : $existingImages;
+
+            if (count($keptImages) + count($uploadedImages) > Post::MAX_IMAGE_NEWS) {
+                throw ValidationException::withMessages([
+                    'image_news' => 'Maksimal '.Post::MAX_IMAGE_NEWS.' gambar berita.',
+                ]);
+            }
+
+            foreach (array_diff($existingImages, $keptImages) as $removedPath) {
+                $this->deleteMedia($removedPath);
+            }
+
+            $newPaths = [];
+            foreach ($uploadedImages as $file) {
+                $newPaths[] = $this->storeMediaUpload($file, 'image-news', 'news_');
+            }
+
+            $data['image_news'] = Post::encodeImageNews(array_merge($keptImages, $newPaths));
         }
 
         if (array_key_exists('url', $data)) {
@@ -198,7 +254,9 @@ class PostController extends Controller
         $post = Post::findOrFail($id);
 
         $this->deleteMedia($post->thumbnail);
-        $this->deleteMedia($post->image_news);
+        foreach ($post->image_news_list as $imagePath) {
+            $this->deleteMedia($imagePath);
+        }
         $post->delete();
 
         return redirect()->route('admin.posts.index')->with('success', 'Berita berhasil dihapus.');
@@ -246,11 +304,13 @@ class PostController extends Controller
 
     private function validateRequest(Request $request): array
     {
-        $data = $request->validate([
+        $rules = [
             'judul' => ['required', 'string', 'max:255'],
             'url' => ['nullable', 'string', 'max:255'],
             'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048'],
-            'image_news' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:6144'],
+            'keep_image_news' => ['nullable', 'array', 'max:'.Post::MAX_IMAGE_NEWS],
+            'keep_image_news.*' => ['string', 'max:255'],
+            'image_news_managed' => ['nullable', 'boolean'],
             'abstrak' => ['nullable', 'string'],
             'konten' => ['nullable', 'string'],
             'isi' => ['nullable', 'string'],
@@ -265,6 +325,21 @@ class PostController extends Controller
             'menu_id' => ['nullable', 'exists:menu,id'],
             'tgl_tayang' => ['nullable', 'date'],
             'duration' => ['nullable', 'date'],
+        ];
+
+        // Dukung unggah multi-file (image_news[]) sekaligus unggah tunggal (kompatibilitas lama)
+        if (is_array($request->file('image_news'))) {
+            $rules['image_news'] = ['nullable', 'array', 'max:'.Post::MAX_IMAGE_NEWS];
+            $rules['image_news.*'] = ['image', 'mimes:jpg,jpeg,png,webp', 'max:6144'];
+        } else {
+            $rules['image_news'] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:6144'];
+        }
+
+        $data = $request->validate($rules, [
+            'image_news.max' => 'Maksimal '.Post::MAX_IMAGE_NEWS.' gambar berita yang dapat diunggah.',
+            'image_news.*.image' => 'Setiap gambar berita harus berupa file gambar yang valid.',
+            'image_news.*.mimes' => 'Format gambar berita harus jpg, jpeg, png, atau webp.',
+            'image_news.*.max' => 'Ukuran setiap gambar berita maksimal 6MB.',
         ]);
 
         // Alias: form "edit" lama mengirim kolom `isi`, disimpan ke kolom `konten`
@@ -274,6 +349,19 @@ class PostController extends Controller
         }
 
         return $data;
+    }
+
+    /**
+     * @return list<\Illuminate\Http\UploadedFile>
+     */
+    private function extractUploadedNewsImages(Request $request): array
+    {
+        $files = Arr::wrap($request->file('image_news'));
+
+        return array_values(array_filter(
+            $files,
+            static fn ($file) => $file instanceof \Illuminate\Http\UploadedFile && $file->isValid()
+        ));
     }
 
     /**

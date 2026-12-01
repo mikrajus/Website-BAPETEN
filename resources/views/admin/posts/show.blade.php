@@ -164,6 +164,17 @@
                 <h3 class="box-title"><i class="fa fa-align-left"></i> Isi Berita</h3>
             </div>
             <div class="box-body">
+                @if (!empty($post->image_news_urls))
+                    <h4 class="mb-8">Gambar Berita ({{ count($post->image_news_urls) }})</h4>
+                    <div class="gambar-multi-grid mb-16">
+                        @foreach ($post->image_news_urls as $imgUrl)
+                            <div class="gambar-multi-item">
+                                <img src="{{ $imgUrl }}" alt="{{ $post->judul }}">
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
                 @if (filled($post->abstrak))
                     <h4 class="mb-8">Ringkasan</h4>
                     <div class="info-box"

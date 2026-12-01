@@ -29,28 +29,81 @@ function isEnglishLocale() {
     return document.body?.dataset?.locale === 'en';
 }
 
-function speakFeatured() {
-    if (!('speechSynthesis' in window)) {
-        alert('Browser Anda tidak mendukung fitur pembaca suara.');
-        return;
-    }
-    const t = document.getElementById('featuredSpeechTitle')?.innerText || '';
-    const d = document.getElementById('featuredSpeechDesc')?.innerText || '';
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t + '. ' + d);
-    u.lang = isEnglishLocale() ? 'en-US' : 'id-ID';
-    window.speechSynthesis.speak(u);
+let activeSpeechButton = null;
+let activeSpeechToken = 0;
+
+function setSpeechButtonState(btnEl, isSpeaking) {
+    if (!btnEl) return;
+    const listenLabel = isEnglishLocale() ? 'Listen' : 'Dengarkan';
+    btnEl.classList.toggle('is-speaking', isSpeaking);
+    btnEl.setAttribute('aria-pressed', isSpeaking ? 'true' : 'false');
+    btnEl.innerHTML = isSpeaking
+        ? '<i class="fa fa-stop" aria-hidden="true"></i> Stop'
+        : '<i class="fa fa-volume-up" aria-hidden="true"></i> ' + listenLabel;
 }
 
-function speakArticle() {
-    if (!('speechSynthesis' in window)) return;
+function stopActiveSpeech() {
+    activeSpeechToken += 1;
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+    if (activeSpeechButton) {
+        setSpeechButtonState(activeSpeechButton, false);
+        activeSpeechButton = null;
+    }
+}
+
+function toggleSpeech(btnEl, text) {
+    if (!('speechSynthesis' in window)) {
+        alert(isEnglishLocale()
+            ? 'Your browser does not support text-to-speech.'
+            : 'Browser Anda tidak mendukung fitur pembaca suara.');
+        return;
+    }
+
+    const isSameActive = btnEl && activeSpeechButton === btnEl && btnEl.classList.contains('is-speaking');
+    stopActiveSpeech();
+    if (isSameActive) return;
+
+    const cleanText = String(text || '').trim();
+    if (!cleanText) return;
+
+    const token = activeSpeechToken;
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = isEnglishLocale() ? 'en-US' : 'id-ID';
+
+    const resetIfCurrent = function () {
+        if (token !== activeSpeechToken) return;
+        if (activeSpeechButton) {
+            setSpeechButtonState(activeSpeechButton, false);
+            activeSpeechButton = null;
+        }
+    };
+
+    utterance.onend = resetIfCurrent;
+    utterance.onerror = resetIfCurrent;
+
+    activeSpeechButton = btnEl || null;
+    setSpeechButtonState(activeSpeechButton, true);
+    window.speechSynthesis.speak(utterance);
+}
+
+function speakFeatured(btnEl) {
+    const targetBtn = btnEl || document.querySelector('button[onclick*="speakFeatured"]');
+    const t = document.getElementById('featuredSpeechTitle')?.innerText || '';
+    const d = document.getElementById('featuredSpeechDesc')?.innerText || '';
+    toggleSpeech(targetBtn, (t + '. ' + d).trim());
+}
+
+function speakArticle(btnEl) {
+    const targetBtn = btnEl || document.querySelector('.btn-listen-article');
     const title = document.getElementById('articleTitle')?.innerText || '';
     const body = document.getElementById('articleBody')?.innerText || '';
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(title + '. ' + body.substring(0, 600));
-    u.lang = isEnglishLocale() ? 'en-US' : 'id-ID';
-    window.speechSynthesis.speak(u);
+    toggleSpeech(targetBtn, (title + '. ' + body.substring(0, 600)).trim());
 }
+
+window.addEventListener('pagehide', stopActiveSpeech);
+window.addEventListener('beforeunload', stopActiveSpeech);
 
 function shareArticle(url) {
     if (navigator.share) {
@@ -300,5 +353,188 @@ document.addEventListener('DOMContentLoaded', function () {
 
     window.addEventListener('pageshow', function () {
         finishProgress();
+    });
+})();
+
+// Pelacak durasi baca berita per pengguna (localStorage, tanpa beban tambahan ke server)
+(function () {
+    const STORAGE_KEY = 'bapeten_article_read_time_v1';
+    const MAX_STORED_ARTICLES = 100;
+
+    function loadStore() {
+        try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return {};
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (err) {
+            return {};
+        }
+    }
+
+    function saveStore(store) {
+        try {
+            const entries = Object.entries(store);
+            if (entries.length > MAX_STORED_ARTICLES) {
+                entries.sort(function (a, b) {
+                    return (b[1]?.t || 0) - (a[1]?.t || 0);
+                });
+                store = Object.fromEntries(entries.slice(0, MAX_STORED_ARTICLES));
+            }
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (err) {
+            // Abaikan apabila localStorage dinonaktifkan (mode privat / kuota penuh)
+        }
+    }
+
+    function getReadSeconds(postId) {
+        const store = loadStore();
+        const entry = store[String(postId)];
+        return entry && Number.isFinite(entry.s) && entry.s > 0 ? Math.floor(entry.s) : 0;
+    }
+
+    function setReadSeconds(postId, seconds) {
+        const store = loadStore();
+        store[String(postId)] = {
+            s: Math.max(0, Math.floor(seconds)),
+            t: Date.now()
+        };
+        saveStore(store);
+    }
+
+    function formatCardDuration(seconds, isEn) {
+        const total = Math.max(0, Math.floor(seconds));
+        if (total === 0) {
+            return isEn ? 'Read: 0 min' : 'Dibaca: 0 menit';
+        }
+        if (total < 60) {
+            return isEn ? 'Read: < 1 min' : 'Dibaca: < 1 menit';
+        }
+        const mins = Math.floor(total / 60);
+        return (isEn ? 'Read: ' : 'Dibaca: ') + mins + (isEn ? ' min' : ' menit');
+    }
+
+    function renderCardDurations() {
+        const nodes = document.querySelectorAll('[data-read-duration-post]');
+        if (!nodes.length) return;
+
+        const isEn = isEnglishLocale();
+        nodes.forEach(function (el) {
+            const postId = el.getAttribute('data-read-duration-post');
+            if (!postId) return;
+
+            const seconds = getReadSeconds(postId);
+            const textNode = el.querySelector('[data-read-duration-text]');
+            if (textNode) {
+                textNode.textContent = formatCardDuration(seconds, isEn);
+            }
+            el.classList.toggle('has-read', seconds > 0);
+        });
+    }
+
+    // Hitung durasi baca berbasis selisih timestamp (tanpa setInterval / polling per detik)
+    function initDetailReadTracker() {
+        const trackerEl = document.querySelector('[data-read-tracker-post]');
+        if (!trackerEl) return;
+
+        const postId = trackerEl.getAttribute('data-read-tracker-post');
+        if (!postId) return;
+
+        let activeSinceMs = document.visibilityState === 'visible' ? Date.now() : null;
+
+        function flushActiveTime() {
+            if (activeSinceMs === null) return;
+            const deltaSeconds = Math.floor((Date.now() - activeSinceMs) / 1000);
+            activeSinceMs = null;
+
+            if (deltaSeconds > 0) {
+                setReadSeconds(postId, getReadSeconds(postId) + deltaSeconds);
+            }
+        }
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'hidden') {
+                flushActiveTime();
+            } else if (activeSinceMs === null) {
+                activeSinceMs = Date.now();
+            }
+        });
+
+        window.addEventListener('pageshow', function () {
+            if (document.visibilityState === 'visible' && activeSinceMs === null) {
+                activeSinceMs = Date.now();
+            }
+        });
+
+        window.addEventListener('pagehide', flushActiveTime);
+        window.addEventListener('beforeunload', flushActiveTime);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        renderCardDurations();
+        initDetailReadTracker();
+        initDetailGallery();
+    });
+
+    function initDetailGallery() {
+        const gallery = document.querySelector('[data-detail-gallery]');
+        if (!gallery) return;
+
+        const mainImg = gallery.querySelector('[data-detail-gallery-main]');
+        const thumbs = Array.prototype.slice.call(gallery.querySelectorAll('[data-detail-gallery-thumb]'));
+        const prevBtn = gallery.querySelector('[data-detail-gallery-prev]');
+        const nextBtn = gallery.querySelector('[data-detail-gallery-next]');
+        if (!mainImg || thumbs.length < 2) return;
+
+        let activeIndex = 0;
+
+        function showSlide(nextIdx) {
+            activeIndex = (nextIdx + thumbs.length) % thumbs.length;
+            const target = thumbs[activeIndex];
+            const nextSrc = target.getAttribute('data-src');
+            if (nextSrc) {
+                mainImg.src = nextSrc;
+            }
+            thumbs.forEach(function (btn, idx) {
+                const isActive = idx === activeIndex;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-current', isActive ? 'true' : 'false');
+            });
+        }
+
+        thumbs.forEach(function (btn, idx) {
+            btn.addEventListener('click', function () {
+                showSlide(idx);
+            });
+        });
+
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function () {
+                showSlide(activeIndex - 1);
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function () {
+                showSlide(activeIndex + 1);
+            });
+        }
+
+        gallery.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                showSlide(activeIndex - 1);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                showSlide(activeIndex + 1);
+            }
+        });
+    }
+
+    window.addEventListener('pageshow', renderCardDurations);
+    window.addEventListener('focus', renderCardDurations);
+    window.addEventListener('storage', function (e) {
+        if (e.key === STORAGE_KEY) {
+            renderCardDurations();
+        }
     });
 })();

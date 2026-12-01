@@ -26,7 +26,7 @@
                                 @foreach ($bahasaOptions as $value => $label)
                                     <label class="radio-inline">
                                         <input type="radio" name="bahasa" value="{{ $value }}"
-                                               {{ (string) old('bahasa', '1') === $value ? 'checked' : '' }}>
+                                               {{ (string) old('bahasa', $defaults['bahasa'] ?? '1') === (string) $value ? 'checked' : '' }}>
                                         {{ $label }}
                                     </label>
                                 @endforeach
@@ -52,16 +52,15 @@
                             </div>
                         </div>
 
-                        <div class="form-group" data-gambar-unggah>
-                            <label class="control-label" for="image_news">Gambar Berita</label>
-                            <input type="file" id="image_news" name="image_news" class="form-control" accept="image/*" data-gambar-input>
-                            <span class="form-hint">jpg/jpeg/png/webp, maksimal 6MB. Gambar ini akan ditampilkan pada halaman isi/detail berita.</span>
-                            <div class="gambar-unggah-prev" data-gambar-prev hidden>
-                                <img class="gambar-unggah-img" data-gambar-thumb alt="Pratinjau gambar berita">
-                                <button type="button" class="gambar-unggah-hapus" data-gambar-hapus title="Batalkan pilihan gambar berita">
-                                    <i class="fa fa-times"></i> Hapus
-                                </button>
-                            </div>
+                        <div class="form-group" data-gambar-multi-unggah data-max="{{ \App\Models\Post::MAX_IMAGE_NEWS }}">
+                            <label class="control-label" for="image_news">
+                                Gambar Berita
+                                <span class="gambar-multi-counter" data-gambar-multi-counter>0 / {{ \App\Models\Post::MAX_IMAGE_NEWS }} gambar</span>
+                            </label>
+                            <input type="file" id="image_news" name="image_news[]" class="form-control" accept="image/*" multiple data-gambar-multi-input>
+                            <span class="form-hint">jpg/jpeg/png/webp, maksimal 6MB per file, hingga {{ \App\Models\Post::MAX_IMAGE_NEWS }} gambar (ditampilkan sebagai galeri slide pada halaman detail berita).</span>
+                            <div class="gambar-multi-warn" data-gambar-multi-warn hidden></div>
+                            <div class="gambar-multi-grid" data-gambar-multi-grid></div>
                         </div>
 
                         @include('admin.posts._editor', [
@@ -94,7 +93,7 @@
                                         @foreach ($jenisServerOptions as $value => $label)
                                             <label class="radio-inline">
                                                 <input type="radio" name="jenis_server" value="{{ $value }}"
-                                                       {{ (string) old('jenis_server', '1') === $value ? 'checked' : '' }}>
+                                                       {{ (string) old('jenis_server', $defaults['jenis_server'] ?? '1') === (string) $value ? 'checked' : '' }}>
                                                 {{ $label }}
                                             </label>
                                         @endforeach
@@ -108,7 +107,7 @@
                                         @foreach ($statuses as $s)
                                             <label class="radio-inline">
                                                 <input type="radio" name="status_id" value="{{ $s->id }}"
-                                                       {{ (string) old('status_id', 2) === (string) $s->id ? 'checked' : '' }}>
+                                                       {{ (string) old('status_id', $defaults['status_id'] ?? '2') === (string) $s->id ? 'checked' : '' }}>
                                                 {{ ucfirst($s->nama_status) }}
                                             </label>
                                         @endforeach
@@ -124,7 +123,7 @@
                                     <select id="kategori_id" name="kategori_id" class="form-control" required>
                                         <option value="">-- Pilih Kategori --</option>
                                         @foreach ($kategoris as $k)
-                                            <option value="{{ $k->id }}" {{ (string) old('kategori_id') === (string) $k->id ? 'selected' : '' }}>
+                                            <option value="{{ $k->id }}" {{ (string) old('kategori_id', $defaults['kategori_id'] ?? '') === (string) $k->id ? 'selected' : '' }}>
                                                 {{ $k->nama_kategori }}
                                             </option>
                                         @endforeach
@@ -146,7 +145,7 @@
                                 @foreach ($statusKomentarOptions as $value => $label)
                                     <label class="radio-inline">
                                         <input type="radio" name="status_komentar" value="{{ $value }}"
-                                               {{ (string) old('status_komentar', '0') === $value ? 'checked' : '' }}>
+                                               {{ (string) old('status_komentar', $defaults['status_komentar'] ?? '0') === (string) $value ? 'checked' : '' }}>
                                         {{ $label }}
                                     </label>
                                 @endforeach

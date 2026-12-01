@@ -44,6 +44,65 @@ class HeaderNavigationService
         return $items;
     }
 
+    /**
+     * Mengambil daftar pill navigation halaman dari sub-menu header terkait (Single Source of Truth).
+     *
+     * @param  list<string>  $paneKeys
+     * @return list<array{key: string, label: string, url: string, external: bool, is_pane: bool, children: array<int, array<string, mixed>>}>
+     */
+    public function getPagePillItems(
+        string $sectionKey,
+        string $locale = 'id',
+        string $queryParam = 'tab',
+        array $paneKeys = []
+    ): array {
+        $headerMenu = $this->getHeaderMenu($locale);
+        $section = null;
+
+        foreach ($headerMenu as $item) {
+            if (($item['key'] ?? '') === $sectionKey) {
+                $section = $item;
+                break;
+            }
+        }
+
+        if (! $section || empty($section['children']) || ! is_array($section['children'])) {
+            return [];
+        }
+
+        $pills = [];
+        foreach (array_values($section['children']) as $idx => $child) {
+            $url = (string) ($child['url'] ?? '#');
+            $external = (bool) ($child['external'] ?? false);
+            $extractedKey = $this->extractQueryParamFromUrl($url, $queryParam);
+            $isPane = ! $external && $extractedKey !== null && in_array($extractedKey, $paneKeys, true);
+
+            $pills[] = [
+                'key' => $isPane ? $extractedKey : 'link-' . $idx,
+                'label' => (string) ($child['label'] ?? ''),
+                'url' => $url,
+                'external' => $external,
+                'is_pane' => $isPane,
+                'children' => is_array($child['children'] ?? null) ? $child['children'] : [],
+            ];
+        }
+
+        return $pills;
+    }
+
+    private function extractQueryParamFromUrl(string $url, string $paramName): ?string
+    {
+        $query = parse_url($url, PHP_URL_QUERY);
+        if (! is_string($query) || $query === '') {
+            return null;
+        }
+
+        parse_str($query, $params);
+        $value = $params[$paramName] ?? null;
+
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
     private function buildHeaderMenuTree(string $locale = 'id'): array
     {
         $isEn = $locale === 'en';
@@ -472,7 +531,7 @@ class HeaderNavigationService
                 ],
                 [
                     'id' => 56,
-                    'label' => $isEn ? 'Logo Meaning' : 'Arti Logo',
+                    'label' => $isEn ? 'Emblem Meaning' : 'Arti Logo',
                     'url' => route('public.profil', ['tab' => 'arti-logo']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(56, $isEn, $activeSubMenusByParent, 'profil'),

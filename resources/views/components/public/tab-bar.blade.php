@@ -11,17 +11,28 @@
     <div class="container">
         <div class="{{ $navClass }}">
             @foreach($tabs as $key => $tab)
-                @if(!empty($tab['url']))
-                    <a href="{{ $tab['url'] }}" class="{{ $btnClass }} {{ $active === $key ? 'active' : '' }}">
+                @php
+                    $itemKey = $tab['key'] ?? (string) $key;
+                    $isPane = array_key_exists('is_pane', $tab) ? (bool) $tab['is_pane'] : empty($tab['url']);
+                    $isExternal = ! empty($tab['external']);
+                @endphp
+
+                @if(! $isPane && ! empty($tab['url']))
+                    <a href="{{ $tab['url'] }}"
+                       class="{{ $btnClass }} {{ $active === $itemKey ? 'active' : '' }}"
+                       @if($isExternal) target="_blank" rel="noopener" @endif>
                         @if(!empty($tab['icon']))
                             <i class="fa {{ $tab['icon'] }}"></i>
                         @endif
                         {{ $tab['label'] }}
+                        @if($isExternal)
+                            <i class="fa fa-external-link" aria-hidden="true" style="font-size:11px;margin-left:4px;"></i>
+                        @endif
                     </a>
                 @else
                     <button type="button"
-                            class="{{ $btnClass }} {{ $active === $key ? 'active' : '' }}"
-                            @if($jsHandler) onclick="{{ $jsHandler }}('{{ $key }}', this)" @endif>
+                            class="{{ $btnClass }} {{ $active === $itemKey ? 'active' : '' }}"
+                            @if($jsHandler) onclick="{{ $jsHandler }}('{{ $itemKey }}', this)" @endif>
                         @if(!empty($tab['icon']))
                             <i class="fa {{ $tab['icon'] }}"></i>
                         @endif

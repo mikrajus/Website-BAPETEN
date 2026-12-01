@@ -134,7 +134,7 @@ class PublicPortalService
         return $posts->isNotEmpty() ? $posts : $this->getLatestNews($locale, $limit);
     }
 
-    public function getPressReleases(string $locale, Collection $fallbackPosts, int $limit = 4): Collection
+    public function getPressReleases(string $locale, int $limit = 4): Collection
     {
         $bahasaCode = $this->resolveBahasaCode($locale);
 
@@ -146,33 +146,31 @@ class PublicPortalService
             ->take($limit)
             ->get();
 
-        return $pressReleases->isNotEmpty()
-            ? $pressReleases
-            : $fallbackPosts->take($limit);
+        if ($pressReleases->isNotEmpty()) {
+            return $pressReleases;
+        }
+
+        // Hanya fallback lintas bahasa dalam kategori Siaran Pers (kategori_id = 8), tidak mengambil Berita
+        return Post::with('kategori')
+            ->where('status_id', 1)
+            ->where('kategori_id', 8)
+            ->orderByDesc('id')
+            ->take($limit)
+            ->get();
     }
 
     /**
      * Mengambil daftar tab kategori pada halaman Publikasi (/publikasi) langsung dari
-     * sub-menu aktif di bawah Menu Publikasi (parent = 8) pada tabel `menu` dan `post_kategori`.
+     * sub-menu aktif di bawah Menu Publikasi (parent = 8) dan tabel `post_kategori`.
      */
     public function getPublicationCategories(string $locale): array
     {
         $isEn = $locale === 'en';
 
-        // Peta slug tab ke ID tabel `post_kategori` (pojok-literasi = null karena ditunda/dikosongkan dulu)
-        $slugToKategoriId = [
-            'berita' => 2,
-            'siaran-pers' => 8,
-            'pengumuman' => 5,
-            'pojok-literasi' => null,
-            'pojok-pltn' => 10,
-        ];
-
-        $activeKategoriIds = \App\Models\PostKategori::query()
+        $activeKategoris = \App\Models\PostKategori::query()
             ->where('is_active', '1')
-            ->pluck('id')
-            ->map(fn ($id) => (int) $id)
-            ->flip();
+            ->orderBy('id')
+            ->get(['id', 'nama_kategori']);
 
         $pubMenus = \App\Models\Menu::query()
             ->where('parent', 8)
@@ -186,13 +184,12 @@ class PublicPortalService
 
         foreach ($pubMenus as $menu) {
             $slug = $this->detectPublicationSlugFromMenu($menu);
-            if ($slug === null || ! array_key_exists($slug, $slugToKategoriId)) {
+            if ($slug === null) {
                 continue;
             }
 
-            $katId = $slugToKategoriId[$slug];
-            // Jika kategori terhubung ke post_kategori namun statusnya dinonaktifkan di /webgo/post-kategori, sembunyikan
-            if ($katId !== null && ! $activeKategoriIds->has($katId)) {
+            $katId = $this->resolvePublicationKategoriId($slug, $menu, $activeKategoris);
+            if ($katId === null) {
                 continue;
             }
 
@@ -214,6 +211,32 @@ class PublicPortalService
         }
 
         return $categories;
+    }
+
+    private function resolvePublicationKategoriId(string $slug, \App\Models\Menu $menu, Collection $activeKategoris): ?int
+    {
+        $menuNameSlug = \Illuminate\Support\Str::slug(trim(strip_tags((string) $menu->name)));
+        $menuEnSlug = \Illuminate\Support\Str::slug(trim(strip_tags((string) $menu->english_name)));
+
+        $aliases = match ($slug) {
+            'berita' => ['berita', 'berita-bapeten', 'news'],
+            'siaran-pers' => ['siaran-pers', 'press-release', 'press-releases'],
+            'pengumuman' => ['pengumuman', 'announcement', 'announcements'],
+            'pojok-literasi' => ['pojok-literasi', 'literasi'],
+            'pojok-pltn' => ['pojok-pltn', 'pojok-pengawasan-pltn'],
+            default => [],
+        };
+
+        $candidates = array_values(array_unique(array_filter(array_merge([$slug, $menuNameSlug, $menuEnSlug], $aliases))));
+
+        foreach ($activeKategoris as $kategori) {
+            $katSlug = \Illuminate\Support\Str::slug((string) $kategori->nama_kategori);
+            if (in_array($katSlug, $candidates, true)) {
+                return (int) $kategori->id;
+            }
+        }
+
+        return null;
     }
 
     private function detectPublicationSlugFromMenu(\App\Models\Menu $menu): ?string
@@ -265,7 +288,6 @@ class PublicPortalService
             ->where('bahasa', $bahasaCode)
             ->orderByDesc('id');
 
-        // Murni berdasarkan kategori_id di tabel `post`. Jika kategori belum ditetapkan (misal Pojok Literasi), kosongkan hasil.
         if ($kategoriId === null) {
             $query->whereRaw('1 = 0');
         } else {

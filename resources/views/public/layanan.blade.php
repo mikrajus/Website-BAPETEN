@@ -9,10 +9,21 @@
 @endpush
 
 @section('content')
-    @php($activeTabLabel = $layananData['tabs'][$tab]['label'] ?? 'Perizinan')
+    @php
+        $layananPills = ! empty($pillItems) ? $pillItems : collect($layananData['tabs'])->map(fn ($item, $key) => [
+            'key' => $key,
+            'label' => $item['label'],
+            'url' => route('public.layanan', ['tab' => $key]),
+            'external' => false,
+            'is_pane' => true,
+            'children' => [],
+        ])->values()->all();
+        $activeTabLabel = collect($layananPills)->firstWhere('key', $tab)['label']
+            ?? ($layananData['tabs'][$tab]['label'] ?? 'Perizinan');
+    @endphp
 
     <x-public.breadcrumb
-        :items="[['label' => 'Layanan Publik', 'url' => route('public.layanan')]]"
+        :items="[['label' => ($isEn ?? false) ? 'Public Services' : 'Layanan Publik', 'url' => route('public.layanan')]]"
         :current="$activeTabLabel"
     />
 
@@ -26,16 +37,24 @@
             </div>
 
             <div class="lp-tabbar-box" role="tablist" aria-label="Menu Layanan Publik">
-                @foreach($layananData['tabs'] as $tabKey => $tabItem)
-                    <button type="button"
-                            class="ltab-btn lp-tab-btn {{ $tab === $tabKey ? 'active' : '' }}"
-                            data-tab-label="{{ $tabItem['label'] }}"
-                            onclick="switchLayananTab('{{ $tabKey }}', this)">
-                        <span class="lp-tab-label">{{ $tabItem['label'] }}</span>
-                        @if(!empty($tabItem['badge']))
-                            <span class="lp-tab-badge">{{ $tabItem['badge'] }}</span>
-                        @endif
-                    </button>
+                @foreach($layananPills as $pillItem)
+                    @if(!empty($pillItem['is_pane']))
+                        <button type="button"
+                                class="ltab-btn lp-tab-btn {{ $tab === $pillItem['key'] ? 'active' : '' }}"
+                                data-tab-label="{{ $pillItem['label'] }}"
+                                onclick="switchLayananTab('{{ $pillItem['key'] }}', this)">
+                            <span class="lp-tab-label">{{ $pillItem['label'] }}</span>
+                        </button>
+                    @else
+                        <a href="{{ $pillItem['url'] }}"
+                           class="lp-tab-btn lp-tab-link"
+                           @if(!empty($pillItem['external'])) target="_blank" rel="noopener" @endif>
+                            <span class="lp-tab-label">{{ $pillItem['label'] }}</span>
+                            @if(!empty($pillItem['external']))
+                                <i class="fa fa-external-link lp-tab-ext-icon" aria-hidden="true"></i>
+                            @endif
+                        </a>
+                    @endif
                 @endforeach
             </div>
 

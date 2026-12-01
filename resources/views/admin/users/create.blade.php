@@ -70,8 +70,8 @@
                     <div class="form-group required">
                         <label class="control-label" for="status">Status</label>
                         <select id="status" name="status" class="form-control">
-                            <option value="10" {{ old('status', '10') == '10' ? 'selected' : '' }}>Aktif</option>
-                            <option value="0" {{ old('status') == '0' ? 'selected' : '' }}>Nonaktif</option>
+                            <option value="10" {{ (string) old('status', '10') === '10' ? 'selected' : '' }}>Aktif</option>
+                            <option value="0" {{ (string) old('status', '10') === '0' ? 'selected' : '' }}>Nonaktif</option>
                         </select>
                     </div>
                 </div>

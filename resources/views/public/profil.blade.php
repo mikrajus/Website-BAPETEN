@@ -10,9 +10,15 @@
 @endpush
 
 @section('content')
+    @php
+        $profilTabs = ! empty($pillItems) ? $pillItems : $profilData['tabs'];
+        $activeProfilLabel = collect($profilTabs)->firstWhere('key', $tab)['label']
+            ?? ($profilData['tabs'][$tab]['label'] ?? 'Profil');
+    @endphp
+
     <x-public.breadcrumb
-        :items="[['label' => 'Profil', 'url' => route('public.profil')]]"
-        :current="$profilData['tabs'][$tab]['label']"
+        :items="[['label' => ($isEn ?? false) ? 'Profile' : 'Profil', 'url' => route('public.profil')]]"
+        :current="$activeProfilLabel"
     />
 
     <section class="profil-intro">
@@ -23,7 +29,7 @@
     </section>
 
     <x-public.tab-bar
-        :tabs="$profilData['tabs']"
+        :tabs="$profilTabs"
         :active="$tab"
         bar-class="profil-tabs-bar"
         nav-class="profil-tabs-nav"

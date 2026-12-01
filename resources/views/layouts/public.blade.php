@@ -25,9 +25,14 @@
 
     <script src="{{ asset('assets/js/portal-ui.js') }}"></script>
     <script src="{{ asset('assets/js/portal-i18n.js') }}"></script>
-    {{-- Opsional: aktifkan ResponsiveVoice dengan API key Anda dari responsivevoice.org --}}
-    {{-- <script src="https://code.responsivevoice.org/responsivevoice.js?key=YOUR_RESPONSIVEVOICE_KEY"></script> --}}
-    <script src="{{ asset('assets/js/widget-disabilitas.js') }}"></script>
+    <!-- {{-- Opsional: aktifkan ResponsiveVoice dengan API key Anda dari responsivevoice.org --}}
+    {{-- <script src="https://code.responsivevoice.org/responsivevoice.js?key=YOUR_RESPONSIVEVOICE_KEY"></script> --}} -->
+    <script src="{{ asset('assets/js/jquery-3.7.1.min.js') }}" defer></script>
+    <script src="{{ asset('assets/js/widget-disabilitas.js') }}?v=2.3.4-bapeten"
+            warna-widget="#ce0000"
+            isyarat-3d="0"
+            @if(app()->isLocal()) isyarat-uji="1" @endif
+            defer></script>
     @stack('scripts')
 </body>
 </html>
