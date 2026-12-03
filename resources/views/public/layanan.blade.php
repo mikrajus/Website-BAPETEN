@@ -1,7 +1,7 @@
 {{-- Halaman Layanan Publik (/layanan-publik) --}}
 @extends('layouts.public')
 
-@section('title', 'Layanan Publik — BAPETEN')
+@section('title', __('portal.layanan.page_title'))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('assets/css/portal-profil.css') }}">
@@ -19,11 +19,11 @@
             'children' => [],
         ])->values()->all();
         $activeTabLabel = collect($layananPills)->firstWhere('key', $tab)['label']
-            ?? ($layananData['tabs'][$tab]['label'] ?? 'Perizinan');
+            ?? ($layananData['tabs'][$tab]['label'] ?? __('portal.layanan.tabs.perizinan'));
     @endphp
 
     <x-public.breadcrumb
-        :items="[['label' => ($isEn ?? false) ? 'Public Services' : 'Layanan Publik', 'url' => route('public.layanan')]]"
+        :items="[['label' => __('portal.nav.public_services'), 'url' => route('public.layanan')]]"
         :current="$activeTabLabel"
     />
 
@@ -31,12 +31,12 @@
         <div class="container">
             <div class="lp-intro">
                 <div class="lp-kicker">
-                    BERANDA &gt; LAYANAN PUBLIK &gt; <span id="layananKickerCurrent">{{ strtoupper($activeTabLabel) }}</span>
+                    {{ strtoupper(__('portal.nav.home')) }} &gt; {{ strtoupper(__('portal.nav.public_services')) }} &gt; <span id="layananKickerCurrent">{{ strtoupper($activeTabLabel) }}</span>
                 </div>
-                <h1 class="lp-main-title">Pelayanan Publik &amp; Pengawasan Ketenaganukliran</h1>
+                <h1 class="lp-main-title">{{ __('portal.layanan.main_title') }}</h1>
             </div>
 
-            <div class="lp-tabbar-box" role="tablist" aria-label="Menu Layanan Publik">
+            <div class="lp-tabbar-box" role="tablist" aria-label="{{ __('portal.layanan.tab_aria') }}">
                 @foreach($layananPills as $pillItem)
                     @if(!empty($pillItem['is_pane']))
                         <button type="button"
@@ -45,6 +45,36 @@
                                 onclick="switchLayananTab('{{ $pillItem['key'] }}', this)">
                             <span class="lp-tab-label">{{ $pillItem['label'] }}</span>
                         </button>
+                    @elseif(!empty($pillItem['children']))
+                        <div class="lp-tab-dropdown">
+                            @if(($pillItem['url'] ?? '#') !== '#')
+                                <a href="{{ $pillItem['url'] }}"
+                                   class="lp-tab-btn lp-tab-link"
+                                   aria-haspopup="true"
+                                   @if(!empty($pillItem['external'])) target="_blank" rel="noopener" @endif>
+                                    <span class="lp-tab-label">{{ $pillItem['label'] }}</span>
+                                    <i class="fa fa-angle-down lp-tab-caret" aria-hidden="true"></i>
+                                </a>
+                            @else
+                                <button type="button" class="lp-tab-btn lp-tab-link" aria-haspopup="true">
+                                    <span class="lp-tab-label">{{ $pillItem['label'] }}</span>
+                                    <i class="fa fa-angle-down lp-tab-caret" aria-hidden="true"></i>
+                                </button>
+                            @endif
+                            <div class="lp-tab-dropdown-menu" role="menu">
+                                @foreach($pillItem['children'] as $childLink)
+                                    <a href="{{ $childLink['url'] }}"
+                                       class="lp-tab-dropdown-item"
+                                       role="menuitem"
+                                       @if(!empty($childLink['external'])) target="_blank" rel="noopener" @endif>
+                                        <span>{{ $childLink['label'] }}</span>
+                                        @if(!empty($childLink['external']))
+                                            <i class="fa fa-external-link" aria-hidden="true"></i>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
                     @else
                         <a href="{{ $pillItem['url'] }}"
                            class="lp-tab-btn lp-tab-link"

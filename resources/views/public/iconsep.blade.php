@@ -1,7 +1,7 @@
 {{-- Halaman I-CoNSEP (/i-consep) --}}
 @extends('layouts.public')
 
-@section('title', 'I-CoNSEP — BAPETEN')
+@section('title', __('portal.iconsep.page_title'))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('assets/css/portal-profil.css') }}">
@@ -10,7 +10,7 @@
 @section('content')
     <x-public.breadcrumb
         :items="[]"
-        current="I-Consep"
+        :current="__('portal.iconsep.breadcrumb')"
     />
 
     {{-- Banner Slider Dinamis dari tabel `slider` --}}
@@ -22,10 +22,10 @@
         @endforelse
 
         @if($sliders->count() > 1)
-            <button type="button" class="hero-arrow prev" onclick="moveSlide(-1)" aria-label="Previous Slide">
+            <button type="button" class="hero-arrow prev" onclick="moveSlide(-1)" aria-label="{{ __('portal.hero.prev_slide') }}">
                 <i class="fa fa-chevron-left"></i>
             </button>
-            <button type="button" class="hero-arrow next" onclick="moveSlide(1)" aria-label="Next Slide">
+            <button type="button" class="hero-arrow next" onclick="moveSlide(1)" aria-label="{{ __('portal.hero.next_slide') }}">
                 <i class="fa fa-chevron-right"></i>
             </button>
         @endif
@@ -34,7 +34,7 @@
     <section class="ic-page-wrap">
         <div class="container">
             @if(!empty($iconsepData['tabs']))
-                <div class="ic-pill-bar" role="tablist" aria-label="Sub-menu I-CoNSEP">
+                <div class="ic-pill-bar" role="tablist" aria-label="{{ __('portal.iconsep.tab_aria') }}">
                     @foreach($iconsepData['tabs'] as $tabKey => $tabItem)
                         <button type="button"
                                 class="ic-tab-btn ic-pill-btn {{ $tab === $tabKey ? 'active' : '' }}"
@@ -67,7 +67,7 @@
                         @endif
                         <span class="ic-meta-views">
                             <i class="fa fa-eye" aria-hidden="true"></i>
-                            <span>{{ $pane['views'] }} {{ ($isEn ?? false) ? 'views' : 'dilihat' }}</span>
+                            <span>{{ $pane['views'] }} {{ __('portal.iconsep.views_suffix') }}</span>
                         </span>
                     </div>
 
@@ -83,13 +83,13 @@
 
             @if($beritaLainnya->isNotEmpty())
                 <div class="ic-related-section">
-                    <h2 class="ic-related-heading">{{ ($isEn ?? false) ? 'Other News' : 'Berita Lainnya' }}</h2>
+                    <h2 class="ic-related-heading">{{ __('portal.iconsep.other_news') }}</h2>
                     <div class="ic-related-grid">
                         @foreach($beritaLainnya as $rel)
                             <article class="ic-rel-card">
                                 <a href="{{ $rel->detail_url }}" class="ic-rel-thumb">
                                     <img src="{{ $rel->thumbnail_url }}"
-                                         alt="{{ $rel->judul }}"
+                                         alt="{{ $rel->display_judul }}"
                                          onerror="this.onerror=null;this.src='{{ asset('assets/img/default-news-thumb.svg') }}'">
                                 </a>
                                 <div class="ic-rel-body">

@@ -42,7 +42,7 @@
 
             <div class="lp-ibn-action-wrap">
                 <a href="https://balis.bapeten.go.id" target="_blank" rel="noopener" class="lp-ibn-balis-btn">
-                    <span>Akses Balis L-NINO</span>
+                    <span>{{ __('portal.layanan.lnino_btn') }}</span>
                     <i class="fa fa-external-link"></i>
                 </a>
             </div>

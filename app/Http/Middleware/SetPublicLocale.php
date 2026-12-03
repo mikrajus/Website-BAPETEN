@@ -15,7 +15,8 @@ class SetPublicLocale
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->has('lang')) {
-            $requested = strtolower((string) $request->query('lang'));
+            $rawLang = $request->query('lang');
+            $requested = is_scalar($rawLang) ? strtolower(trim((string) $rawLang)) : '';
             if (in_array($requested, self::SUPPORTED_LOCALES, true)) {
                 session(['public_locale' => $requested]);
             }
@@ -27,6 +28,7 @@ class SetPublicLocale
         }
 
         App::setLocale($locale);
+        \Carbon\Carbon::setLocale($locale);
         View::share('locale', $locale);
         View::share('isEn', $locale === 'en');
 

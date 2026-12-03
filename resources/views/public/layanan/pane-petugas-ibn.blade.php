@@ -32,7 +32,7 @@
                         </div>
                         <div>
                             <h2 class="lp-card-title">{{ $item['title'] }}</h2>
-                            <div class="lp-card-unit">Petugas Instalasi dan Bahan Nuklir (IBN)</div>
+                            <div class="lp-card-unit">{{ __('portal.layanan.unit_petugas_ibn') }}</div>
                         </div>
                     </div>
 

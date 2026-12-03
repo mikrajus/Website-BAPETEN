@@ -1,6 +1,6 @@
 <div class="pimpinan-modal-backdrop" id="pimpinanModal" onclick="if(event.target===this) closePimpinanModal()" role="dialog" aria-modal="true" aria-labelledby="pimpinanModalName">
     <div class="pimpinan-modal-box">
-        <button type="button" class="pimpinan-modal-close" onclick="closePimpinanModal()" aria-label="Tutup">&times;</button>
+        <button type="button" class="pimpinan-modal-close" onclick="closePimpinanModal()" aria-label="{{ __('portal.profil.close') }}">&times;</button>
 
         <div class="pimpinan-modal-layout">
             <div class="pimpinan-modal-photo">

@@ -307,12 +307,56 @@ class Html
 
             if ($value === '' || preg_match('/(javascript|vbscript|data:text\/html)\s*:/i', $value)) {
                 $node->removeAttribute($attribute->nodeName);
+
+                continue;
+            }
+
+            if ($name === 'style') {
+                $cleanedStyle = self::sanitizeInlineStyle($value, strtolower($node->nodeName));
+                if ($cleanedStyle === '') {
+                    $node->removeAttribute($attribute->nodeName);
+                } else {
+                    $node->setAttribute('style', $cleanedStyle);
+                }
             }
         }
 
         if (strtolower($node->nodeName) === 'a' && $node->getAttribute('target') === '_blank') {
             $node->setAttribute('rel', 'noopener noreferrer');
         }
+    }
+
+    /**
+     * Buang properti CSS tata letak yang berbahaya dari hasil copy-paste eksternal
+     * (float, position, width/height tetap pada blok teks) agar tidak merusak struktur halaman.
+     */
+    private static function sanitizeInlineStyle(string $style, string $tag): string
+    {
+        $blockedCommon = ['float', 'position', 'top', 'right', 'bottom', 'left', 'z-index'];
+        $blockedBlocks = ['width', 'min-width', 'max-width', 'height', 'min-height', 'max-height', 'margin', 'margin-left', 'margin-right'];
+        $isMediaOrTable = in_array($tag, ['img', 'table', 'td', 'th', 'col'], true);
+
+        $kept = [];
+        foreach (explode(';', $style) as $decl) {
+            $decl = trim($decl);
+            if ($decl === '' || ! str_contains($decl, ':')) {
+                continue;
+            }
+            [$prop, $val] = array_map('trim', explode(':', $decl, 2));
+            $propLower = strtolower($prop);
+            if ($propLower === '' || $val === '') {
+                continue;
+            }
+            if (in_array($propLower, $blockedCommon, true)) {
+                continue;
+            }
+            if (! $isMediaOrTable && in_array($propLower, $blockedBlocks, true)) {
+                continue;
+            }
+            $kept[] = $propLower.': '.$val;
+        }
+
+        return implode('; ', $kept);
     }
 
     private static function unwrap(DOMNode $node): void

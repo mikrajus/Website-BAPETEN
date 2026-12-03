@@ -464,33 +464,56 @@ class HeaderNavigationService
     }
 
     /**
-     * Daftar sub-menu inti (hardcode PHP) yang digabungkan dengan sub-submenu dari DB.
+     * Mengambil label sub-menu dari DB (`menu.english_name` saat EN) apabila sudah diisi admin,
+     * dan menggunakan kamus lokalisasi Laravel (`lang/{locale}/portal.php`) sebagai fallback.
+     */
+    private function resolveCoreMenuLabel(?int $menuId, string $langKey, bool $isEn, Collection $activeMenusById): string
+    {
+        $locale = $isEn ? 'en' : 'id';
+        if ($menuId !== null && $activeMenusById->has($menuId)) {
+            $menu = $activeMenusById->get($menuId);
+            if ($isEn) {
+                $dbEn = trim(strip_tags((string) $menu->english_name));
+                $dbId = trim(strip_tags((string) $menu->name));
+                if ($dbEn !== '' && strcasecmp($dbEn, $dbId) !== 0) {
+                    return $dbEn;
+                }
+            }
+        }
+
+        return __('portal.nav.core.' . $langKey, [], $locale);
+    }
+
+    /**
+     * Daftar sub-menu inti yang disinkronkan dengan tabel `menu` di DB dan file lokalisasi Laravel.
      */
     private function getCoreSubMenus(string $key, bool $isEn, Collection $activeSubMenusByParent): array
     {
+        $activeMenusById = $activeSubMenusByParent->flatten(1)->keyBy('id');
+
         if ($key === 'profil') {
             return [
                 [
                     'id' => 'core-tentang',
-                    'label' => $isEn ? 'About BAPETEN' : 'Tentang BAPETEN',
+                    'label' => $this->resolveCoreMenuLabel(null, 'tentang', $isEn, $activeMenusById),
                     'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'sejarah']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(50, $isEn, $activeSubMenusByParent, 'profil', [
                         [
                             'id' => 51,
-                            'label' => $isEn ? 'History' : 'Sejarah',
+                            'label' => $this->resolveCoreMenuLabel(51, 'sejarah', $isEn, $activeMenusById),
                             'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'sejarah']),
                             'external' => false,
                         ],
                         [
                             'id' => 53,
-                            'label' => $isEn ? 'Vision & Mission' : 'Visi & Misi',
+                            'label' => $this->resolveCoreMenuLabel(53, 'visi_misi', $isEn, $activeMenusById),
                             'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'visi-misi']),
                             'external' => false,
                         ],
                         [
                             'id' => 52,
-                            'label' => $isEn ? 'Duties & Functions' : 'Tugas & Fungsi',
+                            'label' => $this->resolveCoreMenuLabel(52, 'tugas_fungsi', $isEn, $activeMenusById),
                             'url' => route('public.profil', ['tab' => 'tentang', 'sub' => 'tugas-fungsi']),
                             'external' => false,
                         ],
@@ -498,32 +521,32 @@ class HeaderNavigationService
                 ],
                 [
                     'id' => 54,
-                    'label' => $isEn ? 'Organizational Structure' : 'Struktur Organisasi',
+                    'label' => $this->resolveCoreMenuLabel(54, 'struktur', $isEn, $activeMenusById),
                     'url' => route('public.profil', ['tab' => 'struktur']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(54, $isEn, $activeSubMenusByParent, 'profil'),
                 ],
                 [
                     'id' => 55,
-                    'label' => $isEn ? 'Scope of Supervision' : 'Ruang Lingkup',
+                    'label' => $this->resolveCoreMenuLabel(55, 'ruang_lingkup', $isEn, $activeMenusById),
                     'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(55, $isEn, $activeSubMenusByParent, 'profil', [
                         [
                             'id' => 216,
-                            'label' => $isEn ? 'Main Secretariat' : 'Sekretariat Utama',
+                            'label' => $this->resolveCoreMenuLabel(216, 'sekretariat_utama', $isEn, $activeMenusById),
                             'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
                             'external' => false,
                         ],
                         [
                             'id' => 217,
-                            'label' => $isEn ? 'Deputy for Licensing and Inspection' : 'Kedeputian Perizinan dan Inspeksi',
+                            'label' => $this->resolveCoreMenuLabel(217, 'kedeputian_pi', $isEn, $activeMenusById),
                             'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
                             'external' => false,
                         ],
                         [
                             'id' => 218,
-                            'label' => $isEn ? 'Deputy for Nuclear Safety Assessment' : 'Kedeputian Pengkajian Keselamatan Nuklir',
+                            'label' => $this->resolveCoreMenuLabel(218, 'kedeputian_pkn', $isEn, $activeMenusById),
                             'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
                             'external' => false,
                         ],
@@ -531,14 +554,14 @@ class HeaderNavigationService
                 ],
                 [
                     'id' => 56,
-                    'label' => $isEn ? 'Emblem Meaning' : 'Arti Logo',
+                    'label' => $this->resolveCoreMenuLabel(56, 'arti_logo', $isEn, $activeMenusById),
                     'url' => route('public.profil', ['tab' => 'arti-logo']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(56, $isEn, $activeSubMenusByParent, 'profil'),
                 ],
                 [
                     'id' => 57,
-                    'label' => $isEn ? 'Priority Programs' : 'Program Prioritas',
+                    'label' => $this->resolveCoreMenuLabel(57, 'program_prioritas', $isEn, $activeMenusById),
                     'url' => route('public.profil', ['tab' => 'program-prioritas']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(57, $isEn, $activeSubMenusByParent, 'profil'),
@@ -550,17 +573,17 @@ class HeaderNavigationService
             return [
                 [
                     'id' => 58,
-                    'label' => $isEn ? 'Licensing (FRZR & IBN)' : 'Perizinan (FRZR & IBN)',
+                    'label' => $this->resolveCoreMenuLabel(58, 'perizinan', $isEn, $activeMenusById),
                     'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(58, $isEn, $activeSubMenusByParent, 'layanan', [
                         [
-                            'label' => $isEn ? 'Radiation Facilities & Radioactive Materials (FRZR)' : 'Fasilitas Radiasi dan Zat Radioaktif (FRZR)',
+                            'label' => $this->resolveCoreMenuLabel(null, 'frzr_full', $isEn, $activeMenusById),
                             'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']),
                             'external' => false,
                         ],
                         [
-                            'label' => $isEn ? 'Nuclear Installations & Materials (IBN)' : 'Instalasi dan Bahan Nuklir (IBN)',
+                            'label' => $this->resolveCoreMenuLabel(null, 'ibn_full', $isEn, $activeMenusById),
                             'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'ibn']),
                             'external' => false,
                         ],
@@ -568,17 +591,17 @@ class HeaderNavigationService
                 ],
                 [
                     'id' => 60,
-                    'label' => $isEn ? 'Nuclear Inspection' : 'Inspeksi Ketenaganukliran',
+                    'label' => $this->resolveCoreMenuLabel(60, 'inspeksi', $isEn, $activeMenusById),
                     'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(60, $isEn, $activeSubMenusByParent, 'layanan', [
                         [
-                            'label' => $isEn ? 'Radiation Facilities & Radioactive Materials (FRZR)' : 'Fasilitas Radiasi dan Zat Radioaktif (FRZR)',
+                            'label' => $this->resolveCoreMenuLabel(null, 'frzr_full', $isEn, $activeMenusById),
                             'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']),
                             'external' => false,
                         ],
                         [
-                            'label' => $isEn ? 'Nuclear Installations & Materials (IBN)' : 'Instalasi dan Bahan Nuklir (IBN)',
+                            'label' => $this->resolveCoreMenuLabel(null, 'ibn_full', $isEn, $activeMenusById),
                             'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'ibn']),
                             'external' => false,
                         ],
@@ -586,28 +609,28 @@ class HeaderNavigationService
                 ],
                 [
                     'id' => 62,
-                    'label' => $isEn ? 'Testing Institution Designation' : 'Penunjukan Sertifikasi',
+                    'label' => $this->resolveCoreMenuLabel(62, 'penunjukan', $isEn, $activeMenusById),
                     'url' => route('public.layanan', ['tab' => 'penunjukan']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(62, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
                 [
                     'id' => 63,
-                    'label' => $isEn ? 'Radiation Workers' : 'Pekerja Radiasi',
+                    'label' => $this->resolveCoreMenuLabel(63, 'pekerja_radiasi', $isEn, $activeMenusById),
                     'url' => route('public.layanan', ['tab' => 'pekerja-radiasi']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(63, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
                 [
                     'id' => 199,
-                    'label' => $isEn ? 'Nuclear Installation Officers' : 'Petugas IBN',
+                    'label' => $this->resolveCoreMenuLabel(199, 'petugas_ibn', $isEn, $activeMenusById),
                     'url' => route('public.layanan', ['tab' => 'petugas-ibn']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(199, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
                 [
                     'id' => 201,
-                    'label' => $isEn ? 'Equipment Certification' : 'Sertifikasi',
+                    'label' => $this->resolveCoreMenuLabel(201, 'sertifikasi', $isEn, $activeMenusById),
                     'url' => route('public.layanan', ['tab' => 'sertifikasi']),
                     'external' => false,
                     'children' => $this->buildThirdLevelFromDb(201, $isEn, $activeSubMenusByParent, 'layanan'),
@@ -748,14 +771,6 @@ class HeaderNavigationService
 
         if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
             return $url;
-        }
-
-        if ($lowerLabel === 'layanan informasi publik' || $lowerLabel === 'informasi publik') {
-            return 'https://eppid.bapeten.go.id';
-        }
-
-        if ($lowerLabel === 'hasil kajian' && ($url === '' || $url === '#')) {
-            return 'https://sites.google.com/view/produkkajian/beranda';
         }
 
         if ($parentKey === 'profil' && str_starts_with($lowerLabel, 'program prioritas')) {

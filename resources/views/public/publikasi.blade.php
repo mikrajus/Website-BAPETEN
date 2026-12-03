@@ -1,7 +1,7 @@
 {{-- Halaman Publikasi & Berita (/publikasi) --}}
 @extends('layouts.public')
 
-@section('title', 'Publikasi Resmi — BAPETEN')
+@section('title', __('portal.publikasi.page_title'))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('assets/css/portal-profil.css') }}">
@@ -10,7 +10,7 @@
 
 @section('content')
     <x-public.breadcrumb
-        :items="[['label' => ($isEn ?? false) ? 'Publications' : 'Publikasi', 'url' => route('public.publikasi')]]"
+        :items="[['label' => __('portal.nav.publications'), 'url' => route('public.publikasi')]]"
         :current="$activeKategori['label']"
     />
 
@@ -18,12 +18,10 @@
         <div class="container">
             <div class="pub-intro">
                 <h1 class="pub-main-title">
-                    {{ ($isEn ?? false) ? 'Official BAPETEN Publications' : 'Publikasi Resmi BAPETEN' }}
+                    {{ __('portal.publikasi.main_title') }}
                 </h1>
                 <p class="pub-main-subtitle">
-                    {{ ($isEn ?? false)
-                        ? 'Integrated channel of official news, press releases, and announcements of the Nuclear Energy Regulatory Agency'
-                        : 'Kanal terpadu berita, siaran pers, dan pengumuman resmi Badan Pengawas Tenaga Nuklir' }}
+                    {{ __('portal.publikasi.main_subtitle') }}
                 </p>
             </div>
 
@@ -38,24 +36,54 @@
                 ])->values()->all();
             @endphp
 
-            <div class="pub-tabbar-box" role="tablist" aria-label="Kategori Publikasi">
+            <div class="pub-tabbar-box" role="tablist" aria-label="{{ __('portal.publikasi.tab_aria') }}">
                 @foreach($pubPills as $pillItem)
                     @php
                         $isActivePill = ! empty($pillItem['is_pane']) && $kategoriSlug === $pillItem['key'];
-                        $pillUrl = ($pillItem['url'] ?? '#') !== '#'
-                            ? $pillItem['url']
-                            : ($pillItem['children'][0]['url'] ?? '#');
-                        $isExternal = ! empty($pillItem['external'])
-                            || (($pillItem['url'] ?? '#') === '#' && ! empty($pillItem['children'][0]['external']));
+                        $hasDropdownChildren = ! empty($pillItem['children']);
+                        $hasRealUrl = ($pillItem['url'] ?? '#') !== '#';
                     @endphp
-                    <a href="{{ $pillUrl }}"
-                       class="pub-tab-pill {{ $isActivePill ? 'active' : '' }}"
-                       @if($isExternal) target="_blank" rel="noopener" @endif>
-                        <span>{{ $pillItem['label'] }}</span>
-                        @if($isExternal)
-                            <i class="fa fa-external-link pub-tab-ext-icon" aria-hidden="true"></i>
-                        @endif
-                    </a>
+
+                    @if($hasDropdownChildren)
+                        <div class="pub-tab-dropdown">
+                            @if($hasRealUrl)
+                                <a href="{{ $pillItem['url'] }}"
+                                   class="pub-tab-pill pub-tab-dropdown-trigger {{ $isActivePill ? 'active' : '' }}"
+                                   aria-haspopup="true"
+                                   @if(!empty($pillItem['external'])) target="_blank" rel="noopener" @endif>
+                                    <span>{{ $pillItem['label'] }}</span>
+                                    <i class="fa fa-angle-down pub-tab-caret" aria-hidden="true"></i>
+                                </a>
+                            @else
+                                <button type="button" class="pub-tab-pill pub-tab-dropdown-trigger" aria-haspopup="true">
+                                    <span>{{ $pillItem['label'] }}</span>
+                                    <i class="fa fa-angle-down pub-tab-caret" aria-hidden="true"></i>
+                                </button>
+                            @endif
+                            <div class="pub-tab-dropdown-menu" role="menu">
+                                @foreach($pillItem['children'] as $childLink)
+                                    <a href="{{ $childLink['url'] }}"
+                                       class="pub-tab-dropdown-item"
+                                       role="menuitem"
+                                       @if(!empty($childLink['external'])) target="_blank" rel="noopener" @endif>
+                                        <span>{{ $childLink['label'] }}</span>
+                                        @if(!empty($childLink['external']))
+                                            <i class="fa fa-external-link" aria-hidden="true"></i>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @else
+                        <a href="{{ $pillItem['url'] }}"
+                           class="pub-tab-pill {{ $isActivePill ? 'active' : '' }}"
+                           @if(!empty($pillItem['external'])) target="_blank" rel="noopener" @endif>
+                            <span>{{ $pillItem['label'] }}</span>
+                            @if(!empty($pillItem['external']))
+                                <i class="fa fa-external-link pub-tab-ext-icon" aria-hidden="true"></i>
+                            @endif
+                        </a>
+                    @endif
                 @endforeach
             </div>
 
@@ -67,25 +95,25 @@
                         <input type="text"
                                name="q"
                                value="{{ $q }}"
-                               placeholder="{{ ($isEn ?? false) ? 'Search in ' . strtolower($activeKategori['label']) : 'Cari dalam ' . strtolower($activeKategori['label']) }}"
-                               aria-label="Cari dalam {{ strtolower($activeKategori['label']) }}">
+                               placeholder="{{ __('portal.publikasi.search_placeholder', ['category' => strtolower($activeKategori['label'])]) }}"
+                               aria-label="{{ __('portal.publikasi.search_placeholder', ['category' => strtolower($activeKategori['label'])]) }}">
                     </div>
                 </form>
             </div>
 
             <div class="pub-result-count">
-                @if($isEn ?? false)
-                    Showing {{ $posts->count() }}, of {{ number_format($posts->total(), 0, ',', '') }} {{ strtolower($activeKategori['label']) }}
-                @else
-                    Ditampilkan {{ $posts->count() }}, dari {{ number_format($posts->total(), 0, ',', '') }} {{ strtolower($activeKategori['label']) }}
-                @endif
+                {{ __('portal.publikasi.showing_count', [
+                    'count' => $posts->count(),
+                    'total' => number_format($posts->total(), 0, ',', ''),
+                    'category' => strtolower($activeKategori['label']),
+                ]) }}
             </div>
 
             <div class="pub-row-list">
                 @forelse($posts as $item)
                     <article class="pub-row-item">
                         <h2 class="pub-row-title">
-                            <a href="{{ $item->detail_url }}">{{ $item->judul }}</a>
+                            <a href="{{ $item->detail_url }}">{{ $item->display_judul }}</a>
                         </h2>
                         <div class="pub-row-meta">
                             <span class="pub-row-meta-item">
@@ -97,17 +125,17 @@
                             <span class="pub-row-meta-sep">|</span>
                             <span class="pub-row-meta-item">
                                 <i class="fa fa-eye" aria-hidden="true"></i>
-                                <span>{{ $item->formatted_views }} {{ ($isEn ?? false) ? 'views' : 'dilihat' }}</span>
+                                <span>{{ $item->formatted_views }} {{ __('portal.publikasi.views_suffix') }}</span>
                             </span>
                         </div>
                     </article>
                 @empty
                     <div class="pub-empty-box">
                         @if($q !== '')
-                            {{ ($isEn ?? false) ? 'No articles found for' : 'Tidak ditemukan artikel untuk pencarian' }}
+                            {{ __('portal.publikasi.empty_search') }}
                             <strong>"{{ $q }}"</strong>.
                         @else
-                            {{ ($isEn ?? false) ? 'No publications available in this category yet.' : 'Belum ada data publikasi pada kategori ini.' }}
+                            {{ __('portal.publikasi.empty_category') }}
                         @endif
                     </div>
                 @endforelse
@@ -121,9 +149,9 @@
                     $startPage = max(1, min($currentPage - 4, $lastPage - $windowSize + 1));
                     $endPage = min($lastPage, $startPage + $windowSize - 1);
                 @endphp
-                <nav class="pub-pagination" aria-label="Paginasi Publikasi">
+                <nav class="pub-pagination" aria-label="{{ __('portal.publikasi.pagination_aria') }}">
                     @if($currentPage > 1)
-                        <a href="{{ $posts->previousPageUrl() }}" class="pub-page-arrow" aria-label="Halaman Sebelumnya">
+                        <a href="{{ $posts->previousPageUrl() }}" class="pub-page-arrow" aria-label="{{ __('portal.publikasi.prev_page') }}">
                             <i class="fa fa-long-arrow-left" aria-hidden="true"></i>
                         </a>
                     @else
@@ -140,7 +168,7 @@
                     @endfor
 
                     @if($posts->hasMorePages())
-                        <a href="{{ $posts->nextPageUrl() }}" class="pub-page-arrow" aria-label="Halaman Berikutnya">
+                        <a href="{{ $posts->nextPageUrl() }}" class="pub-page-arrow" aria-label="{{ __('portal.publikasi.next_page') }}">
                             <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
                         </a>
                     @else

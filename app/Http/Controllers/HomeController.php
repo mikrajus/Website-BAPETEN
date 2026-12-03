@@ -23,19 +23,29 @@ class HomeController extends Controller
         private readonly HeaderNavigationService $headerNav
     ) {}
 
+    private function safeQueryString(Request $request, string $key, string $default = ''): string
+    {
+        $value = $request->query($key, $default);
+
+        return is_scalar($value) ? trim((string) $value) : $default;
+    }
+
     private function currentLocale(Request $request): string
     {
         if ($request->has('lang')) {
-            $requested = strtolower((string) $request->query('lang'));
+            $requested = strtolower($this->safeQueryString($request, 'lang'));
             if (in_array($requested, ['id', 'en'], true)) {
                 session(['public_locale' => $requested]);
             }
         }
 
-        $locale = (string) session('public_locale', App::getLocale() ?: 'id');
+        $locale = (string) session('public_locale', 'id');
         if (! in_array($locale, ['id', 'en'], true)) {
             $locale = 'id';
         }
+
+        App::setLocale($locale);
+        \Carbon\Carbon::setLocale($locale);
 
         View::share('locale', $locale);
         View::share('isEn', $locale === 'en');
@@ -55,7 +65,7 @@ class HomeController extends Controller
     {
         $locale = $this->currentLocale($request);
 
-        $sliders = $this->portalService->getActiveSliders();
+        $sliders = $this->portalService->getActiveSliders(null, $locale);
         $beritaTerbaru = $this->portalService->getLatestNews($locale, 8);
         $siaranPersList = $this->portalService->getPressReleases($locale, 4);
 
@@ -72,7 +82,7 @@ class HomeController extends Controller
         $locale = $this->currentLocale($request);
         $profilData = $this->profileContent->getProfilData();
 
-        $tab = (string) $request->query('tab', 'tentang');
+        $tab = $this->safeQueryString($request, 'tab', 'tentang');
         if (! isset($profilData['tabs'][$tab])) {
             $tab = 'tentang';
         }
@@ -86,7 +96,7 @@ class HomeController extends Controller
 
         return view('public.profil', [
             'tab' => $tab,
-            'sub' => (string) $request->query('sub', 'sejarah'),
+            'sub' => $this->safeQueryString($request, 'sub', 'sejarah'),
             'profilData' => $profilData,
             'pillItems' => $pillItems,
             'pimpinanList' => $this->portalService->getPimpinanList(),
@@ -99,7 +109,7 @@ class HomeController extends Controller
     {
         $locale = $this->currentLocale($request);
         $layananData = $this->catalogContent->getLayananData();
-        $tab = (string) $request->query('tab', 'perizinan');
+        $tab = $this->safeQueryString($request, 'tab', 'perizinan');
         if (! isset($layananData['tabs'][$tab])) {
             $tab = 'perizinan';
         }
@@ -113,7 +123,7 @@ class HomeController extends Controller
 
         return view('public.layanan', [
             'tab' => $tab,
-            'sub' => (string) $request->query('sub', 'frzr'),
+            'sub' => $this->safeQueryString($request, 'sub', 'frzr'),
             'layananData' => $layananData,
             'pillItems' => $pillItems,
         ]);
@@ -124,13 +134,13 @@ class HomeController extends Controller
         $locale = $this->currentLocale($request);
         $kategoriMap = $this->portalService->getPublicationCategories($locale);
 
-        $kategoriSlug = (string) $request->query('kategori', 'berita');
+        $kategoriSlug = $this->safeQueryString($request, 'kategori', 'berita');
         if (! isset($kategoriMap[$kategoriSlug])) {
             $kategoriSlug = (string) (array_key_first($kategoriMap) ?? 'berita');
         }
 
         $activeKategori = $kategoriMap[$kategoriSlug] ?? [
-            'label' => $locale === 'en' ? 'Publications' : 'Publikasi',
+            'label' => __('portal.nav.publications'),
             'id' => null,
             'url' => route('public.publikasi'),
         ];
@@ -142,7 +152,7 @@ class HomeController extends Controller
             array_keys($kategoriMap)
         );
 
-        $q = trim((string) $request->query('q', ''));
+        $q = $this->safeQueryString($request, 'q');
 
         return view('public.publikasi', [
             'kategoriSlug' => $kategoriSlug,
@@ -171,14 +181,14 @@ class HomeController extends Controller
         $locale = $this->currentLocale($request);
         $iconsepData = $this->catalogContent->getIconsepData();
 
-        $tab = (string) $request->query('tab', $iconsepData['default_tab'] ?? 'background');
+        $tab = $this->safeQueryString($request, 'tab', (string) ($iconsepData['default_tab'] ?? 'background'));
         if (! isset($iconsepData['tabs'][$tab])) {
             $tab = (string) ($iconsepData['default_tab'] ?? array_key_first($iconsepData['tabs'] ?? []) ?? '');
         }
 
         return view('public.iconsep', [
             'tab' => $tab,
-            'sliders' => $this->portalService->getActiveSliders(),
+            'sliders' => $this->portalService->getActiveSliders(null, $locale),
             'iconsepData' => $iconsepData,
             'beritaLainnya' => $this->portalService->getIconsepNews($locale, 4),
         ]);

@@ -20,7 +20,10 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrapThree();
 
         View::composer('public.partials.header', function ($view) {
-            $locale = (string) session('public_locale', app()->getLocale() ?: 'id');
+            $locale = (string) session('public_locale', 'id');
+            if (! in_array($locale, ['id', 'en'], true)) {
+                $locale = 'id';
+            }
             $headerNavItems = app(HeaderNavigationService::class)->getHeaderMenu($locale);
             $view->with('headerNavItems', $headerNavItems);
         });

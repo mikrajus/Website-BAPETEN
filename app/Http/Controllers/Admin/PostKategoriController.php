@@ -172,11 +172,14 @@ class PostKategoriController extends Controller
             ->leftJoin('post', 'post.kategori_id', '=', 'post_kategori.id')
             ->select('post_kategori.*')
             ->selectRaw('COUNT(post.id) as total_berita')
-            ->groupBy('post_kategori.id', 'post_kategori.nama_kategori', 'post_kategori.is_active')
+            ->groupBy('post_kategori.id', 'post_kategori.nama_kategori', 'post_kategori.nama_kategori_en', 'post_kategori.is_active')
             ->orderBy('post_kategori.id');
 
         if ($q !== '') {
-            $query->where('post_kategori.nama_kategori', 'like', '%'.$q.'%');
+            $query->where(function ($sub) use ($q) {
+                $sub->where('post_kategori.nama_kategori', 'like', '%'.$q.'%')
+                    ->orWhere('post_kategori.nama_kategori_en', 'like', '%'.$q.'%');
+            });
         }
 
         match ($status) {
@@ -197,6 +200,7 @@ class PostKategoriController extends Controller
                 'required', 'string', 'max:32',
                 Rule::unique('post_kategori', 'nama_kategori')->ignore($ignoreId),
             ],
+            'nama_kategori_en' => ['nullable', 'string', 'max:128'],
             'is_active' => ['nullable', 'in:0,1'],
         ]);
     }

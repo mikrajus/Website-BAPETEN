@@ -12,31 +12,64 @@
             var img = box.querySelector('[data-gambar-thumb]');
             var hapus = box.querySelector('[data-gambar-hapus]');
             var lama = box.querySelector('[data-gambar-lama]');
+            var hapusLama = box.querySelector('[data-gambar-hapus-lama]');
+            var hapusFlag = box.querySelector('[data-gambar-hapus-flag]');
+            var defPrev = box.querySelector('[data-gambar-default]');
             if (!input || !prev || !img || !hapus) { return; }
 
             var url = null;
+
+            function syncIdleState() {
+                var removed = hapusFlag && hapusFlag.value === '1';
+                if (lama) {
+                    lama.hidden = !!removed;
+                }
+                if (defPrev) {
+                    defPrev.hidden = !!(lama && !removed);
+                }
+            }
 
             function bersihkan() {
                 if (url) { URL.revokeObjectURL(url); url = null; }
                 img.removeAttribute('src');
                 prev.hidden = true;
-                if (lama) { lama.hidden = false; }
+                syncIdleState();
             }
 
             input.addEventListener('change', function () {
                 var file = input.files && input.files[0];
                 if (!file || file.type.indexOf('image/') !== 0) { bersihkan(); return; }
+                if (hapusFlag) { hapusFlag.value = '0'; }
                 if (url) { URL.revokeObjectURL(url); }
                 url = URL.createObjectURL(file);
                 img.src = url;
                 prev.hidden = false;
                 if (lama) { lama.hidden = true; }
+                if (defPrev) { defPrev.hidden = true; }
             });
 
             hapus.addEventListener('click', function () {
                 input.value = '';
                 bersihkan();
             });
+
+            if (hapusLama) {
+                hapusLama.addEventListener('click', function () {
+                    input.value = '';
+                    if (hapusFlag) { hapusFlag.value = '1'; }
+                    bersihkan();
+                });
+            }
+
+            var form = box.closest('form');
+            if (form) {
+                form.addEventListener('reset', function () {
+                    setTimeout(function () {
+                        if (hapusFlag) { hapusFlag.value = '0'; }
+                        bersihkan();
+                    }, 0);
+                });
+            }
         });
 
         // Multi-upload gambar (hingga batas data-max, mendukung tambah bertahap & hapus per item)
@@ -70,12 +103,21 @@
                 warn.hidden = false;
             }
 
+            function isImageFile(file) {
+                if (!file) { return false; }
+                if (file.type && file.type.indexOf('image/') === 0) { return true; }
+                return /\.(jpe?g|png|gif|webp)$/i.test(file.name || '');
+            }
+
             function updateCounter() {
                 var total = countExisting() + selectedFiles.length;
                 if (counter) {
                     counter.textContent = total + ' / ' + max + ' gambar';
                 }
-                input.disabled = total >= max;
+                // JANGAN pakai input.disabled = true karena browser tidak mengirim <input disabled> saat form di-submit!
+                var isFull = total >= max;
+                input.classList.toggle('gambar-multi-input-full', isFull);
+                input.setAttribute('aria-disabled', isFull ? 'true' : 'false');
             }
 
             function renderNewPreviews() {
@@ -131,27 +173,57 @@
                 updateCounter();
             });
 
+            input.addEventListener('click', function (e) {
+                var total = countExisting() + selectedFiles.length;
+                if (total >= max) {
+                    e.preventDefault();
+                    showWarn('Batas maksimal ' + max + ' gambar sudah tercapai. Hapus salah satu gambar terlebih dahulu jika ingin mengganti.');
+                }
+            });
+
             input.addEventListener('change', function () {
                 var incoming = Array.prototype.slice.call(input.files || []);
-                if (!incoming.length) { return; }
+                if (!incoming.length) {
+                    // Jika pengguna menekan Cancel di dialog file, pulihkan kembali file yang sudah dipilih sebelumnya
+                    syncInputFiles();
+                    return;
+                }
 
                 var remaining = Math.max(0, max - countExisting() - selectedFiles.length);
-                var skipped = 0;
+                var skippedMax = 0;
+                var skippedSize = 0;
+                var skippedType = 0;
+                var maxBytes = 6 * 1024 * 1024;
 
                 incoming.forEach(function (file) {
-                    if (file.type.indexOf('image/') !== 0) { return; }
-                    if (remaining <= 0) { skipped += 1; return; }
+                    if (!isImageFile(file)) { skippedType += 1; return; }
+                    if (file.size > maxBytes) { skippedSize += 1; return; }
+                    if (remaining <= 0) { skippedMax += 1; return; }
                     selectedFiles.push(file);
                     remaining -= 1;
                 });
 
                 syncInputFiles();
-                showWarn(skipped > 0 ? 'Batas maksimal ' + max + ' gambar tercapai. ' + skipped + ' gambar tambahan dilewati.' : '');
+                var warnings = [];
+                if (skippedMax > 0) {
+                    warnings.push('Batas maksimal ' + max + ' gambar tercapai (' + skippedMax + ' gambar dilewati).');
+                }
+                if (skippedSize > 0) {
+                    warnings.push(skippedSize + ' gambar melebihi batas ukuran 6MB.');
+                }
+                if (skippedType > 0) {
+                    warnings.push(skippedType + ' file bukan gambar yang didukung.');
+                }
+                showWarn(warnings.join(' '));
                 renderNewPreviews();
             });
 
             var form = box.closest('form');
             if (form) {
+                form.addEventListener('submit', function () {
+                    input.disabled = false;
+                    syncInputFiles();
+                });
                 form.addEventListener('reset', function () {
                     setTimeout(function () {
                         selectedFiles = [];

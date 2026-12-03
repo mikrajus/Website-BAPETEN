@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', ($isEn ?? false) ? 'BAPETEN — Nuclear Energy Regulatory Agency' : 'BAPETEN — Badan Pengawas Tenaga Nuklir')
+@section('title', __('portal.brand.site_title'))
 
 @section('content')
     @include('public.home.hero-slider')
@@ -21,7 +21,7 @@
         <div class="container">
             <div class="shortcuts-split">
                 <div class="shortcut-block">
-                    <h3>{{ ($isEn ?? false) ? 'Quick Links' : 'Tautan Pintas' }}</h3>
+                    <h3>{{ __('portal.home.shortcuts.quick_links') }}</h3>
                     <div class="shortcut-grid">
                         @foreach($shortcuts['quick_links'] as $link)
                             <x-public.shortcut-card :item="$link" />
@@ -30,7 +30,7 @@
                 </div>
 
                 <div class="shortcut-block">
-                    <h3>{{ ($isEn ?? false) ? 'International Links' : 'Tautan Internasional' }}</h3>
+                    <h3>{{ __('portal.home.shortcuts.international_links') }}</h3>
                     <div class="intl-grid">
                         @foreach($shortcuts['international_links'] as $link)
                             <x-public.shortcut-card :item="$link" />
@@ -39,7 +39,7 @@
                 </div>
 
                 <div class="shortcut-block">
-                    <h3>{{ ($isEn ?? false) ? 'GPR Articles' : 'Artikel GPR' }}</h3>
+                    <h3>{{ __('portal.home.shortcuts.gpr_articles') }}</h3>
                     @if(($shortcuts['gpr']['mode'] ?? '') === 'widget')
                         <div class="gpr-widget-wrap">
                             {!! $shortcuts['gpr']['widget_html'] !!}

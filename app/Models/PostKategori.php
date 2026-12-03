@@ -15,6 +15,18 @@ class PostKategori extends Model
 
     protected $guarded = [];
 
+    public function getDisplayNameAttribute(): string
+    {
+        if (app()->getLocale() === 'en') {
+            $en = trim((string) ($this->attributes['nama_kategori_en'] ?? ''));
+            if ($en !== '') {
+                return $en;
+            }
+        }
+
+        return (string) ($this->attributes['nama_kategori'] ?? '');
+    }
+
     /** Ambil kategori penampung; buat otomatis bila belum ada. */
     public static function penampung(): self
     {

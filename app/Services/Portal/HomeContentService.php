@@ -28,16 +28,14 @@ class HomeContentService
     ];
     public function getServiceCards(string $locale): array
     {
-        $isEn = $locale === 'en';
-
         return [
             [
                 'icon' => 'fa-bolt',
                 'image' => asset('assets/img/FRZR-logo.png'),
-                'badge' => 'FRZR',
-                'title' => $isEn ? 'Radiation Facilities & Radioactive Material Licensing' : 'Perizinan Fasilitas Radiasi dan Zat Radioaktif',
-                'desc' => $isEn ? 'Licensing services for radiation facilities and radioactive material utilization' : 'Layanan izin pemanfaatan fasilitas radiasi dan zat radioaktif',
-                'cta' => $isEn ? 'Open FRZR Licensing' : 'Buka Perizinan FRZR',
+                'badge' => __('portal.home.service_cards.frzr.badge', [], $locale),
+                'title' => __('portal.home.service_cards.frzr.title', [], $locale),
+                'desc' => __('portal.home.service_cards.frzr.desc', [], $locale),
+                'cta' => __('portal.home.service_cards.frzr.cta', [], $locale),
                 'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']),
                 'external' => false,
                 'emergency' => false,
@@ -45,10 +43,10 @@ class HomeContentService
             [
                 'icon' => 'fa-building-o',
                 'image' => asset('assets/img/IBN-logo.png'),
-                'badge' => 'IBN',
-                'title' => $isEn ? 'Nuclear Installations and Materials Licensing' : 'Perizinan Instalasi dan Bahan Nuklir',
-                'desc' => $isEn ? 'Licensing services for Nuclear Installations and Materials' : 'Layanan izin Instalasi dan Bahan Nuklir',
-                'cta' => $isEn ? 'Open IBN Licensing' : 'Buka Perizinan IBN',
+                'badge' => __('portal.home.service_cards.ibn.badge', [], $locale),
+                'title' => __('portal.home.service_cards.ibn.title', [], $locale),
+                'desc' => __('portal.home.service_cards.ibn.desc', [], $locale),
+                'cta' => __('portal.home.service_cards.ibn.cta', [], $locale),
                 'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'ibn']),
                 'external' => false,
                 'emergency' => false,
@@ -56,10 +54,10 @@ class HomeContentService
             [
                 'icon' => 'fa-commenting-o',
                 'image' => asset('assets/img/SP4N-logo.png'),
-                'badge' => 'SP4N LAPOR',
-                'title' => $isEn ? 'Public Complaints' : 'Pengaduan Masyarakat',
-                'desc' => $isEn ? 'Official aspiration and complaint channel SP4N LAPOR and Whistleblower' : 'Saluran aspirasi dan pengaduan resmi SP4N LAPOR dan Whistleblower',
-                'cta' => $isEn ? 'Submit Complaint' : 'Kirim Pengaduan',
+                'badge' => __('portal.home.service_cards.lapor.badge', [], $locale),
+                'title' => __('portal.home.service_cards.lapor.title', [], $locale),
+                'desc' => __('portal.home.service_cards.lapor.desc', [], $locale),
+                'cta' => __('portal.home.service_cards.lapor.cta', [], $locale),
                 'url' => 'https://www.lapor.go.id',
                 'external' => true,
                 'emergency' => false,
@@ -67,10 +65,10 @@ class HomeContentService
             [
                 'icon' => 'fa-exclamation-triangle',
                 'image' => asset('assets/img/emergency-logo.png'),
-                'badge' => $isEn ? '24 HOURS' : '24 JAM',
-                'title' => $isEn ? 'Nuclear Emergency' : 'Kedaruratan Nuklir',
-                'desc' => $isEn ? '24-hour rapid response hotline for radiation incident handling' : 'Hotline respons cepat 24 jam penanganan insiden radiasi',
-                'cta' => $isEn ? 'Contact Emergency Hotline' : 'Hubungi Hotline Darurat',
+                'badge' => __('portal.home.service_cards.emergency.badge', [], $locale),
+                'title' => __('portal.home.service_cards.emergency.title', [], $locale),
+                'desc' => __('portal.home.service_cards.emergency.desc', [], $locale),
+                'cta' => __('portal.home.service_cards.emergency.cta', [], $locale),
                 'url' => '#',
                 'external' => false,
                 'emergency' => true,
@@ -80,12 +78,11 @@ class HomeContentService
 
     public function getStrategicInformation(string $locale, Collection $siaranPersList, Collection $beritaTerbaru): array
     {
-        $isEn = $locale === 'en';
         $featuredPost = $siaranPersList->first();
 
         return [
-            'featured' => $this->buildFeaturedRelease($isEn, $featuredPost),
-            'news_cards' => $this->buildCompactNewsCards($isEn, $beritaTerbaru),
+            'featured' => $this->buildFeaturedRelease($locale, $featuredPost),
+            'news_cards' => $this->buildCompactNewsCards($locale, $beritaTerbaru),
         ];
     }
 
@@ -147,16 +144,16 @@ class HomeContentService
                 'id' => null,
                 'mode' => 'empty',
                 'header_title' => '',
-                'status_tag' => $isEn ? 'Latest' : 'Terkini',
+                'status_tag' => __('portal.home.shortcuts.gpr_latest', [], $locale),
                 'widget_html' => '',
                 'script_url' => '',
                 'items' => [],
             ];
         }
 
-        $headerTitle = trim(strip_tags((string) ($isEn && ! empty($headerMenu->english_name) ? $headerMenu->english_name : $headerMenu->name)));
+        $headerTitle = $headerMenu->localizedName($locale);
         $routeUrl = trim((string) $headerMenu->route);
-        $contentHtml = trim((string) $headerMenu->content);
+        $contentHtml = trim($headerMenu->localizedContent($locale));
 
         // Apabila link pada kolom `route` adalah script widget JS (atau konten berisi container widget GPR)
         if (str_ends_with(strtolower($routeUrl), '.js') || str_contains($contentHtml, 'gpr-kominfo-widget-container')) {
@@ -166,7 +163,7 @@ class HomeContentService
                 'id' => $headerMenu->id,
                 'mode' => 'widget',
                 'header_title' => $headerTitle,
-                'status_tag' => $isEn ? 'Latest' : 'Terkini',
+                'status_tag' => __('portal.home.shortcuts.gpr_latest', [], $locale),
                 'widget_html' => $contentHtml !== '' ? $contentHtml : '<div id="gpr-kominfo-widget-container"></div>',
                 'script_url' => (! $hasInlineScript && $routeUrl !== '' && $routeUrl !== '#') ? $routeUrl : '',
                 'items' => [],
@@ -183,7 +180,7 @@ class HomeContentService
             'id' => $headerMenu->id,
             'mode' => 'rss',
             'header_title' => $headerTitle,
-            'status_tag' => $isEn ? 'Latest' : 'Terkini',
+            'status_tag' => __('portal.home.shortcuts.gpr_latest', [], $locale),
             'widget_html' => $contentHtml,
             'script_url' => '',
             'items' => $items,
@@ -350,34 +347,34 @@ class HomeContentService
         return str_starts_with($url, 'http://') || str_starts_with($url, 'https://');
     }
 
-    private function buildFeaturedRelease(bool $isEn, ?object $featuredPost): ?array
+    private function buildFeaturedRelease(string $locale, ?Post $featuredPost): ?array
     {
         if (! $featuredPost) {
             return null;
         }
 
         return [
-            'badge_category' => $featuredPost->kategori?->nama_kategori ?: ($isEn ? 'Press Release' : 'Siaran Pers'),
+            'badge_category' => $featuredPost->kategori?->display_name ?: __('portal.home.strategic.press_release', [], $locale),
             'badge_number' => 'ID #' . $featuredPost->id,
             'date' => $featuredPost->formatted_date,
-            'unit' => $featuredPost->sumber ?: ($isEn ? 'Bureau of Legal Affairs, Cooperation, and Public Communication' : 'Biro Hukum, Kerja Sama, dan Komunikasi Publik'),
-            'views' => $featuredPost->formatted_views . ($isEn ? ' views' : ' dilihat'),
-            'title' => (string) $featuredPost->judul,
-            'description' => $featuredPost->excerpt ?: ($isEn ? 'Read the full release on the detail page.' : 'Baca siaran pers selengkapnya pada halaman detail.'),
+            'unit' => $featuredPost->sumber ?: __('portal.home.strategic.default_unit', [], $locale),
+            'views' => $featuredPost->formatted_views . ' ' . __('portal.home.strategic.views_suffix', [], $locale),
+            'title' => $featuredPost->localizedJudul($locale),
+            'description' => $featuredPost->excerpt,
             'image' => $featuredPost->image_news_url,
             'url' => $featuredPost->detail_url,
         ];
     }
 
-    private function buildCompactNewsCards(bool $isEn, Collection $beritaTerbaru): array
+    private function buildCompactNewsCards(string $locale, Collection $beritaTerbaru): array
     {
         return $beritaTerbaru
             ->take(3)
-            ->map(function (object $dbPost) use ($isEn): array {
+            ->map(function (Post $dbPost) use ($locale): array {
                 return [
                     'id' => (int) $dbPost->id,
-                    'title' => Str::limit((string) $dbPost->judul, 85),
-                    'excerpt' => Str::limit($dbPost->excerpt, 130) ?: ($isEn ? 'Read the full article on the detail page.' : 'Baca berita selengkapnya pada halaman detail.'),
+                    'title' => Str::limit($dbPost->localizedJudul($locale), 85),
+                    'excerpt' => Str::limit($dbPost->excerpt, 130),
                     'url' => $dbPost->detail_url,
                     'thumb' => $dbPost->thumbnail_url,
                 ];

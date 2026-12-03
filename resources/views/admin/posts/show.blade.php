@@ -195,6 +195,19 @@
                         <span>Isi berita lewat tombol "Edit" di atas.</span>
                     </div>
                 @endif
+                @if (filled($post->judul_en) || filled($post->abstrak_en) || filled($post->konten_en))
+                    <hr>
+                    <h4 class="mb-8"><i class="fa fa-globe"></i> Konten Bahasa Inggris (English)</h4>
+                    @if (filled($post->judul_en))
+                        <p><strong>Title:</strong> {{ $post->judul_en }}</p>
+                    @endif
+                    @if (filled($post->abstrak_en))
+                        <div class="info-box mb-8">{!! Html::clean($post->abstrak_en) !!}</div>
+                    @endif
+                    @if (filled($post->konten_en))
+                        <div class="info-box-padat">{!! Html::clean($post->konten_en) !!}</div>
+                    @endif
+                @endif
             </div>
         </div>
     </section>

@@ -17,9 +17,7 @@
             $hapusFilter = fn (string $key) => route('admin.posts.index', Arr::except($queryAktif, $key));
             $namaKategori = fn ($id) => optional($kategoris->firstWhere('id', (int) $id))->nama_kategori;
             $namaStatus = fn ($id) => optional($statuses->firstWhere('id', (int) $id))->nama_status;
-            $portalBase = rtrim((string) config('legacy_media.base_url'), '/')
-                ?: 'https://dummy-bapeten.bapeten.go.id';
-            $urlBerita = fn ($post) => $portalBase.'/berita/'.$post->id.'-'.$post->url;
+            $urlBerita = fn ($post) => route('public.berita.detail', $post->url ?: $post->id);
         @endphp
 
         <x-admin.page-header title="Kelola Berita" />

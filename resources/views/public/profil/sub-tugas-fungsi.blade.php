@@ -1,8 +1,10 @@
 {{-- Sub-tab Tugas dan Fungsi: desain kartu tetap seperti sebelumnya, isi ditarik dari route Menu Tusi (#52) --}}
 <div class="sub-pane {{ $sub === 'tugas-fungsi' ? 'active' : '' }}" id="sub-tugas-fungsi">
     <div class="content-card">
-        <h2 class="tf-main-title">{{ $profilData['tugas_fungsi']['title'] }}</h2>
-        <div class="tf-divider"></div>
+        @if (! empty($profilData['tugas_fungsi']['title']))
+            <h2 class="tf-main-title">{{ $profilData['tugas_fungsi']['title'] }}</h2>
+            <div class="tf-divider"></div>
+        @endif
 
         @if (! empty($profilData['tugas_fungsi']['parsed']))
             @if (! empty($profilData['tugas_fungsi']['intro']))
@@ -50,7 +52,7 @@
 
             @if (! empty($profilData['tugas_fungsi']['sumber']))
                 <div class="tf-section mb-0">
-                    <h3 class="tf-section-heading">Sumber</h3>
+                    <h3 class="tf-section-heading">{{ __('portal.profil.source_heading') }}</h3>
                     <p class="tf-paragraph">{{ $profilData['tugas_fungsi']['sumber'] }}</p>
                 </div>
             @endif

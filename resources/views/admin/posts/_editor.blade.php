@@ -136,14 +136,14 @@
                     </button>
                     <div class="ed-pop ed-pop-lebar" data-ed-pop-panel="image">
                         <div class="ed-pop-judul">Sisipkan Gambar</div>
-                        <label class="ed-pop-label">Pilih gambar dari komputer</label>
+                        <label class="ed-pop-label">Pilih gambar dari komputer (klik gambar di konten untuk Resize / Pan &amp; Zoom Crop)</label>
                         <input type="file" class="ed-pop-file" data-image-file accept="image/jpeg,image/png,image/gif,image/webp,image/bmp">
                         <label class="ed-pop-label">atau tempel URL gambar</label>
                         <input type="text" class="ed-pop-input" data-image-url placeholder="https://contoh.com/gambar.jpg">
                         <label class="ed-pop-label">Keterangan gambar (alt)</label>
                         <input type="text" class="ed-pop-input" data-image-alt placeholder="Teks alternatif (opsional)">
                         <div class="ed-pop-aksi">
-                            <button type="button" class="btn btn-primary btn-xs btn-flat" data-image-ok>Simpan</button>
+                            <button type="button" class="btn btn-primary btn-xs btn-flat" data-image-ok>Sisipkan</button>
                             <button type="button" class="btn btn-default btn-xs btn-flat" data-link-batal>Batal</button>
                         </div>
                         <div class="ed-pop-status" data-image-status></div>

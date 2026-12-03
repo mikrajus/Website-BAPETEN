@@ -38,12 +38,12 @@ class ServiceCatalogContentService
     private function layananTabs(): array
     {
         return [
-            'perizinan' => ['label' => 'Perizinan', 'badge' => 'FRZR & IBN'],
-            'inspeksi' => ['label' => 'Inspeksi', 'badge' => 'FRZR & IBN'],
-            'penunjukan' => ['label' => 'Penunjukan Sertifikasi', 'badge' => 'LUK/LP'],
-            'pekerja-radiasi' => ['label' => 'Pekerja Radiasi', 'badge' => 'PPR/PKZR'],
-            'petugas-ibn' => ['label' => 'Petugas IBN', 'badge' => null],
-            'sertifikasi' => ['label' => 'Sertifikasi', 'badge' => 'PENGUJI & AHLI'],
+            'perizinan' => ['label' => __('portal.layanan.tabs.perizinan'), 'badge' => 'FRZR & IBN'],
+            'inspeksi' => ['label' => __('portal.layanan.tabs.inspeksi'), 'badge' => 'FRZR & IBN'],
+            'penunjukan' => ['label' => __('portal.layanan.tabs.penunjukan'), 'badge' => 'LUK/LP'],
+            'pekerja-radiasi' => ['label' => __('portal.layanan.tabs.pekerja_radiasi'), 'badge' => 'PPR/PKZR'],
+            'petugas-ibn' => ['label' => __('portal.layanan.tabs.petugas_ibn'), 'badge' => null],
+            'sertifikasi' => ['label' => __('portal.layanan.tabs.sertifikasi'), 'badge' => 'PENGUJI & AHLI'],
         ];
     }
 
@@ -110,20 +110,20 @@ class ServiceCatalogContentService
 
         if ($parentMenu && (int) $parentMenu->is_active === 1) {
             $parentPost = $postsByMenuId[$parentMenu->id] ?? null;
-            $parentRawHtml = $parentPost?->konten ?: ((string) $parentMenu->content);
+            $parentRawHtml = $parentPost?->localizedKonten() ?: $parentMenu->localizedContent();
             $parentHtml = $this->profileContent->normalizeContentHtml($parentRawHtml);
 
             if ($includeParentAsFirstSubIfHasPost || $parentHtml !== '') {
                 $parentKey = 'menu-' . $parentMenu->id;
-                $parentName = trim(strip_tags((string) $parentMenu->name));
-                $parentLabel = $parentPost?->judul ?: $parentName;
+                $parentName = $parentMenu->localizedName();
+                $parentLabel = $parentPost?->localizedJudul() ?: $parentName;
 
                 $subItems[$parentKey] = [
                     'key' => $parentKey,
                     'menu_id' => (int) $parentMenu->id,
                     'post_id' => $parentPost?->id,
                     'label' => $parentLabel,
-                    'title' => $parentPost?->judul ?: $parentLabel,
+                    'title' => $parentPost?->localizedJudul() ?: $parentLabel,
                     'route' => (string) $parentMenu->route,
                     'summary' => $parentHtml !== '' ? $this->extractSummaryFromHtml($parentHtml) : '',
                     'content_html' => $parentHtml,
@@ -133,10 +133,11 @@ class ServiceCatalogContentService
 
         foreach ($childMenus as $menu) {
             $post = $postsByMenuId[$menu->id] ?? null;
-            $rawName = trim(strip_tags((string) $menu->name));
-            $label = $rawName;
-            $title = $post?->judul ?: $label;
-            $rawHtml = $post?->konten ?: ((string) $menu->content);
+            $label = $menu->localizedName();
+            $rawHtml = $post?->localizedKonten() ?: $menu->localizedContent();
+            $localizedTitle = $post?->localizedJudul() ?? '';
+            $isEnBlank = app()->getLocale() === 'en' && trim($localizedTitle) === '' && trim(strip_tags((string) $rawHtml)) === '';
+            $title = $isEnBlank ? '' : ($localizedTitle !== '' ? $localizedTitle : $label);
             $contentHtml = $this->profileContent->normalizeContentHtml($rawHtml);
             $key = 'menu-' . $menu->id;
             $summary = $contentHtml !== '' ? $this->extractSummaryFromHtml($contentHtml) : '';
@@ -161,7 +162,7 @@ class ServiceCatalogContentService
             }
         }
 
-        $parentTitle = $parentMenu ? trim(strip_tags((string) $parentMenu->name)) : '';
+        $parentTitle = $parentMenu ? $parentMenu->localizedName() : '';
 
         return [
             'title' => $parentTitle,
@@ -318,14 +319,14 @@ class ServiceCatalogContentService
 
         foreach ($childMenus as $menu) {
             $post = $postsByMenuId[$menu->id] ?? null;
-            $label = trim(strip_tags((string) $menu->name));
-            $key = $this->resolveIconsepTabKey($label, (int) $menu->id);
-            $rawHtml = $post?->konten ?: ((string) $menu->content);
+            $label = $menu->localizedName();
+            $key = $this->resolveIconsepTabKey(trim(strip_tags((string) $menu->name)), (int) $menu->id);
+            $rawHtml = $post?->localizedKonten() ?: $menu->localizedContent();
             $contentHtml = $this->profileContent->normalizeContentHtml($rawHtml);
 
             $rawDate = $post?->tgl_tayang ?: $post?->created_at;
             $formattedDate = $rawDate
-                ? \Carbon\Carbon::parse($rawDate)->translatedFormat('d F Y')
+                ? \Carbon\Carbon::parse($rawDate)->locale(app()->getLocale())->translatedFormat('d F Y')
                 : '';
 
             $tabs[$key] = [
@@ -339,7 +340,7 @@ class ServiceCatalogContentService
                 'menu_id' => (int) $menu->id,
                 'post_id' => $post?->id,
                 'label' => $label,
-                'title' => $post?->judul ?: $label,
+                'title' => $post?->localizedJudul() ?: $label,
                 'date' => $formattedDate,
                 'unit' => trim((string) ($post?->sumber ?? '')),
                 'views' => number_format((int) ($post?->lihat ?? 0)),
@@ -395,13 +396,15 @@ class ServiceCatalogContentService
             ->orderByDesc('id')
             ->first();
 
-        $rawHtml = $post?->konten ?: ($menu?->content ?: '');
+        $rawHtml = $post?->localizedKonten() ?: ($menu?->localizedContent() ?: '');
         $contentHtml = $this->profileContent->normalizeContentHtml((string) $rawHtml);
         $cards = $this->parseKontakCardsFromHtml($contentHtml);
+        $localizedTitle = $post?->localizedJudul() ?? '';
+        $isEnBlank = app()->getLocale() === 'en' && trim($localizedTitle) === '' && trim(strip_tags((string) $rawHtml)) === '';
 
         return [
             'id' => $post?->id,
-            'title' => $post?->judul ?: ($menu ? trim(strip_tags((string) $menu->name)) : 'Kontak Kami'),
+            'title' => $isEnBlank ? '' : ($localizedTitle !== '' ? $localizedTitle : ($menu ? $menu->localizedName() : __('portal.kontak.title'))),
             'content_html' => $contentHtml,
             'cards' => $cards,
         ];
@@ -540,12 +543,14 @@ class ServiceCatalogContentService
             ->orderByDesc('id')
             ->first();
 
-        $rawHtml = $post?->konten ?: ($menu?->content ?: '');
+        $rawHtml = $post?->localizedKonten() ?: ($menu?->localizedContent() ?: '');
         $contentHtml = $this->profileContent->normalizeContentHtml((string) $rawHtml);
+        $localizedTitle = $post?->localizedJudul() ?? '';
+        $isEnBlank = app()->getLocale() === 'en' && trim($localizedTitle) === '' && trim(strip_tags((string) $rawHtml)) === '';
 
         return [
             'id' => $post?->id,
-            'title' => $post?->judul ?: ($menu ? trim(strip_tags((string) $menu->name)) : 'Syarat dan Kondisi Penggunaan Portal Resmi BAPETEN'),
+            'title' => $isEnBlank ? '' : ($localizedTitle !== '' ? $localizedTitle : ($menu ? $menu->localizedName() : __('portal.syarat.title'))),
             'content_html' => $contentHtml,
         ];
     }

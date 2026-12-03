@@ -27,13 +27,24 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group required">
-                        <label class="control-label" for="nama_kategori">Nama Kategori</label>
+                        <label class="control-label" for="nama_kategori">Nama Kategori (Indonesia)</label>
                         <input type="text" id="nama_kategori" name="nama_kategori" class="form-control"
                                value="{{ old('nama_kategori') }}" maxlength="32" required autofocus>
                         <span class="form-hint">
                             Muncul sebagai pilihan pada dropdown &ldquo;Kategori&rdquo; di form berita. Maksimal 32 karakter.
                         </span>
                         @error('nama_kategori')
+                            <span class="form-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label" for="nama_kategori_en">Category Name (English)</label>
+                        <input type="text" id="nama_kategori_en" name="nama_kategori_en" class="form-control"
+                               value="{{ old('nama_kategori_en') }}" maxlength="128" placeholder="Example: Press Release">
+                        <span class="form-hint">Opsional. Ditampilkan saat portal dalam mode English.</span>
+                        @error('nama_kategori_en')
                             <span class="form-error">{{ $message }}</span>
                         @enderror
                     </div>

@@ -911,3 +911,46 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Proteksi universal tata letak untuk seluruh kontainer konten HTML dari database */
+.profil-db-content,
+.lp-db-content,
+.ic-db-content,
+.terms-card,
+.pimpinan-modal-content {
+    display: flow-root;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.profil-db-content::after,
+.lp-db-content::after,
+.ic-db-content::after,
+.terms-card::after,
+.pimpinan-modal-content::after {
+    content: "";
+    display: block;
+    clear: both;
+}
+
+.profil-db-content :is(div, section, article, p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote),
+.lp-db-content :is(div, section, article, p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote),
+.ic-db-content :is(div, section, article, p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote),
+.terms-card :is(div, section, article, p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote),
+.pimpinan-modal-content :is(div, section, article, p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote) {
+    float: none !important;
+    position: static !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+.profil-db-content :is(img, table, iframe),
+.lp-db-content :is(img, table, iframe),
+.ic-db-content :is(img, table, iframe),
+.terms-card :is(img, table, iframe),
+.pimpinan-modal-content :is(img, table, iframe) {
+    float: none !important;
+    max-width: 100% !important;
+}

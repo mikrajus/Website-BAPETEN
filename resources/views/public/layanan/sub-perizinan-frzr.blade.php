@@ -39,7 +39,7 @@
             </div>
 
             <div class="lp-white-card">
-                <h2 class="lp-flow-heading">Tahapan &amp; Alur Proses Perizinan BALIS 2.5</h2>
+                <h2 class="lp-flow-heading">{{ __('portal.layanan.balis_flow_heading') }}</h2>
                 <div class="lp-steps-list">
                     @foreach($layananData['tahapan_balis'] as $step)
                         <div class="lp-step-row">
@@ -56,21 +56,21 @@
 
         <aside class="lp-right-col">
             <div class="lp-balis-card">
-                <div class="lp-balis-kicker">LAYANAN MANDIRI CEPAT</div>
-                <h3 class="lp-balis-title">Sistem Perizinan BALIS Online</h3>
+                <div class="lp-balis-kicker">{{ __('portal.layanan.balis_kicker') }}</div>
+                <h3 class="lp-balis-title">{{ __('portal.layanan.balis_title') }}</h3>
                 <p class="lp-balis-desc">
-                    Sistem BALIS melayani masyarakat mengajukan izin sumber radiasi dan zat radioaktif di seluruh Indonesia secara transparan.
+                    {{ __('portal.layanan.balis_desc') }}
                 </p>
                 <div class="lp-balis-action">
                     <a href="https://balis.bapeten.go.id" target="_blank" rel="noopener" class="lp-balis-btn">
-                        <span>Akses Portal Balis 2.5</span>
+                        <span>{{ __('portal.layanan.balis_btn') }}</span>
                         <i class="fa fa-external-link"></i>
                     </a>
                 </div>
             </div>
 
             <div class="lp-white-card lp-law-card">
-                <h3 class="lp-law-heading">DASAR HUKUM</h3>
+                <h3 class="lp-law-heading">{{ __('portal.layanan.law_heading') }}</h3>
                 <ul class="lp-law-list">
                     @foreach($layananData['dasar_hukum'] as $law)
                         <li>

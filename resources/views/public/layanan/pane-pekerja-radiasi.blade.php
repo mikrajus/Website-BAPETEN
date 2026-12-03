@@ -32,7 +32,7 @@
                         </div>
                         <div>
                             <h2 class="lp-card-title">{{ $item['title'] }}</h2>
-                            <div class="lp-card-unit">Sertifikasi Kompetensi Pekerja Radiasi (PPR / PKZR / OR / AR)</div>
+                            <div class="lp-card-unit">{{ __('portal.layanan.unit_pekerja_radiasi') }}</div>
                         </div>
                     </div>
 

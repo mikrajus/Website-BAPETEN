@@ -1,6 +1,6 @@
 <div class="top-bar">
     <div class="container top-bar-inner">
-        <a href="{{ route('public.kontak') }}" class="top-bar-contact">{{ ($isEn ?? false) ? 'Contact Us' : 'Kontak Kami' }}</a>
+        <a href="{{ route('public.kontak') }}" class="top-bar-contact">{{ __('portal.top_bar.contact_us') }}</a>
         <div class="lang-switch">
             <a href="{{ route('public.lang', 'en') }}" class="{{ ($isEn ?? false) ? 'active' : '' }}" id="lang-en">English</a>
             <span class="sep">|</span>

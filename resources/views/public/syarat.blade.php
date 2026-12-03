@@ -1,11 +1,11 @@
 @extends('layouts.public')
 
-@section('title', 'Syarat dan Kondisi — BAPETEN')
+@section('title', __('portal.syarat.page_title'))
 
 @section('content')
     <x-public.page-hero
-        :title="$syaratData['title'] ?? 'Syarat dan Kondisi Penggunaan Portal Resmi BAPETEN'"
-        subtitle="Ketentuan hukum, hak cipta, dan kebijakan privasi penggunaan situs web resmi Badan Pengawas Tenaga Nuklir."
+        :title="$syaratData['title'] ?? __('portal.syarat.title')"
+        :subtitle="__('portal.syarat.subtitle')"
         section-class="terms-hero"
     />
 

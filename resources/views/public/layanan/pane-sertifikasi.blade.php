@@ -32,7 +32,7 @@
                         </div>
                         <div>
                             <h2 class="lp-card-title">{{ $item['title'] }}</h2>
-                            <div class="lp-card-unit">Sertifikasi Penguji Berkualifikasi &amp; Tenaga Ahli</div>
+                            <div class="lp-card-unit">{{ __('portal.layanan.unit_sertifikasi') }}</div>
                         </div>
                     </div>
 

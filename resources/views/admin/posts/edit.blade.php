@@ -35,22 +35,20 @@
                             </div>
                         </div>
 
-                        <div class="form-group required">
-                            <label class="control-label" for="judul">Judul Berita</label>
-                            <input type="text" id="judul" name="judul" class="form-control" maxlength="255" required
-                                   value="{{ old('judul', $post->judul) }}"
-                                   placeholder="Contoh: BAPETEN Gelar Sosialisasi Pengawasan PLTN di Jakarta">
-                            <span class="form-hint">Maksimal 255 karakter.</span>
-                        </div>
+                        @include('admin.posts._bilingual-fields', ['post' => $post])
 
                         <div class="form-group" data-gambar-unggah>
+                            <input type="hidden" name="remove_thumbnail" value="0" data-gambar-hapus-flag>
                             <label class="control-label" for="thumbnail">Thumbnail</label>
                             <input type="file" id="thumbnail" name="thumbnail" class="form-control" accept="image/*" data-gambar-input>
-                            <span class="form-hint">jpg/jpeg/png/gif/webp, Kosongkan bila tidak diganti.</span>
+                            <span class="form-hint">jpg/jpeg/png/gif/webp. Kosongkan bila tidak diganti; jika dihapus atau kosong akan menggunakan gambar default.</span>
                             @if ($post->thumbnail && $post->thumbnail_url)
                                 <div class="gambar-unggah-prev" data-gambar-lama>
                                     <img class="gambar-unggah-img" src="{{ $post->thumbnail_url }}" alt="Thumbnail saat ini">
                                     <span class="gambar-unggah-label">Thumbnail saat ini</span>
+                                    <button type="button" class="gambar-unggah-hapus" data-gambar-hapus-lama title="Hapus thumbnail saat ini dan gunakan gambar default">
+                                        <i class="fa fa-trash"></i> Hapus Thumbnail
+                                    </button>
                                 </div>
                             @endif
                             <div class="gambar-unggah-prev" data-gambar-prev hidden>
@@ -85,20 +83,6 @@
                                 @endforeach
                             </div>
                         </div>
-
-                        @include('admin.posts._editor', [
-                            'for' => 'abstrak',
-                            'label' => 'Abstrak / Ringkasan',
-                            'jenis' => 'abstrak',
-                            'value' => old('abstrak', $post->abstrak),
-                        ])
-
-                        @include('admin.posts._editor', [
-                            'for' => 'konten',
-                            'label' => 'Isi / Konten Berita',
-                            'jenis' => 'konten',
-                            'value' => old('konten', $post->konten),
-                        ])
 
                         <div class="form-group">
                             <label class="control-label" for="sumber">Sumber Berita</label>

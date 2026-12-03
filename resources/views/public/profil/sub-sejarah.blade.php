@@ -1,8 +1,10 @@
 {{-- Sub-tab Sejarah: desain timeline tetap seperti sebelumnya, isi ditarik dari route Menu Sejarah (#51) --}}
 <div class="sub-pane {{ $sub === 'sejarah' ? 'active' : '' }}" id="sub-sejarah">
     <div class="content-card">
-        <p class="section-kicker">LATAR BELAKANG & LANDASAN HISTORIS</p>
-        <h2 class="sejarah-title">{{ $profilData['sejarah']['title'] }}</h2>
+        @if (! empty($profilData['sejarah']['title']) || ! empty($profilData['sejarah']['content_html']))
+            <p class="section-kicker">{{ __('portal.profil.sejarah_kicker') }}</p>
+            <h2 class="sejarah-title">{{ $profilData['sejarah']['title'] }}</h2>
+        @endif
         @if (! empty($profilData['sejarah']['intro']))
             <p class="sejarah-intro">{{ $profilData['sejarah']['intro'] }}</p>
         @endif

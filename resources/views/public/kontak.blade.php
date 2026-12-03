@@ -1,11 +1,11 @@
 @extends('layouts.public')
 
-@section('title', 'Kontak Kami — BAPETEN')
+@section('title', __('portal.kontak.page_title'))
 
 @section('content')
     <x-public.page-hero
-        :title="$kontakData['title'] ?? 'Kontak Kami'"
-        subtitle="Hubungi kantor pusat, loket pelayanan perizinan, atau layanan kehumasan Badan Pengawas Tenaga Nuklir."
+        :title="$kontakData['title'] ?? __('portal.kontak.title')"
+        :subtitle="__('portal.kontak.subtitle')"
         section-class="kontak-hero"
     />
 
@@ -13,7 +13,7 @@
         <div class="container">
             <div class="map-frame-box">
                 <iframe
-                    title="Lokasi Kantor Pusat BAPETEN"
+                    title="{{ __('portal.kontak.map_title') }}"
                     src="https://www.openstreetmap.org/export/embed.html?bbox=106.814%2C-6.168%2C106.826%2C-6.158&amp;layer=mapnik"
                     class="kontak-map-iframe">
                 </iframe>

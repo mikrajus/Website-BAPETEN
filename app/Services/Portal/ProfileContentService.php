@@ -4,6 +4,7 @@ namespace App\Services\Portal;
 
 use App\Models\Menu;
 use App\Models\Post;
+use App\Support\Html;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -18,9 +19,9 @@ class ProfileContentService
         return [
             'tabs' => $this->tabs(),
             'sub_tabs' => [
-                'sejarah' => 'Sejarah',
-                'visi-misi' => 'Visi Misi',
-                'tugas-fungsi' => 'Tugas dan Fungsi',
+                'sejarah' => __('portal.profil.sub_tabs.sejarah'),
+                'visi-misi' => __('portal.profil.sub_tabs.visi_misi'),
+                'tugas-fungsi' => __('portal.profil.sub_tabs.tugas_fungsi'),
             ],
             'sejarah' => $this->getSejarahData(),
             'visi_misi' => $this->getVisiMisiData(),
@@ -35,11 +36,11 @@ class ProfileContentService
     private function tabs(): array
     {
         return [
-            'tentang' => ['label' => 'Tentang BAPETEN'],
-            'struktur' => ['label' => 'Struktur Organisasi'],
-            'ruang-lingkup' => ['label' => 'Ruang Lingkup'],
-            'arti-logo' => ['label' => 'Arti Logo'],
-            'program-prioritas' => ['label' => 'Program Prioritas'],
+            'tentang' => ['label' => __('portal.profil.tabs.tentang')],
+            'struktur' => ['label' => __('portal.profil.tabs.struktur')],
+            'ruang-lingkup' => ['label' => __('portal.profil.tabs.ruang_lingkup')],
+            'arti-logo' => ['label' => __('portal.profil.tabs.arti_logo')],
+            'program-prioritas' => ['label' => __('portal.profil.tabs.program_prioritas')],
         ];
     }
 
@@ -140,7 +141,7 @@ class ProfileContentService
 
                 $label = $rawLabel;
                 if (preg_match('/^\d{4}\s*[-–—\/]\s*\d{4}$/', $label)) {
-                    $label = 'Tahun ' . $label;
+                    $label = __('portal.profil.year_prefix') . ' ' . $label;
                 }
 
                 if ($label !== '' && ($text !== '' || $heading !== '')) {
@@ -207,7 +208,7 @@ class ProfileContentService
         if (preg_match('/<p[^>]*>\s*(?:<em>)?\s*(?:Source|Sumber)\s*:\s*(.*?)(?:<\/em>)?\s*<\/p>/isu', $html, $sm)) {
             $sourceText = $this->cleanPlainText($sm[1]);
             if ($sourceText !== '') {
-                $source = 'Sumber: ' . $sourceText;
+                $source = __('portal.profil.source_prefix') . ' ' . $sourceText;
             }
         }
 
@@ -599,10 +600,10 @@ class ProfileContentService
 
         foreach ($childMenus as $child) {
             $post = $this->findPostByMenu($child);
-            $childHtml = $post?->konten ?: ($child->content ?: '');
+            $childHtml = $post?->localizedKonten() ?: ($child->localizedContent() ?: '');
             if (trim(strip_tags((string) $childHtml)) !== '') {
                 $sections[] = [
-                    'heading' => $post?->judul ?: trim(strip_tags((string) $child->name)),
+                    'heading' => $post?->localizedJudul() ?: $child->localizedName(),
                     'intro' => $this->cleanPlainText($childHtml),
                     'items' => [],
                 ];
@@ -842,11 +843,12 @@ class ProfileContentService
 
     /**
      * 6. Program Prioritas: membaca route dari Menu Program Prioritas (#57) dan sub-menunya (#97, #98, #99),
-     * lalu memetakan isinya ke dalam kartu (.pp-outer-card, .pp-national-card).
+     * lalu memetakan struktur H1 (section), H2 (judul kartu), dan P/list (isi kartu) ke dalam grid kartu.
      */
     private function getProgramPrioritasData(): array
     {
         $main = $this->resolveFromMenuRoute(57, ['program prioritas']);
+        $main['structured'] = $this->parseProgramPrioritasStructured((string) ($main['content_html'] ?? ''));
         $parentId = (int) ($main['menu_id'] ?: 57);
 
         $childMenus = Menu::query()
@@ -859,27 +861,404 @@ class ProfileContentService
         $items = [];
         foreach ($childMenus as $child) {
             $post = $this->findPostByMenu($child);
-            $html = $post?->konten ?: ($child->content ?: '');
+            $html = $post?->localizedKonten() ?: ($child->localizedContent() ?: '');
 
             if (trim(strip_tags((string) $html)) !== '') {
                 $normalized = $this->normalizeContentHtml((string) $html);
+                $abstrak = $this->cleanPlainText((string) ($post?->localizedAbstrak() ?? ''));
                 $items[] = [
                     'id' => $post?->id,
                     'menu_id' => $child->id,
                     'menu_route' => $child->route,
-                    'short_label' => trim(strip_tags((string) $child->name)),
-                    'title' => $post?->judul ?: trim(strip_tags((string) $child->name)),
+                    'short_label' => $child->localizedName(),
+                    'title' => $post?->localizedJudul() ?: $child->localizedName(),
                     'slug' => $post?->url ?? '',
+                    'detail_url' => $post ? route('public.berita.detail', $post->url ?: $post->id) : '',
                     'content_html' => $normalized,
+                    'structured' => $this->parseProgramPrioritasStructured($normalized),
+                    'summary_paragraphs' => $this->extractProgramPrioritasSummary($normalized, $abstrak),
                     'parsed_blocks' => $this->parseProgramPrioritasBlocks($normalized),
                 ];
             }
+        }
+
+        if ($main['title'] === '' && ! empty($items)) {
+            $menu = $this->findMenuRecord(57, ['program prioritas']);
+            $main['title'] = $menu?->localizedName() ?: '';
         }
 
         return [
             'main' => $main,
             'items' => $items,
         ];
+    }
+
+    /**
+     * Memetakan konten HTML berbasis heading editor (H1 -> section, H2 -> kartu, P/H3/list -> isi kartu).
+     * Paragraf sebelum H1/H2 menjadi subtitle; paragraf terakhir diawali "Sumber:"/"Source:" menjadi catatan sumber.
+     */
+    private function parseProgramPrioritasStructured(string $html): array
+    {
+        $empty = [
+            'parsed' => false,
+            'intro' => [],
+            'sections' => [],
+            'source' => '',
+        ];
+
+        if (trim(strip_tags($html)) === '') {
+            return $empty;
+        }
+
+        $dom = new \DOMDocument();
+        $prevUseErrors = libxml_use_internal_errors(true);
+        $dom->loadHTML(
+            '<?xml encoding="utf-8" ?><div data-pp-root="1">' . $html . '</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+        );
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevUseErrors);
+
+        $root = $dom->documentElement;
+        if (! $root) {
+            return $empty;
+        }
+
+        $flatNodes = [];
+        $this->collectProgramPrioritasNodes($root, $flatNodes, $dom);
+
+        $hasHeading = false;
+        foreach ($flatNodes as $node) {
+            if (in_array($node['tag'], ['h1', 'h2'], true) && $node['plain'] !== '') {
+                $hasHeading = true;
+                break;
+            }
+        }
+
+        if (! $hasHeading) {
+            return $empty;
+        }
+
+        $lastNonEmptyIdx = null;
+        foreach ($flatNodes as $idx => $node) {
+            if ($node['plain'] !== '' || ! empty($node['list_items'])) {
+                $lastNonEmptyIdx = $idx;
+            }
+        }
+
+        $intro = [];
+        $sections = [];
+        $source = '';
+        $currentSectionIdx = null;
+        $currentCardIdx = null;
+        $currentFocusIdx = null;
+
+        foreach ($flatNodes as $idx => $node) {
+            $tag = $node['tag'];
+            $plain = $node['plain'];
+
+            if ($tag === 'h1') {
+                if ($plain === '') {
+                    continue;
+                }
+                $sections[] = [
+                    'label' => $plain,
+                    'intro' => [],
+                    'cards' => [],
+                ];
+                $currentSectionIdx = count($sections) - 1;
+                $currentCardIdx = null;
+                $currentFocusIdx = null;
+                continue;
+            }
+
+            if ($tag === 'h2') {
+                if ($plain === '') {
+                    continue;
+                }
+                if ($currentSectionIdx === null) {
+                    $sections[] = [
+                        'label' => '',
+                        'intro' => [],
+                        'cards' => [],
+                    ];
+                    $currentSectionIdx = 0;
+                }
+                $sections[$currentSectionIdx]['cards'][] = [
+                    'title' => $plain,
+                    'blocks' => [],
+                ];
+                $currentCardIdx = count($sections[$currentSectionIdx]['cards']) - 1;
+                $currentFocusIdx = null;
+                continue;
+            }
+
+            if (in_array($tag, ['h3', 'h4'], true)) {
+                if ($plain === '') {
+                    continue;
+                }
+                if ($currentCardIdx !== null && $currentSectionIdx !== null) {
+                    $sections[$currentSectionIdx]['cards'][$currentCardIdx]['blocks'][] = [
+                        'type' => 'focus',
+                        'title' => $plain,
+                        'paragraphs' => [],
+                    ];
+                    $currentFocusIdx = count($sections[$currentSectionIdx]['cards'][$currentCardIdx]['blocks']) - 1;
+                } elseif ($currentSectionIdx !== null) {
+                    $sections[$currentSectionIdx]['cards'][] = [
+                        'title' => $plain,
+                        'blocks' => [],
+                    ];
+                    $currentCardIdx = count($sections[$currentSectionIdx]['cards']) - 1;
+                    $currentFocusIdx = null;
+                }
+                continue;
+            }
+
+            if ($tag === 'ul' || $tag === 'ol') {
+                $listItems = $node['list_items'] ?? [];
+                if (empty($listItems)) {
+                    continue;
+                }
+                if ($currentSectionIdx !== null && $currentCardIdx !== null) {
+                    $sections[$currentSectionIdx]['cards'][$currentCardIdx]['blocks'][] = [
+                        'type' => 'list',
+                        'ordered' => $tag === 'ol',
+                        'items' => $listItems,
+                    ];
+                    $currentFocusIdx = null;
+                }
+                continue;
+            }
+
+            // Paragraf / blockquote / leaf div / text node
+            if ($plain === '') {
+                continue;
+            }
+
+            if ($idx === $lastNonEmptyIdx && preg_match('/^(?:sumber|source)\s*:/iu', $plain)) {
+                $source = $plain;
+                continue;
+            }
+
+            $inlineHtml = $node['inline_html'] !== '' ? $node['inline_html'] : e($plain);
+
+            if ($currentSectionIdx === null) {
+                $intro[] = $inlineHtml;
+            } elseif ($currentCardIdx === null) {
+                $sections[$currentSectionIdx]['intro'][] = $inlineHtml;
+            } elseif ($currentFocusIdx !== null) {
+                $sections[$currentSectionIdx]['cards'][$currentCardIdx]['blocks'][$currentFocusIdx]['paragraphs'][] = $inlineHtml;
+            } else {
+                $sections[$currentSectionIdx]['cards'][$currentCardIdx]['blocks'][] = [
+                    'type' => 'p',
+                    'html' => $inlineHtml,
+                ];
+            }
+        }
+
+        // Pastikan minimal ada 1 section berisi label/kartu/intro
+        $sections = array_values(array_filter($sections, function (array $sec): bool {
+            return $sec['label'] !== '' || ! empty($sec['intro']) || ! empty($sec['cards']);
+        }));
+
+        if (empty($sections)) {
+            return $empty;
+        }
+
+        return [
+            'parsed' => true,
+            'intro' => $intro,
+            'sections' => $sections,
+            'source' => $source,
+        ];
+    }
+
+    private function collectProgramPrioritasNodes(\DOMNode $parent, array &$flatNodes, \DOMDocument $dom): void
+    {
+        $blockTags = ['h1', 'h2', 'h3', 'h4', 'p', 'ul', 'ol', 'div', 'section', 'article', 'blockquote'];
+
+        foreach ($parent->childNodes as $child) {
+            if ($child->nodeType === XML_TEXT_NODE) {
+                $plain = $this->cleanPlainText((string) $child->textContent);
+                if ($plain !== '') {
+                    $flatNodes[] = [
+                        'tag' => 'p',
+                        'plain' => $plain,
+                        'inline_html' => e($plain),
+                    ];
+                }
+                continue;
+            }
+
+            if (! $child instanceof \DOMElement) {
+                continue;
+            }
+
+            $tag = strtolower($child->nodeName);
+
+            if (in_array($tag, ['div', 'section', 'article'], true)) {
+                $hasNestedBlock = false;
+                foreach ($child->childNodes as $grandChild) {
+                    if ($grandChild instanceof \DOMElement && in_array(strtolower($grandChild->nodeName), $blockTags, true)) {
+                        $hasNestedBlock = true;
+                        break;
+                    }
+                }
+
+                if ($hasNestedBlock) {
+                    $this->collectProgramPrioritasNodes($child, $flatNodes, $dom);
+                    continue;
+                }
+
+                $innerHtml = $this->innerHtmlOfElement($child, $dom);
+                $plain = $this->cleanPlainText($innerHtml);
+                if ($plain !== '') {
+                    $flatNodes[] = [
+                        'tag' => 'p',
+                        'plain' => $plain,
+                        'inline_html' => $this->sanitizeProgramPrioritasInlineHtml($innerHtml),
+                    ];
+                }
+                continue;
+            }
+
+            if ($tag === 'ul' || $tag === 'ol') {
+                $listItems = [];
+                foreach ($child->childNodes as $li) {
+                    if ($li instanceof \DOMElement && strtolower($li->nodeName) === 'li') {
+                        $liHtml = $this->innerHtmlOfElement($li, $dom);
+                        $liPlain = $this->cleanPlainText($liHtml);
+                        if ($liPlain !== '') {
+                            $listItems[] = $this->sanitizeProgramPrioritasInlineHtml($liHtml);
+                        }
+                    }
+                }
+                if (! empty($listItems)) {
+                    $flatNodes[] = [
+                        'tag' => $tag,
+                        'plain' => '',
+                        'list_items' => $listItems,
+                    ];
+                }
+                continue;
+            }
+
+            if (in_array($tag, ['h1', 'h2', 'h3', 'h4', 'p', 'blockquote'], true)) {
+                $innerHtml = $this->innerHtmlOfElement($child, $dom);
+                $plain = $this->cleanPlainText($innerHtml);
+                if ($plain !== '') {
+                    $flatNodes[] = [
+                        'tag' => $tag === 'blockquote' ? 'p' : $tag,
+                        'plain' => $plain,
+                        'inline_html' => $this->sanitizeProgramPrioritasInlineHtml($innerHtml),
+                    ];
+                }
+            }
+        }
+    }
+
+    private function innerHtmlOfElement(\DOMElement $element, \DOMDocument $dom): string
+    {
+        $html = '';
+        foreach ($element->childNodes as $child) {
+            $html .= $dom->saveHTML($child);
+        }
+
+        return $html;
+    }
+
+    private function sanitizeProgramPrioritasInlineHtml(string $html): string
+    {
+        $cleaned = Html::clean($html);
+        // Pertahankan tag inline aman agar tipografi kartu tetap seragam dan bersih
+        $stripped = strip_tags($cleaned, '<strong><b><em><i><u><a><br><sup><sub>');
+        $stripped = preg_replace('/\s+style="[^"]*"/i', '', $stripped) ?? $stripped;
+        $stripped = preg_replace('/\s+class="[^"]*"/i', '', $stripped) ?? $stripped;
+
+        return trim($stripped);
+    }
+
+    /**
+     * Membuat ringkasan paragraf yang bersih dari post legacy (tanpa H1/H2) untuk ditampilkan pada kartu grid.
+     */
+    private function extractProgramPrioritasSummary(string $html, string $abstrak = ''): array
+    {
+        if ($abstrak !== '') {
+            return [$this->trimExcerptByWord($abstrak, 300)];
+        }
+
+        $dom = new \DOMDocument();
+        $prevUseErrors = libxml_use_internal_errors(true);
+        $dom->loadHTML(
+            '<?xml encoding="utf-8" ?><div data-pp-sum="1">' . $html . '</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+        );
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevUseErrors);
+
+        $root = $dom->documentElement;
+        if (! $root) {
+            return [];
+        }
+
+        $summary = [];
+        $totalChars = 0;
+
+        foreach ($root->childNodes as $child) {
+            if (! $child instanceof \DOMElement) {
+                continue;
+            }
+            $tag = strtolower($child->nodeName);
+
+            if ($tag === 'p') {
+                $plain = $this->cleanPlainText($child->textContent ?? '');
+                if ($plain === '') {
+                    continue;
+                }
+
+                // Lewati subjudul bold pendek seperti <p><strong>Tujuan</strong></p>
+                $strongs = $child->getElementsByTagName('strong');
+                if ($strongs->length > 0 && $this->cleanPlainText($strongs->item(0)->textContent ?? '') === $plain && mb_strlen($plain) <= 100) {
+                    continue;
+                }
+
+                $excerpt = $this->trimExcerptByWord($plain, 240);
+                $summary[] = $excerpt;
+                $totalChars += mb_strlen($excerpt);
+            } elseif (($tag === 'ul' || $tag === 'ol') && count($summary) < 2 && $totalChars < 200) {
+                foreach ($child->getElementsByTagName('li') as $li) {
+                    $liPlain = $this->cleanPlainText($li->textContent ?? '');
+                    if ($liPlain !== '') {
+                        $excerpt = $this->trimExcerptByWord($liPlain, 220);
+                        $summary[] = $excerpt;
+                        $totalChars += mb_strlen($excerpt);
+                        break;
+                    }
+                }
+            }
+
+            if (count($summary) >= 2 || $totalChars >= 360) {
+                break;
+            }
+        }
+
+        return $summary;
+    }
+
+    private function trimExcerptByWord(string $text, int $maxLength): string
+    {
+        if (mb_strlen($text) <= $maxLength) {
+            return $text;
+        }
+
+        $cut = mb_substr($text, 0, $maxLength);
+        $lastSpace = mb_strrpos($cut, ' ');
+        if ($lastSpace !== false && $lastSpace > (int) ($maxLength * 0.6)) {
+            $cut = mb_substr($cut, 0, $lastSpace);
+        }
+
+        return rtrim($cut, " \t\n\r\0\x0B,;:-") . '...';
     }
 
     private function parseProgramPrioritasBlocks(string $html): array
@@ -910,13 +1289,15 @@ class ProfileContentService
         $menu = $this->findMenuRecord($defaultMenuId, $menuNameAliases);
         $post = $this->findPostByMenu($menu);
 
-        $rawHtml = $post?->konten ?: ($menu?->content ?: '');
+        $rawHtml = $post?->localizedKonten() ?: ($menu?->localizedContent() ?: '');
+        $localizedTitle = $post?->localizedJudul() ?? '';
+        $isEnBlank = app()->getLocale() === 'en' && trim($localizedTitle) === '' && trim(strip_tags((string) $rawHtml)) === '';
 
         return [
             'id' => $post?->id,
             'menu_id' => $menu?->id ?? $defaultMenuId,
             'menu_route' => $menu?->route ?? '',
-            'title' => $post?->judul ?: ($menu ? trim(strip_tags((string) $menu->name)) : ''),
+            'title' => $isEnBlank ? '' : ($localizedTitle !== '' ? $localizedTitle : ($menu ? $menu->localizedName() : '')),
             'slug' => $post?->url ?? '',
             'thumbnail_url' => ! empty($post?->thumbnail) ? $post->thumbnail_url : null,
             'image_news_url' => ! empty($post?->image_news) ? $post->image_news_url : null,

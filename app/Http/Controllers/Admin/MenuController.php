@@ -136,6 +136,7 @@ class MenuController extends Controller
             'name' => ['required', 'string', 'max:128'],
             'english_name' => ['nullable', 'string', 'max:128'],
             'content' => ['nullable', 'string'],
+            'content_en' => ['nullable', 'string'],
             'parent' => ['nullable', 'integer'],
             'route' => ['nullable', 'string', 'max:255'],
             'order' => ['nullable', 'integer'],

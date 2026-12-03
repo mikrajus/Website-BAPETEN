@@ -1,6 +1,6 @@
 @props([
     'card',
-    'readMoreLabel' => 'Baca Selengkapnya',
+    'readMoreLabel' => null,
 ])
 
 <div class="bt-card">
@@ -19,10 +19,10 @@
     <div class="bt-card-footer">
         <span class="bt-readtime" @if(!empty($card['id'])) data-read-duration-post="{{ $card['id'] }}" @endif>
             <i class="fa fa-clock-o" aria-hidden="true"></i>
-            <span data-read-duration-text>{{ ($isEn ?? false) ? 'Read: 0 min' : 'Dibaca: 0 menit' }}</span>
+            <span data-read-duration-text>{{ __('portal.home.strategic.read_duration_zero') }}</span>
         </span>
         <a href="{{ $card['url'] }}" class="bt-readmore">
-            {{ $readMoreLabel }} <i class="fa fa-arrow-circle-right" aria-hidden="true"></i>
+            {{ $readMoreLabel ?? __('portal.home.strategic.read_more') }} <i class="fa fa-arrow-circle-right" aria-hidden="true"></i>
         </a>
     </div>
 </div>

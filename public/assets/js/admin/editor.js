@@ -11,7 +11,33 @@
     var URL_UNGAH = window.ADMIN_MEDIA_UPLOAD_URL || '';
     var CSRF = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
 
+    function bersihkanGayaTataLetak(root) {
+        if (!root || !root.querySelectorAll) {
+            return;
+        }
+        var propertiTerlarang = [
+            'float', 'position', 'top', 'right', 'bottom', 'left', 'z-index',
+            'width', 'min-width', 'max-width', 'height', 'min-height', 'max-height',
+            'margin', 'margin-left', 'margin-right', 'padding-left', 'padding-right'
+        ];
+        Array.prototype.forEach.call(root.querySelectorAll('[style]'), function (el) {
+            var tag = (el.tagName || '').toUpperCase();
+            if (tag === 'IMG' || tag === 'TABLE' || tag === 'IFRAME') {
+                el.style.removeProperty('float');
+                el.style.removeProperty('position');
+                return;
+            }
+            propertiTerlarang.forEach(function (prop) {
+                el.style.removeProperty(prop);
+            });
+            if (!el.getAttribute('style') || !el.getAttribute('style').trim()) {
+                el.removeAttribute('style');
+            }
+        });
+    }
+
     function bersihkanHtml(area) {
+        bersihkanGayaTataLetak(area);
         var html = area.innerHTML;
         var norma = html.replace(/^\s+/, '').replace(/\s+$/, '');
         if (norma === '' || norma === '<br>' || norma === '<p><br></p>' || norma === '<div><br></div>') {
@@ -33,6 +59,9 @@
 
         area.addEventListener('input', sinkron);
         area.addEventListener('blur', sinkron);
+        area.addEventListener('paste', function () {
+            window.setTimeout(sinkron, 0);
+        });
 
         if (teks.value.trim() !== '') {
             area.innerHTML = teks.value;
@@ -392,6 +421,41 @@
             tutupPop();
         }
 
+        function pilihGambarInline(imgEl, startCrop) {
+            if (!imgEl || !window.AdminInlineImageEditor) {
+                return;
+            }
+            window.AdminInlineImageEditor.select({
+                area: area,
+                img: imgEl,
+                startCrop: !!startCrop,
+                onUpload: function (fileToUpload, ok, fail) {
+                    unggah(fileToUpload, 'gambar', function (d) { ok(d.url); }, fail);
+                },
+                onSync: sinkron
+            });
+        }
+
+        function sisipGambarUrl(u, alt) {
+            var token = 'edimg_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+            var altAttr = alt ? ' alt="' + escAttr(alt) + '"' : '';
+            sisipHtml('<img src="' + escAttr(u) + '"' + altAttr + ' data-ed-new="' + token + '" style="max-width: 100%; height: auto;">');
+            var inserted = area.querySelector('img[data-ed-new="' + token + '"]');
+            if (inserted) {
+                inserted.removeAttribute('data-ed-new');
+                sinkron();
+                var activate = function () { pilihGambarInline(inserted, false); };
+                if (inserted.complete && inserted.naturalWidth > 0) {
+                    window.setTimeout(activate, 30);
+                } else {
+                    inserted.addEventListener('load', function onL() {
+                        inserted.removeEventListener('load', onL);
+                        activate();
+                    });
+                }
+            }
+        }
+
         function terapkanGambar() {
             var panel = wadah.querySelector('[data-ed-pop-panel="image"]');
             var file = panel.querySelector('[data-image-file]');
@@ -402,22 +466,40 @@
             var alt = (inputAlt.value || '').trim();
             status.textContent = '';
 
-            function gambar(u) {
-                var altAttr = alt !== '' ? ' alt="' + escAttr(alt) + '"' : '';
-                sisipHtml('<img src="' + escAttr(u) + '"' + altAttr + ' style="max-width: 100%; height: auto;">');
-            }
-
             if (file.files && file.files[0]) {
                 status.textContent = 'Mengunggah...';
-                unggah(file.files[0], 'gambar', function (d) { gambar(d.url); }, function (m) { status.textContent = m; });
+                unggah(file.files[0], 'gambar', function (d) {
+                    file.value = '';
+                    inputUrl.value = '';
+                    inputAlt.value = '';
+                    sisipGambarUrl(d.url, alt);
+                }, function (m) { status.textContent = m; });
                 return;
             }
             if (url !== '') {
-                gambar(url);
+                inputUrl.value = '';
+                inputAlt.value = '';
+                sisipGambarUrl(url, alt);
                 return;
             }
             status.textContent = 'Pilih gambar atau isi URL.';
         }
+
+        // Klik gambar di dalam field konten untuk Resize/Align/Pan & Zoom Crop langsung di tempat;
+        // Double-click langsung masuk mode Pan & Zoom Crop!
+        area.addEventListener('click', function (e) {
+            var img = e.target && e.target.tagName === 'IMG' ? e.target : null;
+            if (img && area.contains(img)) {
+                pilihGambarInline(img, false);
+            }
+        });
+        area.addEventListener('dblclick', function (e) {
+            var img = e.target && e.target.tagName === 'IMG' ? e.target : null;
+            if (img && area.contains(img)) {
+                e.preventDefault();
+                pilihGambarInline(img, true);
+            }
+        });
 
         function jadikanVideo(isi) {
             var t = (isi || '').trim();

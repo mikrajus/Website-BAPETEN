@@ -6,14 +6,10 @@
             </div>
             <div class="footer-zi-text">
                 <div class="footer-zi-title">
-                    {{ ($isEn ?? false)
-                        ? 'Integrity Zone, Corruption-Free Area, Clean and Serving Bureaucratic Area'
-                        : 'Zona Integritas, Wilayah Bebas Korupsi, Wilayah Birokrasi Bersih dan Melayani' }}
+                    {{ __('portal.footer.zi_title') }}
                 </div>
                 <div class="footer-zi-sub">
-                    {{ ($isEn ?? false)
-                        ? 'BAPETEN is committed to serving without bribery, illegal levies, and gratification.'
-                        : 'BAPETEN berkomitmen melayani tanpa suap, tanpa pungutan liar, dan tanpa gratifikasi.' }}
+                    {{ __('portal.footer.zi_sub') }}
                 </div>
             </div>
         </div>
@@ -22,30 +18,30 @@
     <div class="footer-main">
         <div class="container footer-grid">
             <div class="footer-col footer-col-info">
-                <h3 class="footer-agency-title">{{ ($isEn ?? false) ? 'Nuclear Energy Regulatory Agency (BAPETEN)' : 'Badan Pengawas Tenaga Nuklir' }}</h3>
+                <h3 class="footer-agency-title">{{ __('portal.footer.agency_title') }}</h3>
                 <div class="footer-address">
                     Jl. Gajah Mada No. 8, Petojo Utara, Gambir, Jakarta Pusat 10130<br>
-                    {{ ($isEn ?? false) ? 'Phone:' : 'Telepon:' }} (021) 6385-4883 / Fax: (021) 6385-4884<br>
-                    {{ ($isEn ?? false) ? 'Official Email:' : 'Email Resmi:' }} info@bapeten.go.id
+                    {{ __('portal.footer.phone_label') }} (021) 6385-4883 / Fax: (021) 6385-4884<br>
+                    {{ __('portal.footer.email_label') }} info@bapeten.go.id
                 </div>
 
                 <div class="visitor-stats-row">
-                    <div class="visitor-stats-title">{{ ($isEn ?? false) ? 'Visitor Statistics' : 'Statistik Pengunjung' }}</div>
+                    <div class="visitor-stats-title">{{ __('portal.footer.visitor_stats') }}</div>
                     <div class="visitor-stats-pill">
                         <div class="v-stat-cell">
-                            <span class="v-label">{{ ($isEn ?? false) ? 'Today:' : 'Hari ini:' }}</span>
+                            <span class="v-label">{{ __('portal.footer.today') }}</span>
                             <span class="v-num">{{ $visitorStats['today'] ?? 0 }}</span>
                         </div>
                         <div class="v-stat-cell">
-                            <span class="v-label">{{ ($isEn ?? false) ? 'This Month:' : 'Bulan ini:' }}</span>
+                            <span class="v-label">{{ __('portal.footer.month') }}</span>
                             <span class="v-num">{{ $visitorStats['month'] ?? 0 }}</span>
                         </div>
                         <div class="v-stat-cell">
-                            <span class="v-label">{{ ($isEn ?? false) ? 'This Week:' : 'Minggu ini:' }}</span>
+                            <span class="v-label">{{ __('portal.footer.week') }}</span>
                             <span class="v-num">{{ $visitorStats['week'] ?? 0 }}</span>
                         </div>
                         <div class="v-stat-cell">
-                            <span class="v-label">{{ ($isEn ?? false) ? 'This Year:' : 'Tahun ini:' }}</span>
+                            <span class="v-label">{{ __('portal.footer.year') }}</span>
                             <span class="v-num">{{ $visitorStats['year'] ?? 0 }}</span>
                         </div>
                     </div>
@@ -53,7 +49,7 @@
             </div>
 
             <div class="footer-col footer-col-social">
-                <h3>{{ ($isEn ?? false) ? 'BAPETEN Social Media' : 'Media Sosial BAPETEN' }}</h3>
+                <h3>{{ __('portal.footer.social_title') }}</h3>
                 <div class="social-icons-grid">
                     <a href="https://www.instagram.com/bapeten" target="_blank" rel="noopener" class="social-icon-btn" title="Instagram BAPETEN">
                         <i class="fa fa-instagram"></i>
@@ -83,13 +79,13 @@
     <div class="footer-bottom">
         <div class="container footer-bottom-inner">
             <div class="footer-copy">
-                <span class="copy-symbol">&copy;</span> {{ ($isEn ?? false) ? 'Nuclear Energy Regulatory Agency (BAPETEN) 2026' : 'Badan Pengawas Tenaga Nuklir 2026' }}
+                <span class="copy-symbol">&copy;</span> {{ __('portal.footer.copyright') }}
                 <span class="footer-pipe">|</span>
-                <a href="{{ route('public.home') }}">{{ ($isEn ?? false) ? 'Sitemap' : 'Peta Situs' }}</a>
+                <a href="{{ route('public.home') }}">{{ __('portal.footer.sitemap') }}</a>
             </div>
             <div>
                 <a href="#top" class="footer-back-top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">
-                    {{ ($isEn ?? false) ? 'Back to top' : 'Kembali ke atas' }} <i class="fa fa-arrow-up"></i>
+                    {{ __('portal.footer.back_to_top') }} <i class="fa fa-arrow-up"></i>
                 </a>
             </div>
         </div>

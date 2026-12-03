@@ -26,19 +26,37 @@
         @method('PUT')
         <div class="box-body pt-18">
             <div class="row">
-                <div class="col-md-8">
+                <div class="col-md-6">
                     <div class="form-group required">
-                        <label class="control-label" for="title">Judul Slider</label>
+                        <label class="control-label" for="title">Judul Slider (Indonesia)</label>
                         <input type="text" id="title" name="title" class="form-control"
                                value="{{ old('title', $slider->title) }}" required autofocus placeholder="Judul banner...">
                     </div>
                 </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label" for="title_en">Slider Title (English)</label>
+                        <input type="text" id="title_en" name="title_en" class="form-control"
+                               value="{{ old('title_en', $slider->title_en) }}" placeholder="Banner title in English...">
+                    </div>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label class="control-label" for="description">Deskripsi</label>
-                <textarea id="description" name="description" class="form-control" rows="3"
-                          placeholder="Deskripsi singkat slider...">{{ old('description', $slider->description) }}</textarea>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label" for="description">Deskripsi (Indonesia)</label>
+                        <textarea id="description" name="description" class="form-control" rows="3"
+                                  placeholder="Deskripsi singkat slider...">{{ old('description', $slider->description) }}</textarea>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label" for="description_en">Description (English)</label>
+                        <textarea id="description_en" name="description_en" class="form-control" rows="3"
+                                  placeholder="Short slider description in English...">{{ old('description_en', $slider->description_en) }}</textarea>
+                    </div>
+                </div>
             </div>
 
             <div class="form-group">
@@ -71,7 +89,7 @@
                         <span class="gambar-unggah-label">Gambar sekarang: {{ basename($slider->file) }}</span>
                     </div>
                 @endif
-                <span class="form-hint">Pilih file baru untuk mengganti gambar lama (JPG/PNG/GIF/WEBP). Maksimal 2 MB.</span>
+                <span class="form-hint">Pilih file baru untuk mengganti gambar lama (JPG/PNG/GIF/WEBP). Maksimal 6 MB.</span>
                 <div class="gambar-unggah-prev" data-gambar-prev hidden>
                     <img class="gambar-unggah-img" data-gambar-thumb alt="Pratinjau gambar">
                     <button type="button" class="gambar-unggah-hapus" data-gambar-hapus title="Batalkan pilihan gambar">

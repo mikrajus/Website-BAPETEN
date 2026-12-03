@@ -184,6 +184,86 @@ class Post extends Model
         return route('public.berita.detail', $this->url ?: $this->id);
     }
 
+    public function localizedJudul(?string $locale = null): string
+    {
+        $lang = $locale ?? app()->getLocale();
+        if ($lang === 'en') {
+            $en = trim((string) ($this->attributes['judul_en'] ?? ''));
+            if ($en !== '') {
+                return $en;
+            }
+
+            if ((string) ($this->attributes['bahasa'] ?? '') === '2') {
+                return (string) ($this->attributes['judul'] ?? '');
+            }
+
+            return '';
+        }
+
+        return (string) ($this->attributes['judul'] ?? '');
+    }
+
+    public function localizedAbstrak(?string $locale = null): string
+    {
+        $lang = $locale ?? app()->getLocale();
+        if ($lang === 'en') {
+            $en = trim((string) ($this->attributes['abstrak_en'] ?? ''));
+            if ($en !== '') {
+                return $en;
+            }
+
+            if ((string) ($this->attributes['bahasa'] ?? '') === '2') {
+                return (string) ($this->attributes['abstrak'] ?? '');
+            }
+
+            return '';
+        }
+
+        return (string) ($this->attributes['abstrak'] ?? '');
+    }
+
+    public function localizedKonten(?string $locale = null): string
+    {
+        $lang = $locale ?? app()->getLocale();
+        if ($lang === 'en') {
+            $en = trim((string) ($this->attributes['konten_en'] ?? ''));
+            if ($en !== '') {
+                return $en;
+            }
+
+            if ((string) ($this->attributes['bahasa'] ?? '') === '2') {
+                return (string) ($this->attributes['konten'] ?? '');
+            }
+
+            return '';
+        }
+
+        return (string) ($this->attributes['konten'] ?? '');
+    }
+
+    public function hasEnglishContent(): bool
+    {
+        return trim((string) ($this->attributes['judul_en'] ?? '')) !== ''
+            || trim((string) ($this->attributes['konten_en'] ?? '')) !== ''
+            || trim((string) ($this->attributes['abstrak_en'] ?? '')) !== ''
+            || (string) ($this->attributes['bahasa'] ?? '') === '2';
+    }
+
+    public function getDisplayJudulAttribute(): string
+    {
+        return $this->localizedJudul();
+    }
+
+    public function getDisplayAbstrakAttribute(): string
+    {
+        return $this->localizedAbstrak();
+    }
+
+    public function getDisplayKontenAttribute(): string
+    {
+        return $this->localizedKonten();
+    }
+
     public function getFormattedDateAttribute(): string
     {
         $raw = $this->tgl_tayang ?: $this->created_at;
@@ -191,7 +271,7 @@ class Post extends Model
             return '';
         }
 
-        return \Carbon\Carbon::parse($raw)->translatedFormat('d F Y');
+        return \Carbon\Carbon::parse($raw)->locale(app()->getLocale())->translatedFormat('d F Y');
     }
 
     public function getShortDateAttribute(): string
@@ -201,19 +281,19 @@ class Post extends Model
             return '';
         }
 
-        return \Carbon\Carbon::parse($raw)->translatedFormat('d M Y');
+        return \Carbon\Carbon::parse($raw)->locale(app()->getLocale())->translatedFormat('d M Y');
     }
 
     public function getExcerptAttribute(): string
     {
-        $raw = $this->abstrak ?: $this->konten ?: '';
+        $raw = $this->localizedAbstrak() ?: $this->localizedKonten();
 
-        return \Illuminate\Support\Str::limit(trim(strip_tags((string) $raw)), 210);
+        return \Illuminate\Support\Str::limit(trim(strip_tags($raw)), 210);
     }
 
     public function getShortTitleAttribute(): string
     {
-        return \Illuminate\Support\Str::limit((string) $this->judul, 75);
+        return \Illuminate\Support\Str::limit($this->localizedJudul(), 75);
     }
 
     public function getFormattedViewsAttribute(): string

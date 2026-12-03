@@ -1,7 +1,7 @@
 {{-- Halaman Profil Institusi (/profil) --}}
 @extends('layouts.public')
 
-@section('title', 'Profil Institusi — BAPETEN')
+@section('title', __('portal.profil.page_title'))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('assets/css/portal-profil.css') }}">
@@ -13,18 +13,18 @@
     @php
         $profilTabs = ! empty($pillItems) ? $pillItems : $profilData['tabs'];
         $activeProfilLabel = collect($profilTabs)->firstWhere('key', $tab)['label']
-            ?? ($profilData['tabs'][$tab]['label'] ?? 'Profil');
+            ?? ($profilData['tabs'][$tab]['label'] ?? __('portal.nav.profile'));
     @endphp
 
     <x-public.breadcrumb
-        :items="[['label' => ($isEn ?? false) ? 'Profile' : 'Profil', 'url' => route('public.profil')]]"
+        :items="[['label' => __('portal.nav.profile'), 'url' => route('public.profil')]]"
         :current="$activeProfilLabel"
     />
 
     <section class="profil-intro">
         <div class="container">
-            <h1>Profil Resmi Badan Pengawas Tenaga Nuklir (BAPETEN)</h1>
-            <p>Mengenal lebih dekat sejarah, visi misi, pimpinan, ruang lingkup kedeputian, filosofi logo, dan agenda prioritas pengawasan nuklir di Indonesia.</p>
+            <h1>{{ __('portal.profil.hero_title') }}</h1>
+            <p>{{ __('portal.profil.hero_subtitle') }}</p>
         </div>
     </section>
 

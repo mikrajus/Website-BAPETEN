@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', ($isEn ?? false) ? 'BAPETEN — Nuclear Energy Regulatory Agency' : 'BAPETEN — Badan Pengawas Tenaga Nuklir')</title>
+    <title>@yield('title', __('portal.brand.site_title'))</title>
     <link rel="stylesheet" href="{{ asset('font-awesome/css/font-awesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('fonts/filament/filament/inter/index.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/portal-layout.css') }}">
@@ -23,8 +23,8 @@
     @include('public.partials.footer')
     @include('public.partials.emergency-modal')
 
+    <script>window.BAPETEN_I18N = @json(__('portal.js'));</script>
     <script src="{{ asset('assets/js/portal-ui.js') }}"></script>
-    <script src="{{ asset('assets/js/portal-i18n.js') }}"></script>
     <!-- {{-- Opsional: aktifkan ResponsiveVoice dengan API key Anda dari responsivevoice.org --}}
     {{-- <script src="https://code.responsivevoice.org/responsivevoice.js?key=YOUR_RESPONSIVEVOICE_KEY"></script> --}} -->
     <script src="{{ asset('assets/js/jquery-3.7.1.min.js') }}" defer></script>

@@ -5,13 +5,8 @@
                 <img src="{{ asset('assets/img/logo_bapeten.jpg') }}" alt="Logo BAPETEN" class="brand-emblem-img">
             </div>
             <div class="brand-text">
-                @if($isEn ?? false)
-                    <span>NUCLEAR ENERGY</span>
-                    <span>REGULATORY AGENCY</span>
-                @else
-                    <span>BADAN PENGAWAS</span>
-                    <span>TENAGA NUKLIR</span>
-                @endif
+                <span>{{ __('portal.brand.line1') }}</span>
+                <span>{{ __('portal.brand.line2') }}</span>
             </div>
         </a>
 
@@ -71,11 +66,11 @@
         <div class="header-actions-wrap">
             <button type="button" class="btn-emergency-header" onclick="openEmergencyModal()">
                 <span class="siren-dot">
-                    <img src="{{ asset('assets/img/kedaruratan-logo.png') }}" alt="Kedaruratan 24 Jam" class="siren-dot-img">
+                    <img src="{{ asset('assets/img/kedaruratan-logo.png') }}" alt="{{ __('portal.header.emergency_alt') }}" class="siren-dot-img">
                 </span>
                 <span class="btn-text">
-                    <span>{{ ($isEn ?? false) ? 'Emergency' : 'Kedaruratan' }}</span>
-                    <span>{{ ($isEn ?? false) ? '24 Hours' : '24 Jam' }}</span>
+                    <span>{{ __('portal.header.emergency_line1') }}</span>
+                    <span>{{ __('portal.header.emergency_line2') }}</span>
                 </span>
             </button>
             <button type="button" class="mobile-menu-btn" onclick="document.getElementById('mainNav').classList.toggle('mobile-open')">

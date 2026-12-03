@@ -56,8 +56,11 @@ class PostController extends Controller
 
                 $query->where(function ($query) use ($like) {
                     $query->where('judul', 'like', $like)
+                        ->orWhere('judul_en', 'like', $like)
                         ->orWhere('abstrak', 'like', $like)
+                        ->orWhere('abstrak_en', 'like', $like)
                         ->orWhere('konten', 'like', $like)
+                        ->orWhere('konten_en', 'like', $like)
                         ->orWhere('sumber', 'like', $like)
                         ->orWhere('url', 'like', $like);
                 });
@@ -94,23 +97,15 @@ class PostController extends Controller
 
     public function create()
     {
-        $defaults = array_merge([
-            'bahasa' => '1',
-            'jenis_server' => '1',
-            'status_id' => '2',
-            'kategori_id' => '',
-            'status_komentar' => '0',
-        ], (array) session('admin_post_defaults', []));
-
-        return view('admin.posts.create', array_merge($this->formOptions(), [
-            'defaults' => $defaults,
-        ]));
+        return view('admin.posts.create', $this->formOptions());
     }
 
     public function store(Request $request)
     {
         $data = $this->validateRequest($request);
+        $data = $this->normalizeBilingualPayload($data);
 
+        unset($data['remove_thumbnail']);
         if ($request->hasFile('thumbnail')) {
             $data['thumbnail'] = $this->storeMediaUpload($request->file('thumbnail'), 'thumb', 'small_thumb_');
         }
@@ -133,17 +128,6 @@ class PostController extends Controller
         $data['lihat'] = 0;
 
         Post::create($data);
-
-        // Simpan pilihan terakhir admin di session agar tidak perlu mencentang ulang saat tambah berita berikutnya
-        session([
-            'admin_post_defaults' => [
-                'bahasa' => (string) $data['bahasa'],
-                'jenis_server' => (string) $data['jenis_server'],
-                'status_id' => (string) $data['status_id'],
-                'kategori_id' => (string) $data['kategori_id'],
-                'status_komentar' => (string) $data['status_komentar'],
-            ],
-        ]);
 
         return redirect()->route('admin.posts.index')->with('success', 'Berita berhasil ditambahkan.');
     }
@@ -199,10 +183,17 @@ class PostController extends Controller
         $post = Post::findOrFail($id);
 
         $data = $this->validateRequest($request);
+        $data = $this->normalizeBilingualPayload($data);
+
+        $removeThumbnail = $request->boolean('remove_thumbnail');
+        unset($data['remove_thumbnail']);
 
         if ($request->hasFile('thumbnail')) {
             $this->deleteMedia($post->thumbnail);
             $data['thumbnail'] = $this->storeMediaUpload($request->file('thumbnail'), 'thumb', 'small_thumb_');
+        } elseif ($removeThumbnail) {
+            $this->deleteMedia($post->thumbnail);
+            $data['thumbnail'] = null;
         }
 
         unset($data['image_news'], $data['keep_image_news'], $data['image_news_managed']);
@@ -305,14 +296,18 @@ class PostController extends Controller
     private function validateRequest(Request $request): array
     {
         $rules = [
-            'judul' => ['required', 'string', 'max:255'],
+            'judul' => ['nullable', 'required_without:judul_en', 'string', 'max:255'],
+            'judul_en' => ['nullable', 'required_without:judul', 'string', 'max:255'],
             'url' => ['nullable', 'string', 'max:255'],
             'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048'],
+            'remove_thumbnail' => ['nullable', 'boolean'],
             'keep_image_news' => ['nullable', 'array', 'max:'.Post::MAX_IMAGE_NEWS],
             'keep_image_news.*' => ['string', 'max:255'],
             'image_news_managed' => ['nullable', 'boolean'],
             'abstrak' => ['nullable', 'string'],
+            'abstrak_en' => ['nullable', 'string'],
             'konten' => ['nullable', 'string'],
+            'konten_en' => ['nullable', 'string'],
             'isi' => ['nullable', 'string'],
             'sumber' => ['nullable', 'string', 'max:128'],
             'bahasa' => ['required', 'in:1,2'],
@@ -330,15 +325,17 @@ class PostController extends Controller
         // Dukung unggah multi-file (image_news[]) sekaligus unggah tunggal (kompatibilitas lama)
         if (is_array($request->file('image_news'))) {
             $rules['image_news'] = ['nullable', 'array', 'max:'.Post::MAX_IMAGE_NEWS];
-            $rules['image_news.*'] = ['image', 'mimes:jpg,jpeg,png,webp', 'max:6144'];
+            $rules['image_news.*'] = ['image', 'mimes:jpg,jpeg,png,gif,webp', 'max:6144'];
         } else {
-            $rules['image_news'] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:6144'];
+            $rules['image_news'] = ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:6144'];
         }
 
         $data = $request->validate($rules, [
+            'judul.required_without' => 'Judul berita (Indonesia atau Inggris) wajib diisi minimal salah satu.',
+            'judul_en.required_without' => 'Judul berita (Indonesia atau Inggris) wajib diisi minimal salah satu.',
             'image_news.max' => 'Maksimal '.Post::MAX_IMAGE_NEWS.' gambar berita yang dapat diunggah.',
             'image_news.*.image' => 'Setiap gambar berita harus berupa file gambar yang valid.',
-            'image_news.*.mimes' => 'Format gambar berita harus jpg, jpeg, png, atau webp.',
+            'image_news.*.mimes' => 'Format gambar berita harus jpg, jpeg, png, gif, atau webp.',
             'image_news.*.max' => 'Ukuran setiap gambar berita maksimal 6MB.',
         ]);
 
@@ -346,6 +343,35 @@ class PostController extends Controller
         if (array_key_exists('isi', $data)) {
             $data['konten'] = $data['isi'];
             unset($data['isi']);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Menyelaraskan kolom bahasa (`bahasa`, `judul`, `judul_en`) untuk 3 skenario pengisian:
+     * 1. Hanya Bahasa Indonesia -> bahasa = '1'
+     * 2. Hanya Bahasa Inggris   -> bahasa = '2', judul diisi judul_en (karena kolom judul NOT NULL)
+     * 3. Dual Bahasa (ID + EN)  -> bahasa = '1' (tampil di portal ID dengan kolom ID, dan di portal EN dengan kolom *_en)
+     */
+    private function normalizeBilingualPayload(array $data): array
+    {
+        $hasId = trim((string) ($data['judul'] ?? '')) !== '';
+        $hasEn = trim((string) ($data['judul_en'] ?? '')) !== '';
+
+        if ($hasId && $hasEn) {
+            $data['bahasa'] = '1';
+        } elseif (! $hasId && $hasEn) {
+            $data['bahasa'] = '2';
+            $data['judul'] = trim((string) $data['judul_en']);
+            if (trim((string) ($data['abstrak'] ?? '')) === '' && trim((string) ($data['abstrak_en'] ?? '')) !== '') {
+                $data['abstrak'] = $data['abstrak_en'];
+            }
+            if (trim((string) ($data['konten'] ?? '')) === '' && trim((string) ($data['konten_en'] ?? '')) !== '') {
+                $data['konten'] = $data['konten_en'];
+            }
+        } else {
+            $data['bahasa'] = '1';
         }
 
         return $data;

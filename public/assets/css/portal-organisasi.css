@@ -199,6 +199,22 @@
 }
 
 /* Jajaran pimpinan BAPETEN */
+.org-chart-wrap {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.org-chart-wrap img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 8px;
+}
+
 .pimpinan-section {
     margin-top: 28px;
 }

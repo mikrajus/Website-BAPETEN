@@ -2,27 +2,27 @@
     <div class="container">
         <div class="strategic-top-bar">
             <div>
-                <h2>{{ ($isEn ?? false) ? 'BAPETEN Strategic Information' : 'Informasi Strategis BAPETEN' }}</h2>
-                <p>{{ ($isEn ?? false) ? 'Official press release channel for nuclear regulatory supervision' : 'Kanal resmi siaran pers pengawasan ketenaganukliran' }}</p>
+                <h2>{{ __('portal.home.strategic.title') }}</h2>
+                <p>{{ __('portal.home.strategic.subtitle') }}</p>
             </div>
         </div>
 
         <div class="strategic-filter-row">
             <span class="s-filter-btn active">
-                {{ ($isEn ?? false) ? 'All' : 'Semua' }}
+                {{ __('portal.nav.all') }}
             </span>
             <a href="{{ route('public.publikasi', ['kategori' => 'siaran-pers']) }}" class="s-filter-btn">
-                {{ ($isEn ?? false) ? 'Press Release' : 'Siaran Pers' }}
+                {{ __('portal.nav.press_release') }}
             </a>
             <a href="{{ route('public.publikasi', ['kategori' => 'berita']) }}" class="s-filter-btn">
-                {{ ($isEn ?? false) ? 'News' : 'Berita' }}
+                {{ __('portal.nav.news') }}
             </a>
         </div>
 
         <div class="strategic-grid">
             <div>
                 <div class="bt-col-header">
-                    <h3>{{ ($isEn ?? false) ? 'Press Release' : 'Siaran Pers' }}</h3>
+                    <h3>{{ __('portal.home.strategic.press_release') }}</h3>
                 </div>
                 <div class="sp-featured-wrap">
                     @if(!empty($strategic['featured']))
@@ -57,27 +57,27 @@
                             <div class="sp-actions-row">
                                 <div class="sp-btns-left">
                                     <button type="button" class="btn-sp-gold" onclick="speakFeatured(this)" aria-pressed="false">
-                                        <i class="fa fa-volume-up" aria-hidden="true"></i> {{ ($isEn ?? false) ? 'Listen' : 'Dengarkan' }}
+                                        <i class="fa fa-volume-up" aria-hidden="true"></i> {{ __('portal.home.strategic.listen') }}
                                     </button>
                                     <button type="button" class="btn-sp-gold" onclick="shareArticle('{{ $strategic['featured']['url'] }}')">
-                                        <i class="fa fa-share-alt"></i> {{ ($isEn ?? false) ? 'Share' : 'Bagikan' }}
+                                        <i class="fa fa-share-alt"></i> {{ __('portal.home.strategic.share') }}
                                     </button>
                                 </div>
                                 <a href="{{ $strategic['featured']['url'] }}" class="sp-readmore">
-                                    {{ ($isEn ?? false) ? 'Read More' : 'Baca Selengkapnya' }} <i class="fa fa-arrow-circle-right"></i>
+                                    {{ __('portal.home.strategic.read_more') }} <i class="fa fa-arrow-circle-right"></i>
                                 </a>
                             </div>
                         </div>
                     @else
                         <div class="sp-empty-state">
                             <i class="fa fa-bullhorn" aria-hidden="true"></i>
-                            <p>{{ ($isEn ?? false) ? 'No press releases have been published yet.' : 'Belum ada siaran pers yang dipublikasikan.' }}</p>
+                            <p>{{ __('portal.home.strategic.empty_press_release') }}</p>
                         </div>
                     @endif
                 </div>
                 <div class="sp-bottom-index-wrap">
                     <a href="{{ route('public.publikasi', ['kategori' => 'siaran-pers']) }}" class="btn-indeks-lengkap">
-                        <span>{{ ($isEn ?? false) ? 'Complete Press Release Index' : 'Indeks Siaran Pers Lengkap' }}</span>
+                        <span>{{ __('portal.home.strategic.full_press_index') }}</span>
                         <i class="fa fa-arrow-circle-right"></i>
                     </a>
                 </div>
@@ -85,14 +85,14 @@
 
             <div>
                 <div class="bt-col-header">
-                    <h3>{{ ($isEn ?? false) ? 'Latest News' : 'Berita Terkini' }}</h3>
+                    <h3>{{ __('portal.home.strategic.latest_news') }}</h3>
                 </div>
 
                 <div class="bt-cards-stack">
                     @foreach($strategic['news_cards'] as $card)
                         <x-public.news-card-compact
                             :card="$card"
-                            :read-more-label="($isEn ?? false) ? 'Read More' : 'Baca Selengkapnya'"
+                            :read-more-label="__('portal.home.strategic.read_more')"
                         />
                     @endforeach
                 </div>

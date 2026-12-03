@@ -11,17 +11,32 @@ function closeEmergencyModal() {
 
 // Hero slider beranda
 let currentSlideIdx = 0;
+let heroSlideTimer = null;
+
+function startHeroSlideTimer() {
+    if (heroSlideTimer) {
+        clearInterval(heroSlideTimer);
+        heroSlideTimer = null;
+    }
+    const slides = document.querySelectorAll('#heroSlider .hero-slide');
+    if (slides.length > 1) {
+        heroSlideTimer = setInterval(function () { goToSlide(currentSlideIdx + 1); }, 6500);
+    }
+}
 
 function goToSlide(idx) {
     const slides = document.querySelectorAll('#heroSlider .hero-slide');
     if (!slides.length) return;
-    slides[currentSlideIdx].classList.remove('active');
-    currentSlideIdx = (idx + slides.length) % slides.length;
+    if (slides[currentSlideIdx]) {
+        slides[currentSlideIdx].classList.remove('active');
+    }
+    currentSlideIdx = ((idx % slides.length) + slides.length) % slides.length;
     slides[currentSlideIdx].classList.add('active');
 }
 
 function moveSlide(step) {
     goToSlide(currentSlideIdx + step);
+    startHeroSlideTimer();
 }
 
 // Pembaca suara & bagikan artikel
@@ -29,16 +44,23 @@ function isEnglishLocale() {
     return document.body?.dataset?.locale === 'en';
 }
 
+function i18nText(key) {
+    return (window.BAPETEN_I18N && typeof window.BAPETEN_I18N[key] === 'string')
+        ? window.BAPETEN_I18N[key]
+        : '';
+}
+
 let activeSpeechButton = null;
 let activeSpeechToken = 0;
 
 function setSpeechButtonState(btnEl, isSpeaking) {
     if (!btnEl) return;
-    const listenLabel = isEnglishLocale() ? 'Listen' : 'Dengarkan';
+    const listenLabel = i18nText('listen');
+    const stopLabel = i18nText('stop');
     btnEl.classList.toggle('is-speaking', isSpeaking);
     btnEl.setAttribute('aria-pressed', isSpeaking ? 'true' : 'false');
     btnEl.innerHTML = isSpeaking
-        ? '<i class="fa fa-stop" aria-hidden="true"></i> Stop'
+        ? '<i class="fa fa-stop" aria-hidden="true"></i> ' + stopLabel
         : '<i class="fa fa-volume-up" aria-hidden="true"></i> ' + listenLabel;
 }
 
@@ -55,9 +77,7 @@ function stopActiveSpeech() {
 
 function toggleSpeech(btnEl, text) {
     if (!('speechSynthesis' in window)) {
-        alert(isEnglishLocale()
-            ? 'Your browser does not support text-to-speech.'
-            : 'Browser Anda tidak mendukung fitur pembaca suara.');
+        alert(i18nText('tts_unsupported'));
         return;
     }
 
@@ -110,7 +130,7 @@ function shareArticle(url) {
         navigator.share({ title: document.title, url: url });
     } else if (navigator.clipboard) {
         navigator.clipboard.writeText(url);
-        alert('Tautan berita berhasil disalin ke clipboard!');
+        alert(i18nText('link_copied'));
     }
 }
 
@@ -282,8 +302,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const bg = el.getAttribute('data-bg');
         if (bg) el.style.backgroundImage = "url('" + bg + "')";
     });
-    if (document.getElementById('heroSlider')) {
-        setInterval(function () { moveSlide(1); }, 6500);
+    const heroSlider = document.getElementById('heroSlider');
+    if (heroSlider) {
+        startHeroSlideTimer();
+        heroSlider.addEventListener('mouseenter', function () {
+            if (heroSlideTimer) { clearInterval(heroSlideTimer); heroSlideTimer = null; }
+        });
+        heroSlider.addEventListener('mouseleave', startHeroSlideTimer);
     }
 });
 
@@ -402,23 +427,22 @@ document.addEventListener('DOMContentLoaded', function () {
         saveStore(store);
     }
 
-    function formatCardDuration(seconds, isEn) {
+    function formatCardDuration(seconds) {
         const total = Math.max(0, Math.floor(seconds));
         if (total === 0) {
-            return isEn ? 'Read: 0 min' : 'Dibaca: 0 menit';
+            return i18nText('read_zero');
         }
         if (total < 60) {
-            return isEn ? 'Read: < 1 min' : 'Dibaca: < 1 menit';
+            return i18nText('read_under_min');
         }
         const mins = Math.floor(total / 60);
-        return (isEn ? 'Read: ' : 'Dibaca: ') + mins + (isEn ? ' min' : ' menit');
+        return i18nText('read_prefix') + mins + i18nText('read_suffix');
     }
 
     function renderCardDurations() {
         const nodes = document.querySelectorAll('[data-read-duration-post]');
         if (!nodes.length) return;
 
-        const isEn = isEnglishLocale();
         nodes.forEach(function (el) {
             const postId = el.getAttribute('data-read-duration-post');
             if (!postId) return;
@@ -426,7 +450,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const seconds = getReadSeconds(postId);
             const textNode = el.querySelector('[data-read-duration-text]');
             if (textNode) {
-                textNode.textContent = formatCardDuration(seconds, isEn);
+                textNode.textContent = formatCardDuration(seconds);
             }
             el.classList.toggle('has-read', seconds > 0);
         });

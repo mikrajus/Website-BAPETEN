@@ -22,9 +22,11 @@ class PublicPortalService
         'bahasa',
         'url',
         'judul',
+        'judul_en',
         'thumbnail',
         'image_news',
         'abstrak',
+        'abstrak_en',
         'sumber',
         'status_id',
         'kategori_id',
@@ -36,6 +38,27 @@ class PublicPortalService
     public function resolveBahasaCode(string $locale): string
     {
         return $locale === 'en' ? self::BAHASA_EN : self::BAHASA_ID;
+    }
+
+    /**
+     * Filter query post sesuai bahasa aktif.
+     * - Bahasa Inggris ('en'): menampilkan post khusus bahasa Inggris (bahasa = '2')
+     *   MAUPUN post dual-bahasa yang sudah memiliki konten/judul bahasa Inggris (`judul_en`).
+     * - Bahasa Indonesia ('id'): menampilkan post bahasa Indonesia (bahasa = '1').
+     */
+    private function applyLocaleFilter($query, string $locale)
+    {
+        if ($locale === 'en') {
+            return $query->where(function ($sub) {
+                $sub->where('bahasa', self::BAHASA_EN)
+                    ->orWhere(function ($en) {
+                        $en->whereNotNull('judul_en')
+                            ->where('judul_en', '!=', '');
+                    });
+            });
+        }
+
+        return $query->where('bahasa', self::BAHASA_ID);
     }
 
     public function getVisitorStats(): array
@@ -79,10 +102,22 @@ class PublicPortalService
         });
     }
 
-    public function getActiveSliders(?int $limit = null): Collection
+    public function getActiveSliders(?int $limit = null, ?string $locale = null): Collection
     {
+        $activeLocale = $locale ?? app()->getLocale();
+
         $query = Slider::where('is_active', 1)
             ->orderByDesc('id');
+
+        if ($activeLocale === 'en') {
+            $query->where(function ($sub) {
+                $sub->where(function ($q) {
+                    $q->whereNotNull('title_en')->where('title_en', '!=', '');
+                })->orWhere(function ($q) {
+                    $q->whereNotNull('description_en')->where('description_en', '!=', '');
+                });
+            });
+        }
 
         if ($limit !== null && $limit > 0) {
             $query->take($limit);
@@ -93,68 +128,42 @@ class PublicPortalService
 
     public function getLatestNews(string $locale, int $limit = 8): Collection
     {
-        $bahasaCode = $this->resolveBahasaCode($locale);
-
-        $posts = Post::with('kategori')
+        $query = Post::with('kategori:id,nama_kategori,nama_kategori_en')
             ->where('status_id', 1)
-            ->where('kategori_id', 2)
-            ->where('bahasa', $bahasaCode)
-            ->orderByDesc('id')
+            ->where('kategori_id', 2);
+
+        $this->applyLocaleFilter($query, $locale);
+
+        return $query->orderByDesc('id')
             ->take($limit)
             ->get();
-
-        return $posts->isNotEmpty()
-            ? $posts
-            : Post::with('kategori')->where('status_id', 1)->where('kategori_id', 2)->orderByDesc('id')->take($limit)->get();
     }
 
     public function getIconsepNews(string $locale, int $limit = 4): Collection
     {
-        $bahasaCode = $this->resolveBahasaCode($locale);
-
-        $posts = Post::with('kategori:id,nama_kategori')
+        $query = Post::with('kategori:id,nama_kategori,nama_kategori_en')
             ->select(self::LIST_COLUMNS)
             ->where('status_id', 1)
-            ->where('kategori_id', 7)
-            ->where('bahasa', $bahasaCode)
-            ->orderByDesc('id')
+            ->where('kategori_id', 7);
+
+        $this->applyLocaleFilter($query, $locale);
+
+        $posts = $query->orderByDesc('id')
             ->take($limit)
             ->get();
-
-        if ($posts->isEmpty()) {
-            $posts = Post::with('kategori:id,nama_kategori')
-                ->select(self::LIST_COLUMNS)
-                ->where('status_id', 1)
-                ->where('kategori_id', 7)
-                ->orderByDesc('id')
-                ->take($limit)
-                ->get();
-        }
 
         return $posts->isNotEmpty() ? $posts : $this->getLatestNews($locale, $limit);
     }
 
     public function getPressReleases(string $locale, int $limit = 4): Collection
     {
-        $bahasaCode = $this->resolveBahasaCode($locale);
-
-        $pressReleases = Post::with('kategori')
+        $query = Post::with('kategori:id,nama_kategori,nama_kategori_en')
             ->where('status_id', 1)
-            ->where('kategori_id', 8)
-            ->where('bahasa', $bahasaCode)
-            ->orderByDesc('id')
-            ->take($limit)
-            ->get();
+            ->where('kategori_id', 8);
 
-        if ($pressReleases->isNotEmpty()) {
-            return $pressReleases;
-        }
+        $this->applyLocaleFilter($query, $locale);
 
-        // Hanya fallback lintas bahasa dalam kategori Siaran Pers (kategori_id = 8), tidak mengambil Berita
-        return Post::with('kategori')
-            ->where('status_id', 1)
-            ->where('kategori_id', 8)
-            ->orderByDesc('id')
+        return $query->orderByDesc('id')
             ->take($limit)
             ->get();
     }
@@ -170,7 +179,9 @@ class PublicPortalService
         $activeKategoris = \App\Models\PostKategori::query()
             ->where('is_active', '1')
             ->orderBy('id')
-            ->get(['id', 'nama_kategori']);
+            ->get(['id', 'nama_kategori', 'nama_kategori_en']);
+
+        $kategorisById = $activeKategoris->keyBy('id');
 
         $pubMenus = \App\Models\Menu::query()
             ->where('parent', 8)
@@ -193,13 +204,19 @@ class PublicPortalService
                 continue;
             }
 
-            $rawLabel = trim(strip_tags((string) ($isEn && ! empty($menu->english_name) ? $menu->english_name : $menu->name)));
+            $katModel = $kategorisById->get($katId);
+            $rawLabel = '';
+            if ($isEn) {
+                $rawLabel = trim(strip_tags((string) ($menu->english_name ?: ($katModel?->nama_kategori_en ?: $menu->name))));
+            } else {
+                $rawLabel = trim(strip_tags((string) $menu->name));
+            }
             if ($rawLabel === '') {
                 continue;
             }
 
             $label = (! $isEn && strtolower($rawLabel) === 'press release')
-                ? 'Siaran Pers'
+                ? ($katModel?->nama_kategori ?: $rawLabel)
                 : $rawLabel;
 
             $categories[$slug] = [
@@ -278,15 +295,15 @@ class PublicPortalService
         string $searchQuery = '',
         int $perPage = 10
     ): LengthAwarePaginator {
-        $bahasaCode = $this->resolveBahasaCode($locale);
         $categories = $this->getPublicationCategories($locale);
         $kategoriId = $categories[$kategoriSlug]['id'] ?? null;
 
-        $query = Post::with('kategori:id,nama_kategori')
+        $query = Post::with('kategori:id,nama_kategori,nama_kategori_en')
             ->select(self::LIST_COLUMNS)
             ->where('status_id', 1)
-            ->where('bahasa', $bahasaCode)
             ->orderByDesc('id');
+
+        $this->applyLocaleFilter($query, $locale);
 
         if ($kategoriId === null) {
             $query->whereRaw('1 = 0');
@@ -297,8 +314,11 @@ class PublicPortalService
         if ($searchQuery !== '') {
             $query->where(function ($sub) use ($searchQuery) {
                 $sub->where('judul', 'like', "%{$searchQuery}%")
+                    ->orWhere('judul_en', 'like', "%{$searchQuery}%")
                     ->orWhere('abstrak', 'like', "%{$searchQuery}%")
-                    ->orWhere('konten', 'like', "%{$searchQuery}%");
+                    ->orWhere('abstrak_en', 'like', "%{$searchQuery}%")
+                    ->orWhere('konten', 'like', "%{$searchQuery}%")
+                    ->orWhere('konten_en', 'like', "%{$searchQuery}%");
             });
         }
 
@@ -307,17 +327,17 @@ class PublicPortalService
 
     public function findPostBySlugOrId(string $slug, string $locale): Post
     {
-        $post = Post::with('kategori')
+        $post = Post::with('kategori:id,nama_kategori,nama_kategori_en')
             ->where('url', $slug)
             ->orWhere('id', is_numeric($slug) ? (int) $slug : -1)
             ->first();
 
         if (! $post) {
-            $bahasaCode = $this->resolveBahasaCode($locale);
-            $post = Post::with('kategori')
-                ->where('bahasa', $bahasaCode)
-                ->orderByDesc('id')
-                ->firstOrFail();
+            $fallbackQuery = Post::with('kategori:id,nama_kategori,nama_kategori_en')
+                ->where('status_id', 1)
+                ->orderByDesc('id');
+            $this->applyLocaleFilter($fallbackQuery, $locale);
+            $post = $fallbackQuery->firstOrFail();
         }
 
         return $post;
@@ -334,26 +354,16 @@ class PublicPortalService
 
     public function getRelatedPosts(int $excludePostId, string $locale, int $limit = 4): Collection
     {
-        $bahasaCode = $this->resolveBahasaCode($locale);
-
-        $related = Post::with('kategori:id,nama_kategori')
+        $query = Post::with('kategori:id,nama_kategori,nama_kategori_en')
             ->select(self::LIST_COLUMNS)
             ->where('status_id', 1)
-            ->where('bahasa', $bahasaCode)
-            ->where('id', '!=', $excludePostId)
-            ->orderByDesc('id')
+            ->where('id', '!=', $excludePostId);
+
+        $this->applyLocaleFilter($query, $locale);
+
+        return $query->orderByDesc('id')
             ->take($limit)
             ->get();
-
-        return $related->isNotEmpty()
-            ? $related
-            : Post::with('kategori:id,nama_kategori')
-                ->select(self::LIST_COLUMNS)
-                ->where('status_id', 1)
-                ->where('id', '!=', $excludePostId)
-                ->orderByDesc('id')
-                ->take($limit)
-                ->get();
     }
 
     public function getPimpinanList(): Collection
@@ -408,18 +418,11 @@ class PublicPortalService
             return null;
         }
 
-        if (is_string($post->konten) && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $post->konten, $match)) {
+        $konten = $post->localizedKonten();
+        if (is_string($konten) && $konten !== '' && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $konten, $match)) {
             $src = html_entity_decode($match[1], ENT_QUOTES, 'UTF-8');
 
             return preg_replace('#^https?://(?:127\.0\.0\.1|localhost)(?::\d+)?/uploads/#i', '/uploads/', $src) ?? $src;
-        }
-
-        if (is_string($post->image_news) && $post->image_news !== '') {
-            return $post->image_news_url;
-        }
-
-        if (is_string($post->thumbnail) && $post->thumbnail !== '') {
-            return $post->thumbnail_url;
         }
 
         return null;

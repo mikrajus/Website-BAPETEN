@@ -9,12 +9,12 @@
         <button type="button"
                 class="lp-sub-pill {{ $sub !== 'ibn' ? 'active' : '' }}"
                 onclick="switchPerizinanSub('frzr', this)">
-            Fasilitas Radiasi dan Zat Radioaktif (FRZR)
+            {{ __('portal.layanan.sub_frzr') }}
         </button>
         <button type="button"
                 class="lp-sub-pill {{ $sub === 'ibn' ? 'active' : '' }}"
                 onclick="switchPerizinanSub('ibn', this)">
-            Instalasi dan Bahan Nuklir (IBN)
+            {{ __('portal.layanan.sub_ibn') }}
         </button>
     </div>
 

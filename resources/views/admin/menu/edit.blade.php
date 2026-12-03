@@ -40,9 +40,19 @@
                 </div>
             </div>
 
-            <div class="form-group">
-                <label class="control-label" for="content">Konten</label>
-                <textarea id="content" name="content" class="form-control" rows="4">{{ old('content', $menu->content) }}</textarea>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label" for="content">Konten (Indonesia)</label>
+                        <textarea id="content" name="content" class="form-control" rows="4">{{ old('content', $menu->content) }}</textarea>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label" for="content_en">Content (English)</label>
+                        <textarea id="content_en" name="content_en" class="form-control" rows="4">{{ old('content_en', $menu->content_en) }}</textarea>
+                    </div>
+                </div>
             </div>
 
             <div class="row">

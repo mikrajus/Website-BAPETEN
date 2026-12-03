@@ -165,15 +165,22 @@ class SliderController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'description_en' => ['nullable', 'string'],
             'type' => ['required', 'in:0,1'],
             'video_url' => ['nullable', 'string', 'max:256'],
             'url' => ['nullable', 'string', 'max:255'],
             'is_active' => ['nullable', 'integer'],
-            'file_gambar' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,gif,webp,bmp,svg', 'max:2048'],
+            'file_gambar' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,gif,webp,bmp,svg', 'max:6144'],
             'tes' => ['nullable', 'integer'],
             'tes2' => ['nullable', 'integer'],
             'tes3' => ['nullable', 'integer'],
+        ], [
+            'title.required' => 'Judul slider wajib diisi.',
+            'file_gambar.image' => 'File gambar slider harus berupa gambar yang valid.',
+            'file_gambar.mimes' => 'Format gambar slider harus JPG, PNG, GIF, WEBP, BMP, atau SVG.',
+            'file_gambar.max' => 'Ukuran gambar slider maksimal 6 MB.',
         ]);
 
         // Berkas upload tidak punya kolom di tabel, jadi jangan ikut tersimpan.

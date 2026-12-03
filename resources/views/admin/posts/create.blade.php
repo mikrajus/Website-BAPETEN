@@ -25,25 +25,20 @@
                             <div class="radio-satu-baris">
                                 @foreach ($bahasaOptions as $value => $label)
                                     <label class="radio-inline">
-                                        <input type="radio" name="bahasa" value="{{ $value }}"
-                                               {{ (string) old('bahasa', $defaults['bahasa'] ?? '1') === (string) $value ? 'checked' : '' }}>
+                                        <input type="radio" name="bahasa" value="{{ $value }}" required
+                                               {{ old('bahasa') !== null && (string) old('bahasa') === (string) $value ? 'checked' : '' }}>
                                         {{ $label }}
                                     </label>
                                 @endforeach
                             </div>
                         </div>
 
-                        <div class="form-group required">
-                            <label class="control-label" for="judul">Judul Berita</label>
-                            <input type="text" id="judul" name="judul" class="form-control" maxlength="255" required
-                                   value="{{ old('judul') }}"
-                                   placeholder="Contoh: BAPETEN Gelar Sosialisasi Pengawasan PLTN di Jakarta">
-                        </div>
+                        @include('admin.posts._bilingual-fields')
 
                         <div class="form-group" data-gambar-unggah>
                             <label class="control-label" for="thumbnail">Thumbnail</label>
                             <input type="file" id="thumbnail" name="thumbnail" class="form-control" accept="image/*" data-gambar-input>
-                            <span class="form-hint">jpg/jpeg/png/gif/webp.</span>
+                            <span class="form-hint">jpg/jpeg/png/gif/webp. Jika dikosongkan akan menggunakan gambar default.</span>
                             <div class="gambar-unggah-prev" data-gambar-prev hidden>
                                 <img class="gambar-unggah-img" data-gambar-thumb alt="Pratinjau thumbnail">
                                 <button type="button" class="gambar-unggah-hapus" data-gambar-hapus title="Batalkan pilihan thumbnail">
@@ -63,22 +58,6 @@
                             <div class="gambar-multi-grid" data-gambar-multi-grid></div>
                         </div>
 
-                        @include('admin.posts._editor', [
-                            'for' => 'abstrak',
-                            'label' => 'Abstrak / Ringkasan',
-                            'jenis' => 'abstrak',
-                            'value' => old('abstrak'),
-                            'hint' => '',
-                        ])
-
-                        @include('admin.posts._editor', [
-                            'for' => 'konten',
-                            'label' => 'Isi / Konten Berita',
-                            'jenis' => 'konten',
-                            'value' => old('konten'),
-                            'hint' => '',
-                        ])
-
                         <div class="form-group">
                             <label class="control-label" for="sumber">Sumber Berita</label>
                             <input type="text" id="sumber" name="sumber" class="form-control" maxlength="128"
@@ -92,8 +71,8 @@
                                     <div class="radio-satu-baris">
                                         @foreach ($jenisServerOptions as $value => $label)
                                             <label class="radio-inline">
-                                                <input type="radio" name="jenis_server" value="{{ $value }}"
-                                                       {{ (string) old('jenis_server', $defaults['jenis_server'] ?? '1') === (string) $value ? 'checked' : '' }}>
+                                                <input type="radio" name="jenis_server" value="{{ $value }}" required
+                                                       {{ old('jenis_server') !== null && (string) old('jenis_server') === (string) $value ? 'checked' : '' }}>
                                                 {{ $label }}
                                             </label>
                                         @endforeach
@@ -106,8 +85,8 @@
                                     <div class="radio-satu-baris">
                                         @foreach ($statuses as $s)
                                             <label class="radio-inline">
-                                                <input type="radio" name="status_id" value="{{ $s->id }}"
-                                                       {{ (string) old('status_id', $defaults['status_id'] ?? '2') === (string) $s->id ? 'checked' : '' }}>
+                                                <input type="radio" name="status_id" value="{{ $s->id }}" required
+                                                       {{ old('status_id') !== null && (string) old('status_id') === (string) $s->id ? 'checked' : '' }}>
                                                 {{ ucfirst($s->nama_status) }}
                                             </label>
                                         @endforeach
@@ -123,7 +102,7 @@
                                     <select id="kategori_id" name="kategori_id" class="form-control" required>
                                         <option value="">-- Pilih Kategori --</option>
                                         @foreach ($kategoris as $k)
-                                            <option value="{{ $k->id }}" {{ (string) old('kategori_id', $defaults['kategori_id'] ?? '') === (string) $k->id ? 'selected' : '' }}>
+                                            <option value="{{ $k->id }}" {{ (string) old('kategori_id') === (string) $k->id ? 'selected' : '' }}>
                                                 {{ $k->nama_kategori }}
                                             </option>
                                         @endforeach
@@ -144,8 +123,8 @@
                             <div class="radio-satu-baris">
                                 @foreach ($statusKomentarOptions as $value => $label)
                                     <label class="radio-inline">
-                                        <input type="radio" name="status_komentar" value="{{ $value }}"
-                                               {{ (string) old('status_komentar', $defaults['status_komentar'] ?? '0') === (string) $value ? 'checked' : '' }}>
+                                        <input type="radio" name="status_komentar" value="{{ $value }}" required
+                                               {{ old('status_komentar') !== null && (string) old('status_komentar') === (string) $value ? 'checked' : '' }}>
                                         {{ $label }}
                                     </label>
                                 @endforeach
