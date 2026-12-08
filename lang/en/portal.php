@@ -148,8 +148,7 @@ return [
         'page_title' => 'Public Services — BAPETEN',
         'main_title' => 'Public Services & Nuclear Energy Regulatory Supervision',
         'tab_aria' => 'Public Services Menu',
-        'sub_frzr' => 'Radiation Facilities & Radioactive Materials (FRZR)',
-        'sub_ibn' => 'Nuclear Installations & Materials (IBN)',
+        'open_service_link' => 'Open Service Portal',
         'tabs' => [
             'perizinan' => 'Licensing',
             'inspeksi' => 'Inspection',
@@ -157,136 +156,6 @@ return [
             'pekerja_radiasi' => 'Radiation Workers',
             'petugas_ibn' => 'Nuclear Installation Officers',
             'sertifikasi' => 'Certification',
-        ],
-        'balis_flow_heading' => 'BALIS 2.5 Licensing Stages & Process Flow',
-        'balis_kicker' => 'FAST SELF-SERVICE',
-        'balis_title' => 'BALIS Online Licensing System',
-        'balis_desc' => 'The BALIS system enables the public to apply for radiation source and radioactive material licenses across Indonesia transparently.',
-        'balis_btn' => 'Access BALIS 2.5 Portal',
-        'law_heading' => 'LEGAL BASIS',
-        'lnino_btn' => 'Access BALIS L-NINO',
-        'unit_penunjukan' => 'Testing & Certification Institution Designation',
-        'unit_pekerja_radiasi' => 'Radiation Worker Competency Certification (RPO / PKZR / OR / AR)',
-        'unit_petugas_ibn' => 'Nuclear Installation and Material Officers (IBN)',
-        'unit_sertifikasi' => 'Qualified Examiner & Expert Certification',
-        'frzr' => [
-            'title' => 'Radiation Facilities & Radioactive Material Licensing (FRZR)',
-            'unit' => 'Directorate of Licensing for Radiation Facilities and Radioactive Materials (DPFRZR)',
-            'desc' => 'Handles applications for new licenses, renewals, transfers, transport, export/import of radioactive materials, and release from regulatory control for all healthcare and industrial facilities in Indonesia through the integrated one-stop BALIS 2.5 Online system connected to Online Single Submission (OSS RBA).',
-            'sectors' => [
-                [
-                    'icon' => 'fa-stethoscope',
-                    'title' => 'Medical and Healthcare Sector',
-                    'items' => [
-                        'Diagnostic & Interventional Radiology (X-Ray, C-Arm, Dental, CT-Scan)',
-                        'Radiotherapy (LINAC, Co-60 Teletherapy, Brachytherapy)',
-                        'Nuclear Medicine (Gamma Camera, SPECT-CT, PET-CT, Radiopharmaceuticals)',
-                    ],
-                ],
-                [
-                    'icon' => 'fa-industry',
-                    'title' => 'Industrial & Research Sector',
-                    'items' => [
-                        'Industrial Gamma Radiography (Ir-192, Se-75, Co-60) & X-Ray Crawler',
-                        'Oil, Gas & Geophysical Well-Logging (Am-Be, Cs-137)',
-                        'Industrial Gauging (Thickness, Density, Level Measurement)',
-                        'Industrial Gamma Irradiators & Research Radiation Generators',
-                    ],
-                ],
-            ],
-        ],
-        'ibn' => [
-            'welcome' => [
-                'title' => 'Welcome',
-                'paragraphs' => [
-                    'In response to the demand to enhance efficiency, effectiveness, and transparency of business processes and governance in accordance with Presidential Regulation No. 81 of 2010 on the Grand Design of Bureaucratic Reform 2010–2025 toward Good Governance, the Nuclear Energy Regulatory Agency (BAPETEN) launched the BAPETEN Licensing and Inspection System Online (BALIS Online).',
-                    'BALIS Online is a web-based real-time nuclear regulatory information system built with open-source software to facilitate public licensing services for Nuclear Installations and Materials (IBN) — Licensing for Nuclear Installation and Nuclear Operators (L-NINO).',
-                    'BALIS L-NINO integrates licensing processes for nuclear installations and installation officers. It is also connected in real time to the Indonesia National Single Window (INSW) Customs portal, the Non-Tax State Revenue Online Payment System (SIMPONI) of the Ministry of Finance, and Online Single Submission (OSS).',
-                ],
-            ],
-            'card' => [
-                'title' => 'Nuclear Installations and Materials Licensing (IBN)',
-                'unit' => 'Directorate of Licensing for Nuclear Installations and Materials (DPIBN BAPETEN)',
-                'desc' => 'Conducts site, construction, commissioning, operation, and decommissioning licensing for non-reactor nuclear installations, research reactors, nuclear fuel fabrication facilities, radioactive waste management facilities, and regulatory preparation for commercial NPP/SMR development in Indonesia.',
-                'stages_title' => '5 NPP LICENSING STAGES',
-                'stages' => [
-                    ['num' => 1, 'label' => 'Site License'],
-                    ['num' => 2, 'label' => 'Construction License'],
-                    ['num' => 3, 'label' => 'Commissioning License'],
-                    ['num' => 4, 'label' => 'Operating License'],
-                    ['num' => 5, 'label' => 'Decommissioning'],
-                ],
-            ],
-            'konsultasi' => [
-                'title' => 'PRE-LICENSING NPP TECHNICAL CONSULTATION',
-                'desc' => 'BAPETEN provides a regulatory consultation desk for prospective commercial Nuclear Power Plant (NPP) and Small Modular Reactor (SMR) developers in Indonesia.',
-                'email' => 'dpibn@bapeten.go.id',
-            ],
-        ],
-        'tahapan_balis' => [
-            [
-                'num' => 1,
-                'title' => 'Company Account Registration & OSS RBA',
-                'desc' => 'Applicants register their institution/company using a Business Identification Number (NIB) integrated with the OSS portal.',
-            ],
-            [
-                'num' => 2,
-                'title' => 'Technical & Safety Document Upload',
-                'desc' => 'Submit compliance test certificates, Radiation Protection Officer (RPO) appointment letters, worker dose monitoring records (TLD), and radiation protection and safety programs.',
-            ],
-            [
-                'num' => 3,
-                'title' => 'Administrative & Technical Verification',
-                'desc' => 'BAPETEN evaluators verify radiation safety compliance and operational feasibility of equipment (Standard SLA: 7–14 working days).',
-            ],
-            [
-                'num' => 4,
-                'title' => 'PNBP Billing Code Issuance (SIMPONI)',
-                'desc' => 'Official Non-Tax State Revenue (PNBP) fees under Government Regulation No. 45 of 2023 are paid directly to the State Treasury with no intermediaries.',
-            ],
-            [
-                'num' => 5,
-                'title' => 'BSrE-Certified Electronic License Issuance',
-                'desc' => 'Licenses are issued digitally with a verification QR-Code and legally valid electronic signature.',
-            ],
-        ],
-        'dasar_hukum' => [
-            'Law No. 10 of 1997 on Nuclear Energy',
-            'Government Regulation No. 29 of 2008 on Licensing of Ionizing Radiation Sources Utilization',
-            'BAPETEN Regulation No. 4 of 2020 on Medical Radiation Safety',
-            'Government Regulation No. 45 of 2023 on Types and Tariffs of BAPETEN Non-Tax State Revenue',
-        ],
-        'inspeksi' => [
-            'frzr' => [
-                'title' => 'Radiation Facilities & Radioactive Material Inspection (FRZR)',
-                'unit' => 'Directorate of Inspection for Radiation Facilities and Radioactive Materials (DIFRZR BAPETEN)',
-                'desc' => 'BAPETEN inspectors conduct direct field oversight of licensee compliance to ensure radiation protection and safety for workers, medical patients, the public, and the environment from undue ionizing radiation exposure.',
-                'sectors' => [
-                    [
-                        'title' => 'Routine / Periodic Inspection',
-                        'desc' => 'Planned and scheduled inspections conducted periodically under BAPETEN\'s annual supervision program to continuously monitor licensee compliance with radiation safety requirements.',
-                    ],
-                    [
-                        'title' => 'Special Inspection',
-                        'desc' => 'Incidental or reactive inspections conducted outside routine schedules due to urgent conditions, such as radiation incident reports, suspected serious violations, public complaints, or follow-up on prior critical findings.',
-                    ],
-                ],
-            ],
-            'ibn' => [
-                'title' => 'Nuclear Installations & Materials Inspection (IBN)',
-                'unit' => 'Directorate of Inspection for Nuclear Installations and Materials (DIIBN) BAPETEN',
-                'desc' => 'Oversees the technical feasibility of research nuclear reactors, nuclear fuel fabrication plants, radioactive waste management facilities, and safety compliance of structures, systems, and components (SSCs) to prevent severe nuclear incidents.',
-                'btn' => [
-                    'label' => 'Access BALIS Smile',
-                    'url' => 'https://balis.bapeten.go.id',
-                ],
-            ],
-            'transparansi' => [
-                'title' => 'INSPECTION RESULT TRANSPARENCY',
-                'desc' => 'BAPETEN provides Inspection Result Report (LHI) documents to inspected licensees or facilities.',
-                'btn_label' => 'View inspection schedule',
-                'btn_url' => 'https://balis.bapeten.go.id',
-            ],
         ],
     ],
 

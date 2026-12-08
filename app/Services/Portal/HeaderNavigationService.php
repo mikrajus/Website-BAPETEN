@@ -147,17 +147,12 @@ class HeaderNavigationService
             ->groupBy('parent');
 
         $items = [];
-        $hasIconsep = false;
 
         foreach ($topMainMenus as $mm) {
             $key = $this->detectCoreMenuKey((string) $mm->nama, (string) $mm->slug);
 
             if ($key === 'beranda') {
                 continue;
-            }
-
-            if ($key === 'iconsep') {
-                $hasIconsep = true;
             }
 
             $label = $isEn && ! empty($mm->nama_en) ? (string) $mm->nama_en : (string) $mm->nama;
@@ -181,19 +176,6 @@ class HeaderNavigationService
                 'external' => $this->isExternalUrl($url),
                 'active' => $active,
                 'children' => $children,
-            ];
-        }
-
-        // Pastikan menu I-CoNSEP dari hardcode tetap tampil jika belum ada di tabel main_menu
-        if (! $hasIconsep) {
-            $items[] = [
-                'id' => 'iconsep',
-                'key' => 'iconsep',
-                'label' => 'I-CoNSEP',
-                'url' => route('public.iconsep'),
-                'external' => false,
-                'active' => request()->routeIs('public.iconsep'),
-                'children' => [],
             ];
         }
 
@@ -243,82 +225,10 @@ class HeaderNavigationService
                 ]);
             }
         }
-
-        $this->syncPublikasiSubMenusToDb();
     }
 
     /**
-     * Memastikan 5 sub-menu kategori Publikasi (Berita, Siaran Pers, Pengumuman,
-     * Pojok Literasi, Pojok Pengawasan PLTN) terdaftar di tabel `menu` (parent = 8)
-     * sehingga dikelola sepenuhnya lewat database (/webgo/menu) tanpa hardcode.
-     */
-    public function syncPublikasiSubMenusToDb(): void
-    {
-        $pubParent = Menu::query()
-            ->where('type', '2')
-            ->where(function ($q) {
-                $q->where('id', 8)->orWhereRaw('LOWER(TRIM(name)) = ?', ['publikasi']);
-            })
-            ->first();
-
-        if (! $pubParent) {
-            return;
-        }
-
-        $parentId = (int) $pubParent->id;
-
-        // Perbarui #172 (Press Release) agar konsisten sebagai sub-menu Siaran Pers
-        $pressMenu = Menu::query()->find(172);
-        if ($pressMenu && (int) $pressMenu->parent === $parentId) {
-            if (strtolower(trim((string) $pressMenu->name)) === 'press release') {
-                $pressMenu->update([
-                    'name' => 'Siaran Pers',
-                    'english_name' => 'Press Releases',
-                    'route' => '/publikasi?kategori=siaran-pers',
-                    'order' => 2,
-                ]);
-            }
-        }
-
-        $defaults = [
-            ['name' => 'Berita', 'english_name' => 'News', 'route' => '/publikasi?kategori=berita', 'order' => 1],
-            ['name' => 'Siaran Pers', 'english_name' => 'Press Releases', 'route' => '/publikasi?kategori=siaran-pers', 'order' => 2],
-            ['name' => 'Pengumuman', 'english_name' => 'Announcements', 'route' => '/publikasi?kategori=pengumuman', 'order' => 3],
-            ['name' => 'Pojok Literasi', 'english_name' => 'Literacy Corner', 'route' => '/publikasi?kategori=pojok-literasi', 'order' => 4],
-            ['name' => 'Pojok Pengawasan PLTN', 'english_name' => 'NPP Supervision Corner', 'route' => '/publikasi?kategori=pojok-pltn', 'order' => 5],
-        ];
-
-        foreach ($defaults as $item) {
-            $exists = Menu::query()
-                ->where('parent', $parentId)
-                ->where('type', '2')
-                ->where(function ($q) use ($item) {
-                    $q->whereRaw('LOWER(TRIM(name)) = ?', [strtolower($item['name'])])
-                        ->orWhere('route', $item['route']);
-                })
-                ->exists();
-
-            if (! $exists) {
-                Menu::create([
-                    'name' => $item['name'],
-                    'english_name' => $item['english_name'],
-                    'content' => '',
-                    'parent' => $parentId,
-                    'route' => $item['route'],
-                    'order' => $item['order'],
-                    'data' => null,
-                    'type' => '2',
-                    'position' => 2,
-                    'is_active' => 1,
-                    'is_header' => 0,
-                    'kolom' => null,
-                ]);
-            }
-        }
-    }
-
-    /**
-     * Menggabungkan sub-menu hardcode PHP (desain baru) dengan sub-menu dari tabel `menu` di DB.
+     * Memetakan sub-menu aktif dari tabel `menu` (dan fallback child `main_menu`) ke struktur dropdown header.
      */
     private function buildCombinedSubMenus(
         string $key,
@@ -328,7 +238,7 @@ class HeaderNavigationService
         Collection $activeSubMenusByParent,
         Collection $childMainMenus
     ): array {
-        // 1. Ambil daftar sub-menu utama dari hardcode PHP (hanya yang statusnya aktif di tabel `menu`)
+        // 1. Ambil sub-menu inti yang benar-benar aktif di tabel `menu`
         $activeMenuIds = $activeSubMenusByParent->flatten(1)->pluck('id')->map(fn ($id) => (int) $id)->flip();
         $subMenus = $this->filterActiveCoreSubMenus(
             $this->getCoreSubMenus($key, $isEn, $activeSubMenusByParent),
@@ -445,6 +355,8 @@ class HeaderNavigationService
             }
 
             $url = match ($menuId) {
+                58, 59 => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'menu-' . $leaf->id]),
+                60 => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'menu-' . $leaf->id]),
                 62 => route('public.layanan', ['tab' => 'penunjukan', 'sub' => 'menu-' . $leaf->id]),
                 63 => route('public.layanan', ['tab' => 'pekerja-radiasi', 'sub' => 'menu-' . $leaf->id]),
                 199 => route('public.layanan', ['tab' => 'petugas-ibn', 'sub' => 'menu-' . $leaf->id]),
@@ -531,26 +443,7 @@ class HeaderNavigationService
                     'label' => $this->resolveCoreMenuLabel(55, 'ruang_lingkup', $isEn, $activeMenusById),
                     'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
                     'external' => false,
-                    'children' => $this->buildThirdLevelFromDb(55, $isEn, $activeSubMenusByParent, 'profil', [
-                        [
-                            'id' => 216,
-                            'label' => $this->resolveCoreMenuLabel(216, 'sekretariat_utama', $isEn, $activeMenusById),
-                            'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
-                            'external' => false,
-                        ],
-                        [
-                            'id' => 217,
-                            'label' => $this->resolveCoreMenuLabel(217, 'kedeputian_pi', $isEn, $activeMenusById),
-                            'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
-                            'external' => false,
-                        ],
-                        [
-                            'id' => 218,
-                            'label' => $this->resolveCoreMenuLabel(218, 'kedeputian_pkn', $isEn, $activeMenusById),
-                            'url' => route('public.profil', ['tab' => 'ruang-lingkup']),
-                            'external' => false,
-                        ],
-                    ]),
+                    'children' => $this->buildThirdLevelFromDb(55, $isEn, $activeSubMenusByParent, 'profil'),
                 ],
                 [
                     'id' => 56,
@@ -574,38 +467,16 @@ class HeaderNavigationService
                 [
                     'id' => 58,
                     'label' => $this->resolveCoreMenuLabel(58, 'perizinan', $isEn, $activeMenusById),
-                    'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']),
+                    'url' => route('public.layanan', ['tab' => 'perizinan']),
                     'external' => false,
-                    'children' => $this->buildThirdLevelFromDb(58, $isEn, $activeSubMenusByParent, 'layanan', [
-                        [
-                            'label' => $this->resolveCoreMenuLabel(null, 'frzr_full', $isEn, $activeMenusById),
-                            'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']),
-                            'external' => false,
-                        ],
-                        [
-                            'label' => $this->resolveCoreMenuLabel(null, 'ibn_full', $isEn, $activeMenusById),
-                            'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'ibn']),
-                            'external' => false,
-                        ],
-                    ]),
+                    'children' => $this->buildThirdLevelFromDb(58, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
                 [
                     'id' => 60,
                     'label' => $this->resolveCoreMenuLabel(60, 'inspeksi', $isEn, $activeMenusById),
-                    'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']),
+                    'url' => route('public.layanan', ['tab' => 'inspeksi']),
                     'external' => false,
-                    'children' => $this->buildThirdLevelFromDb(60, $isEn, $activeSubMenusByParent, 'layanan', [
-                        [
-                            'label' => $this->resolveCoreMenuLabel(null, 'frzr_full', $isEn, $activeMenusById),
-                            'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'frzr']),
-                            'external' => false,
-                        ],
-                        [
-                            'label' => $this->resolveCoreMenuLabel(null, 'ibn_full', $isEn, $activeMenusById),
-                            'url' => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'ibn']),
-                            'external' => false,
-                        ],
-                    ]),
+                    'children' => $this->buildThirdLevelFromDb(60, $isEn, $activeSubMenusByParent, 'layanan'),
                 ],
                 [
                     'id' => 62,

@@ -36,7 +36,7 @@ class HomeContentService
                 'title' => __('portal.home.service_cards.frzr.title', [], $locale),
                 'desc' => __('portal.home.service_cards.frzr.desc', [], $locale),
                 'cta' => __('portal.home.service_cards.frzr.cta', [], $locale),
-                'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'frzr']),
+                'url' => route('public.layanan', ['tab' => 'perizinan']),
                 'external' => false,
                 'emergency' => false,
             ],
@@ -47,7 +47,7 @@ class HomeContentService
                 'title' => __('portal.home.service_cards.ibn.title', [], $locale),
                 'desc' => __('portal.home.service_cards.ibn.desc', [], $locale),
                 'cta' => __('portal.home.service_cards.ibn.cta', [], $locale),
-                'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'ibn']),
+                'url' => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'menu-59']),
                 'external' => false,
                 'emergency' => false,
             ],
@@ -291,31 +291,9 @@ class HomeContentService
     private function resolveShortcutVisual(string $name, int $index): array
     {
         $upper = strtoupper(trim($name));
-
-        $presets = [
-            'JDIH' => ['tone' => 'sc-tone-jdih', 'text' => 'JDIH', 'icon' => null],
-            'PPID' => ['tone' => 'sc-tone-ppid', 'text' => 'PPID', 'icon' => null],
-            'KIP' => ['tone' => 'sc-tone-ppid', 'text' => 'KIP', 'icon' => null],
-            'SATUDATA' => ['tone' => 'sc-tone-satudata', 'text' => null, 'icon' => 'fa-database'],
-            'JUPETEN' => ['tone' => 'sc-tone-jupeten', 'text' => null, 'icon' => 'fa-book'],
-            'SEMBARA' => ['tone' => 'sc-tone-sembara', 'text' => null, 'icon' => 'fa-certificate'],
-            'E-LIB' => ['tone' => 'sc-tone-elib', 'text' => null, 'icon' => 'fa-university'],
-            'SIPPATEN' => ['tone' => 'sc-tone-sembara', 'text' => null, 'icon' => 'fa-check-square-o'],
-            'REKRUTMEN' => ['tone' => 'sc-tone-satudata', 'text' => null, 'icon' => 'fa-user-plus'],
-            'MASJID ALHIDAYAH' => ['tone' => 'sc-tone-jupeten', 'text' => null, 'icon' => 'fa-building'],
-            'REFORMASI BIROKRASI' => ['tone' => 'sc-tone-elib', 'text' => 'RB', 'icon' => null],
-            'IAEA' => ['tone' => 'sc-tone-ppid', 'text' => null, 'icon' => 'fa-globe'],
-            'FNCA' => ['tone' => 'sc-tone-jupeten', 'text' => 'FNCA', 'icon' => null],
-            'APSN' => ['tone' => 'sc-tone-sembara', 'text' => 'APSN', 'icon' => null],
-            'ANSN' => ['tone' => 'sc-tone-elib', 'text' => 'ANSN', 'icon' => null],
-        ];
-
-        if (isset($presets[$upper])) {
-            return $presets[$upper];
-        }
-
         $tone = self::TONE_PALETTE[$index % count(self::TONE_PALETTE)];
-        if (mb_strlen($upper) <= 4) {
+
+        if ($upper !== '' && mb_strlen($upper) <= 5) {
             return ['tone' => $tone, 'text' => $upper, 'icon' => null];
         }
 

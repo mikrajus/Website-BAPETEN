@@ -85,7 +85,7 @@ class HomeController extends Controller
 
         return view('pages.layanan', [
             'tab' => $tab,
-            'sub' => $this->safeQueryString($request, 'sub', 'frzr'),
+            'sub' => $this->safeQueryString($request, 'sub', ''),
             'layananData' => $layananData,
             'pillItems' => $pillItems,
         ]);

@@ -201,12 +201,12 @@ function toggleServiceSubView(paneSelector, viewPrefix, subName, btn) {
     if (ibn) ibn.classList.toggle('is-hidden', subName !== 'ibn');
 }
 
-function switchPerizinanSub(subName, btn) {
-    toggleServiceSubView('#lpane-perizinan', 'perizinan-sub', subName, btn);
+function switchPerizinanSub(subKey, btn) {
+    switchDynamicLayananSub('lpane-perizinan', 'perizinan-sub-', subKey, btn);
 }
 
-function switchInspeksiSub(subName, btn) {
-    toggleServiceSubView('#lpane-inspeksi', 'inspeksi-sub', subName, btn);
+function switchInspeksiSub(subKey, btn) {
+    switchDynamicLayananSub('lpane-inspeksi', 'inspeksi-sub-', subKey, btn);
 }
 
 function switchPenunjukanSub(subKey, btn) {

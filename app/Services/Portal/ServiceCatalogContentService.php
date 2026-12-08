@@ -12,61 +12,77 @@ use App\Models\Post;
 class ServiceCatalogContentService
 {
     public function __construct(
-        private readonly LayananPerizinanInspeksiService $perizinanInspeksi,
         private readonly ProfileContentService $profileContent
     ) {}
 
     /**
-     * Mengambil seluruh data menu pada halaman Layanan Publik (/layanan-publik).
+     * Mengambil seluruh data menu pada halaman Layanan Publik (/layanan-publik) murni dari database.
      */
     public function getLayananData(): array
     {
+        $panes = $this->buildAllExtraPanes();
+
         return [
-            'tabs' => $this->layananTabs(),
-            'frzr' => $this->perizinanInspeksi->perizinanFrzr(),
-            'ibn' => $this->perizinanInspeksi->perizinanIbn(),
-            'tahapan_balis' => $this->perizinanInspeksi->tahapanBalis(),
-            'dasar_hukum' => $this->perizinanInspeksi->dasarHukum(),
-            'inspeksi' => $this->perizinanInspeksi->inspeksi(),
-            'extra_panes' => $this->buildAllExtraPanes(),
+            'tabs' => $this->layananTabs($panes),
+            'extra_panes' => $panes,
         ];
     }
 
     /**
-     * Daftar 6 menu tab utama pada halaman Layanan Publik beserta badge-nya.
+     * Daftar tab utama Layanan Publik berdasarkan menu aktif di database.
      */
-    private function layananTabs(): array
+    private function layananTabs(array $panes): array
     {
-        return [
-            'perizinan' => ['label' => __('portal.layanan.tabs.perizinan'), 'badge' => 'FRZR & IBN'],
-            'inspeksi' => ['label' => __('portal.layanan.tabs.inspeksi'), 'badge' => 'FRZR & IBN'],
-            'penunjukan' => ['label' => __('portal.layanan.tabs.penunjukan'), 'badge' => 'LUK/LP'],
-            'pekerja-radiasi' => ['label' => __('portal.layanan.tabs.pekerja_radiasi'), 'badge' => 'PPR/PKZR'],
-            'petugas-ibn' => ['label' => __('portal.layanan.tabs.petugas_ibn'), 'badge' => null],
-            'sertifikasi' => ['label' => __('portal.layanan.tabs.sertifikasi'), 'badge' => 'PENGUJI & AHLI'],
+        $fallbackKeys = [
+            'perizinan' => 'portal.layanan.tabs.perizinan',
+            'inspeksi' => 'portal.layanan.tabs.inspeksi',
+            'penunjukan' => 'portal.layanan.tabs.penunjukan',
+            'pekerja-radiasi' => 'portal.layanan.tabs.pekerja_radiasi',
+            'petugas-ibn' => 'portal.layanan.tabs.petugas_ibn',
+            'sertifikasi' => 'portal.layanan.tabs.sertifikasi',
         ];
+
+        $tabs = [];
+        foreach ($fallbackKeys as $key => $langKey) {
+            $paneTitle = trim((string) ($panes[$key]['title'] ?? ''));
+            $tabs[$key] = [
+                'label' => $paneTitle !== '' ? $paneTitle : __($langKey),
+                'badge' => null,
+            ];
+        }
+
+        return $tabs;
     }
 
     /**
-     * Konten menu Penunjukan Sertifikasi (#62), Pekerja Radiasi (#63),
-     * Petugas IBN (#199), dan Sertifikasi (#201) murni dari database dalam satu batch query.
+     * Konten seluruh tab Layanan Publik (Perizinan #58/#59, Inspeksi #60, Penunjukan #62,
+     * Pekerja Radiasi #63, Petugas IBN #199, dan Sertifikasi #201) murni dari database dalam satu batch query.
      */
     private function buildAllExtraPanes(): array
     {
         $parentConfig = [
-            'penunjukan' => ['id' => 62, 'include_parent_as_sub' => true],
-            'pekerja-radiasi' => ['id' => 63, 'include_parent_as_sub' => false],
-            'petugas-ibn' => ['id' => 199, 'include_parent_as_sub' => false],
-            'sertifikasi' => ['id' => 201, 'include_parent_as_sub' => false],
+            'perizinan' => ['id' => 58, 'extra_ids' => [59], 'include_parent_as_sub' => true],
+            'inspeksi' => ['id' => 60, 'extra_ids' => [], 'include_parent_as_sub' => true],
+            'penunjukan' => ['id' => 62, 'extra_ids' => [], 'include_parent_as_sub' => true],
+            'pekerja-radiasi' => ['id' => 63, 'extra_ids' => [], 'include_parent_as_sub' => false],
+            'petugas-ibn' => ['id' => 199, 'extra_ids' => [], 'include_parent_as_sub' => false],
+            'sertifikasi' => ['id' => 201, 'extra_ids' => [], 'include_parent_as_sub' => false],
         ];
 
-        $parentIds = array_column($parentConfig, 'id');
+        $allLookupIds = [];
+        foreach ($parentConfig as $cfg) {
+            $allLookupIds[] = $cfg['id'];
+            foreach ($cfg['extra_ids'] as $extraId) {
+                $allLookupIds[] = $extraId;
+            }
+        }
+        $allLookupIds = array_values(array_unique($allLookupIds));
 
         $menus = Menu::query()
-            ->where(function ($q) use ($parentIds) {
-                $q->whereIn('id', $parentIds)
-                    ->orWhere(function ($sub) use ($parentIds) {
-                        $sub->whereIn('parent', $parentIds)
+            ->where(function ($q) use ($allLookupIds) {
+                $q->whereIn('id', $allLookupIds)
+                    ->orWhere(function ($sub) use ($allLookupIds) {
+                        $sub->whereIn('parent', $allLookupIds)
                             ->where('is_active', 1);
                     });
             })
@@ -74,19 +90,32 @@ class ServiceCatalogContentService
             ->orderBy('id')
             ->get();
 
-        $parentsById = $menus->whereIn('id', $parentIds)->keyBy('id');
-        $childrenByParent = $menus->whereIn('parent', $parentIds)->groupBy('parent');
+        $menusById = $menus->whereIn('id', $allLookupIds)->keyBy('id');
+        $childrenByParent = $menus->whereIn('parent', $allLookupIds)->groupBy('parent');
         $postsByMenuId = $this->resolvePostsForMenus($menus);
 
         $panes = [];
         foreach ($parentConfig as $paneKey => $cfg) {
             $parentId = $cfg['id'];
-            $parentMenu = $parentsById->get($parentId);
-            $childMenus = $childrenByParent->get($parentId, collect());
+            $parentMenu = $menusById->get($parentId);
+
+            $childMenus = collect();
+            foreach ($childrenByParent->get($parentId, collect()) as $child) {
+                $childMenus->push($child);
+            }
+            foreach ($cfg['extra_ids'] as $extraId) {
+                $extraMenu = $menusById->get($extraId);
+                if ($extraMenu && (int) $extraMenu->is_active === 1) {
+                    $childMenus->push($extraMenu);
+                }
+                foreach ($childrenByParent->get($extraId, collect()) as $extraChild) {
+                    $childMenus->push($extraChild);
+                }
+            }
 
             $panes[$paneKey] = $this->formatDbMenuPane(
                 $parentMenu,
-                $childMenus,
+                $childMenus->unique('id')->values(),
                 $postsByMenuId,
                 $cfg['include_parent_as_sub']
             );
@@ -112,19 +141,23 @@ class ServiceCatalogContentService
             $parentPost = $postsByMenuId[$parentMenu->id] ?? null;
             $parentRawHtml = $parentPost?->localizedKonten() ?: $parentMenu->localizedContent();
             $parentHtml = $this->profileContent->normalizeContentHtml($parentRawHtml);
+            $parentExternalUrl = $this->resolveExternalRouteUrl((string) $parentMenu->route);
 
-            if ($includeParentAsFirstSubIfHasPost || $parentHtml !== '') {
+            if ($includeParentAsFirstSubIfHasPost || $parentHtml !== '' || $parentExternalUrl !== '') {
                 $parentKey = 'menu-' . $parentMenu->id;
                 $parentName = $parentMenu->localizedName();
-                $parentLabel = $parentPost?->localizedJudul() ?: $parentName;
+                $parentLocalizedTitle = $parentPost?->localizedJudul() ?? '';
+                $isParentEnBlank = app()->getLocale() === 'en' && trim($parentLocalizedTitle) === '' && trim(strip_tags((string) $parentRawHtml)) === '';
+                $parentLabel = $parentLocalizedTitle !== '' ? $parentLocalizedTitle : $parentName;
 
                 $subItems[$parentKey] = [
                     'key' => $parentKey,
                     'menu_id' => (int) $parentMenu->id,
                     'post_id' => $parentPost?->id,
-                    'label' => $parentLabel,
-                    'title' => $parentPost?->localizedJudul() ?: $parentLabel,
+                    'label' => $parentName !== '' ? $parentName : $parentLabel,
+                    'title' => $isParentEnBlank ? '' : $parentLabel,
                     'route' => (string) $parentMenu->route,
+                    'external_url' => $parentExternalUrl,
                     'summary' => $parentHtml !== '' ? $this->extractSummaryFromHtml($parentHtml) : '',
                     'content_html' => $parentHtml,
                 ];
@@ -139,6 +172,7 @@ class ServiceCatalogContentService
             $isEnBlank = app()->getLocale() === 'en' && trim($localizedTitle) === '' && trim(strip_tags((string) $rawHtml)) === '';
             $title = $isEnBlank ? '' : ($localizedTitle !== '' ? $localizedTitle : $label);
             $contentHtml = $this->profileContent->normalizeContentHtml($rawHtml);
+            $externalUrl = $this->resolveExternalRouteUrl((string) $menu->route);
             $key = 'menu-' . $menu->id;
             $summary = $contentHtml !== '' ? $this->extractSummaryFromHtml($contentHtml) : '';
 
@@ -149,6 +183,7 @@ class ServiceCatalogContentService
                 'label' => $label,
                 'title' => $title,
                 'route' => (string) $menu->route,
+                'external_url' => $externalUrl,
                 'summary' => $summary,
                 'content_html' => $contentHtml,
             ];
@@ -171,6 +206,24 @@ class ServiceCatalogContentService
             'sub_items' => $subItems,
             'cards' => $cards,
         ];
+    }
+
+    private function resolveExternalRouteUrl(string $route): string
+    {
+        $trimmed = trim($route);
+        if ($trimmed === '' || $trimmed === '#') {
+            return '';
+        }
+
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+            return $trimmed;
+        }
+
+        if (preg_match('/^[a-z0-9.-]+\.[a-z]{2,}(?:\/.*)?$/i', $trimmed)) {
+            return 'https://' . $trimmed;
+        }
+
+        return '';
     }
 
     /**
