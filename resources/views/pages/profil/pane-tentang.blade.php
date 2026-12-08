@@ -12,7 +12,7 @@
         @endforeach
     </div>
 
-    @include('public.profil.sub-sejarah')
-    @include('public.profil.sub-visi-misi')
-    @include('public.profil.sub-tugas-fungsi')
+    @include('pages.profil.sub-sejarah')
+    @include('pages.profil.sub-visi-misi')
+    @include('pages.profil.sub-tugas-fungsi')
 </div>

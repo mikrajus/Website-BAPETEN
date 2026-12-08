@@ -45,7 +45,7 @@
                             @if($pimpinan->deskripsi)
                                 <p class="pimpinan-desc">{{ $pimpinan->deskripsi }}</p>
                             @endif
-                            @include('public.profil._pimpinan-konten-source', ['pejabat' => $pimpinan, 'unit' => null])
+                            @include('pages.profil._pimpinan-konten-source', ['pejabat' => $pimpinan, 'unit' => null])
                         </article>
                     @endforeach
                 </div>
@@ -74,7 +74,7 @@
                         onclick="openPimpinanModal(this.closest('.org-unit-card'))">
                     {{ __('portal.profil.view_profile') }} <span aria-hidden="true">&rsaquo;</span>
                 </button>
-                @include('public.profil._pimpinan-konten-source', ['pejabat' => $pejabat, 'unit' => $unit])
+                @include('pages.profil._pimpinan-konten-source', ['pejabat' => $pejabat, 'unit' => $unit])
             </article>
         @endforeach
         <div id="orgEmptyState" class="org-empty-state is-hidden">{{ __('portal.profil.org_empty') }}</div>

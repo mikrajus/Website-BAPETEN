@@ -45,6 +45,6 @@
             </div>
         @endforeach
     @else
-        @include('public.layanan._generic-pane-card', ['paneData' => $penunjukan])
+        @include('pages.layanan._generic-pane-card', ['paneData' => $penunjukan])
     @endif
 </div>

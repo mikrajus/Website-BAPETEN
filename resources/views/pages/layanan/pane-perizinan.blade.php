@@ -18,7 +18,7 @@
         </button>
     </div>
 
-    @include('public.layanan.sub-perizinan-frzr')
-    @include('public.layanan.sub-perizinan-ibn')
+    @include('pages.layanan.sub-perizinan-frzr')
+    @include('pages.layanan.sub-perizinan-ibn')
 </div>
 

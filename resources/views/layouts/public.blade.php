@@ -13,15 +13,15 @@
 </head>
 <body data-locale="{{ ($isEn ?? false) ? 'en' : 'id' }}">
 
-    @include('public.partials.top-bar')
-    @include('public.partials.header')
+    @include('pages.partials.top-bar')
+    @include('pages.partials.header')
 
     <main id="publicMainContent">
         @yield('content')
     </main>
 
-    @include('public.partials.footer')
-    @include('public.partials.emergency-modal')
+    @include('pages.partials.footer')
+    @include('pages.partials.emergency-modal')
 
     <script>window.BAPETEN_I18N = @json(__('portal.js'));</script>
     <script src="{{ asset('assets/js/portal-ui.js') }}"></script>

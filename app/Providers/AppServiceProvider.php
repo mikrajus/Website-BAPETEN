@@ -19,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapThree();
 
-        View::composer('public.partials.header', function ($view) {
+        View::composer('pages.partials.header', function ($view) {
             $locale = (string) session('public_locale', 'id');
             if (! in_array($locale, ['id', 'en'], true)) {
                 $locale = 'id';
@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('headerNavItems', $headerNavItems);
         });
 
-        View::composer('public.partials.footer', function ($view) {
+        View::composer('pages.partials.footer', function ($view) {
             if (! array_key_exists('visitorStats', $view->getData())) {
                 $view->with('visitorStats', app(\App\Services\PublicPortalService::class)->getVisitorStats());
             }

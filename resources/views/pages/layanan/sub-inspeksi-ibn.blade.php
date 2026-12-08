@@ -30,7 +30,7 @@
             </div>
         </div>
 
-        @include('public.layanan._card-transparansi-inspeksi')
+        @include('pages.layanan._card-transparansi-inspeksi')
     </div>
 </div>
 

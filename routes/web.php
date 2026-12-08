@@ -1,32 +1,35 @@
 <?php
 
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DokumenController;
 use App\Http\Controllers\Admin\GaleriController;
+use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\KontrolPanelController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\MainMenuController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PengawasanController;
 use App\Http\Controllers\Admin\PimpinanController;
-use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\PostKategoriController;
 use App\Http\Controllers\Admin\PostKomentarController;
 use App\Http\Controllers\Admin\PostStatusController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
-use App\Http\Controllers\AdminController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\PostController as PublicPostController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\ImpersonationController;
 
 // Route halaman publik
-Route::get('/lang/{locale}', [HomeController::class, 'switchLang'])->name('public.lang');
+Route::get('/lang/{locale}', [LanguageController::class, 'switch'])->name('public.lang');
 Route::get('/', [HomeController::class, 'index'])->name('public.home');
 Route::get('/profil', [HomeController::class, 'profil'])->name('public.profil');
 Route::get('/layanan-publik', [HomeController::class, 'layanan'])->name('public.layanan');
-Route::get('/publikasi', [HomeController::class, 'publikasi'])->name('public.publikasi');
-Route::get('/berita/{slug}', [HomeController::class, 'beritaDetail'])->name('public.berita.detail');
+Route::get('/publikasi', [PublicPostController::class, 'index'])->name('public.publikasi');
+Route::get('/berita/{slug}', [PublicPostController::class, 'show'])->name('public.berita.detail');
 Route::get('/i-consep', [HomeController::class, 'iconsep'])->name('public.iconsep');
 Route::get('/syarat-dan-kondisi', [HomeController::class, 'syarat'])->name('public.syarat');
 Route::get('/kontak-kami', [HomeController::class, 'kontak'])->name('public.kontak');
@@ -41,26 +44,26 @@ Route::prefix('webgo')->group(function () {
     })->name('admin.index');
 
     // Auth
-    Route::get('/login', [AdminController::class, 'loginForm'])->name('admin.login');
-    Route::get('/captcha', [AdminController::class, 'captcha'])->name('admin.captcha');
-    Route::post('/login', [AdminController::class, 'loginProses'])->name('admin.login.proses');
-    Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout');
+    Route::get('/login', [AuthController::class, 'loginForm'])->name('admin.login');
+    Route::get('/captcha', [AuthController::class, 'captcha'])->name('admin.captcha');
+    Route::post('/login', [AuthController::class, 'loginProses'])->name('admin.login.proses');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('admin.logout');
 
     // Protected routes (butuh login)
     Route::middleware(['auth'])->group(function () {
 
         // Dashboard
-        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 
         // CRUD Berita
-        Route::get('/posts', [PostController::class, 'index'])->name('admin.posts.index');
-        Route::get('/posts/create', [PostController::class, 'create'])->name('admin.posts.create');
-        Route::post('/posts', [PostController::class, 'store'])->name('admin.posts.store');
-        Route::post('/posts/media', [PostController::class, 'uploadMedia'])->name('admin.posts.media');
-        Route::get('/posts/{id}/edit', [PostController::class, 'edit'])->name('admin.posts.edit');
-        Route::put('/posts/{id}', [PostController::class, 'update'])->name('admin.posts.update');
-        Route::delete('/posts/{id}', [PostController::class, 'destroy'])->name('admin.posts.destroy');
-        Route::get('/posts/{id}', [PostController::class, 'show'])->name('admin.posts.show');
+        Route::get('/posts', [AdminPostController::class, 'index'])->name('admin.posts.index');
+        Route::get('/posts/create', [AdminPostController::class, 'create'])->name('admin.posts.create');
+        Route::post('/posts', [AdminPostController::class, 'store'])->name('admin.posts.store');
+        Route::post('/posts/media', [AdminPostController::class, 'uploadMedia'])->name('admin.posts.media');
+        Route::get('/posts/{id}/edit', [AdminPostController::class, 'edit'])->name('admin.posts.edit');
+        Route::put('/posts/{id}', [AdminPostController::class, 'update'])->name('admin.posts.update');
+        Route::delete('/posts/{id}', [AdminPostController::class, 'destroy'])->name('admin.posts.destroy');
+        Route::get('/posts/{id}', [AdminPostController::class, 'show'])->name('admin.posts.show');
 
         // CRUD Slider
         Route::get('/sliders', [SliderController::class, 'index'])->name('admin.sliders.index');

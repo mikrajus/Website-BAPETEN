@@ -39,13 +39,13 @@
 
     <section class="profil-body">
         <div class="container">
-            @include('public.profil.pane-tentang')
-            @include('public.profil.pane-struktur')
-            @include('public.profil.pane-ruang-lingkup')
-            @include('public.profil.pane-arti-logo')
-            @include('public.profil.pane-program-prioritas')
+            @include('pages.profil.pane-tentang')
+            @include('pages.profil.pane-struktur')
+            @include('pages.profil.pane-ruang-lingkup')
+            @include('pages.profil.pane-arti-logo')
+            @include('pages.profil.pane-program-prioritas')
         </div>
     </section>
 
-    @include('public.profil.modal-pimpinan')
+    @include('pages.profil.modal-pimpinan')
 @endsection

@@ -1,22 +1,14 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
-use App\Models\DafDocumentGroup;
-use App\Models\Galeri;
-use App\Models\Pengawasan;
-use App\Models\Post;
-use App\Models\PostKomentar;
-use App\Models\Slider;
-use App\Models\User;
-use App\Models\Video;
-use App\Services\Admin\DashboardReportService;
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-// Login, logout, dan halaman dashboard.
-class AdminController extends Controller
+// Login, captcha, dan logout panel admin.
+class AuthController extends Controller
 {
     // Halaman Form Login Admin (/webgo/login)
     public function loginForm()
@@ -164,27 +156,6 @@ SVG;
         return back()->withErrors([
             'username' => 'Username atau password tidak sesuai dengan database admin.',
         ])->onlyInput('username');
-    }
-
-    // Halaman Dashboard CMS Admin (/webgo/dashboard)
-    public function dashboard(Request $request, DashboardReportService $reportService)
-    {
-        $availableYears = $reportService->getAvailableYears();
-        $requestedYear = (int) $request->query('tahun', 0);
-        $selectedYear = $requestedYear > 0 ? $requestedYear : ($availableYears[0] ?? (int) date('Y'));
-
-        if (! in_array($selectedYear, $availableYears, true)) {
-            array_unshift($availableYears, $selectedYear);
-            rsort($availableYears);
-        }
-
-        $chartData = $reportService->getDashboardCharts($selectedYear);
-
-        return view('admin.dashboard', compact(
-            'availableYears',
-            'selectedYear',
-            'chartData'
-        ));
     }
 
     // Proses Logout

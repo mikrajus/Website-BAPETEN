@@ -12,7 +12,7 @@
 
     @if (! empty($mainStructured['parsed']))
         <div class="content-card pp-outer-card" @if (! empty($structuredItems)) style="margin-bottom: 20px;" @endif>
-            @include('public.profil._program-prioritas-structured', [
+            @include('pages.profil._program-prioritas-structured', [
                 'title' => $main['title'] ?? '',
                 'structured' => $mainStructured,
             ])
@@ -92,7 +92,7 @@
 
     @foreach ($structuredItems as $item)
         <div class="content-card pp-outer-card" id="prioritas-{{ $item['menu_id'] }}" @if (! $loop->last) style="margin-bottom: 20px;" @endif>
-            @include('public.profil._program-prioritas-structured', [
+            @include('pages.profil._program-prioritas-structured', [
                 'title' => $item['title'] ?? '',
                 'structured' => $item['structured'],
             ])

@@ -88,12 +88,12 @@
                 @endforeach
             </div>
 
-            @include('public.layanan.pane-perizinan')
-            @include('public.layanan.pane-inspeksi')
-            @include('public.layanan.pane-penunjukan')
-            @include('public.layanan.pane-pekerja-radiasi')
-            @include('public.layanan.pane-petugas-ibn')
-            @include('public.layanan.pane-sertifikasi')
+            @include('pages.layanan.pane-perizinan')
+            @include('pages.layanan.pane-inspeksi')
+            @include('pages.layanan.pane-penunjukan')
+            @include('pages.layanan.pane-pekerja-radiasi')
+            @include('pages.layanan.pane-petugas-ibn')
+            @include('pages.layanan.pane-sertifikasi')
         </div>
     </section>
 @endsection

@@ -19,8 +19,8 @@
     </div>
 
     <div class="lp-white-card lp-inspeksi-outer-card">
-        @include('public.layanan.sub-inspeksi-frzr')
-        @include('public.layanan.sub-inspeksi-ibn')
+        @include('pages.layanan.sub-inspeksi-frzr')
+        @include('pages.layanan.sub-inspeksi-ibn')
     </div>
 </div>
 
