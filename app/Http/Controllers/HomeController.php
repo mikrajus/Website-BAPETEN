@@ -8,6 +8,7 @@ use App\Services\Portal\HomeContentService;
 use App\Services\Portal\ProfileContentService;
 use App\Services\Portal\ServiceCatalogContentService;
 use App\Services\PublicPortalService;
+use App\Support\PortalHtml;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -56,6 +57,8 @@ class HomeController extends Controller
             array_keys($profilData['tabs'])
         );
 
+        $orgChartUrl = PortalHtml::extractFirstSafeImageUrl((string) ($profilData['struktur']['content_html'] ?? ''));
+
         return view('pages.profil', [
             'tab' => $tab,
             'sub' => $this->safeQueryString($request, 'sub', 'sejarah'),
@@ -63,7 +66,7 @@ class HomeController extends Controller
             'pillItems' => $pillItems,
             'pimpinanList' => $this->portalService->getPimpinanList(),
             'unitKerjaList' => $this->portalService->getUnitKerjaList(),
-            'orgChartImageUrl' => $this->portalService->getOrgChartImageUrl(),
+            'orgChartImageUrl' => $orgChartUrl !== '' ? $orgChartUrl : null,
         ]);
     }
 

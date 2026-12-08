@@ -259,25 +259,25 @@ class Html
                 continue;
             }
 
-            self::normalizeTag($node);
+            $node = self::normalizeTag($node);
             self::cleanAttributes($node);
         }
     }
 
-    private static function normalizeTag(DOMElement $node): void
+    private static function normalizeTag(DOMElement $node): DOMElement
     {
         $replacements = ['b' => 'strong', 'i' => 'em', 'strike' => 's', 'font' => 'span'];
 
         $replacement = $replacements[strtolower($node->nodeName)] ?? null;
 
         if ($replacement === null) {
-            return;
+            return $node;
         }
 
         $document = $node->ownerDocument;
 
         if (! $document) {
-            return;
+            return $node;
         }
 
         $new = $document->createElement($replacement);
@@ -291,6 +291,8 @@ class Html
         }
 
         $node->parentNode?->replaceChild($new, $node);
+
+        return $new;
     }
 
     private static function cleanAttributes(DOMElement $node): void

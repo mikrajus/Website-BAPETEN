@@ -4,6 +4,7 @@ namespace App\Services\Portal;
 
 use App\Models\Menu;
 use App\Models\Post;
+use App\Support\PortalHtml;
 
 /**
  * Mengelola katalog data konten untuk halaman Layanan Publik (/layanan-publik),
@@ -12,7 +13,7 @@ use App\Models\Post;
 class ServiceCatalogContentService
 {
     public function __construct(
-        private readonly ProfileContentService $profileContent
+        private readonly MenuPostResolver $resolver
     ) {}
 
     /**
@@ -92,7 +93,7 @@ class ServiceCatalogContentService
 
         $menusById = $menus->whereIn('id', $allLookupIds)->keyBy('id');
         $childrenByParent = $menus->whereIn('parent', $allLookupIds)->groupBy('parent');
-        $postsByMenuId = $this->resolvePostsForMenus($menus);
+        $postsByMenuId = $this->resolver->resolvePostsForMenus($menus);
 
         $panes = [];
         foreach ($parentConfig as $paneKey => $cfg) {
@@ -140,7 +141,7 @@ class ServiceCatalogContentService
         if ($parentMenu && (int) $parentMenu->is_active === 1) {
             $parentPost = $postsByMenuId[$parentMenu->id] ?? null;
             $parentRawHtml = $parentPost?->localizedKonten() ?: $parentMenu->localizedContent();
-            $parentHtml = $this->profileContent->normalizeContentHtml($parentRawHtml);
+            $parentHtml = PortalHtml::normalizeContentHtml($parentRawHtml);
             $parentExternalUrl = $this->resolveExternalRouteUrl((string) $parentMenu->route);
 
             if ($includeParentAsFirstSubIfHasPost || $parentHtml !== '' || $parentExternalUrl !== '') {
@@ -171,7 +172,7 @@ class ServiceCatalogContentService
             $localizedTitle = $post?->localizedJudul() ?? '';
             $isEnBlank = app()->getLocale() === 'en' && trim($localizedTitle) === '' && trim(strip_tags((string) $rawHtml)) === '';
             $title = $isEnBlank ? '' : ($localizedTitle !== '' ? $localizedTitle : $label);
-            $contentHtml = $this->profileContent->normalizeContentHtml($rawHtml);
+            $contentHtml = PortalHtml::normalizeContentHtml($rawHtml);
             $externalUrl = $this->resolveExternalRouteUrl((string) $menu->route);
             $key = 'menu-' . $menu->id;
             $summary = $contentHtml !== '' ? $this->extractSummaryFromHtml($contentHtml) : '';
@@ -226,131 +227,15 @@ class ServiceCatalogContentService
         return '';
     }
 
-    /**
-     * Mengambil Post terkait untuk sekumpulan record Menu sekaligus (mencegah N+1 query).
-     *
-     * @param  \Illuminate\Support\Collection<int, Menu>  $menus
-     * @return array<int, Post>
-     */
-    private function resolvePostsForMenus($menus): array
-    {
-        if ($menus->isEmpty()) {
-            return [];
-        }
-
-        $slugs = [];
-        $postIds = [];
-        $menuIds = [];
-        $routeLookupByMenu = [];
-
-        foreach ($menus as $menu) {
-            $menuIds[] = (int) $menu->id;
-            $extracted = $this->extractSlugOrIdFromMenuRoute((string) $menu->route);
-            if ($extracted !== null) {
-                $routeLookupByMenu[$menu->id] = $extracted;
-                if ($extracted['slug'] !== '') {
-                    $slugs[] = $extracted['slug'];
-                }
-                if ($extracted['id'] !== null) {
-                    $postIds[] = $extracted['id'];
-                }
-            }
-        }
-
-        $posts = Post::query()
-            ->where(function ($q) use ($slugs, $postIds, $menuIds) {
-                if (! empty($slugs)) {
-                    $q->orWhereIn('url', array_unique($slugs));
-                }
-                if (! empty($postIds)) {
-                    $q->orWhereIn('id', array_unique($postIds));
-                }
-                if (! empty($menuIds)) {
-                    $q->orWhereIn('menu_id', array_unique($menuIds));
-                }
-            })
-            ->orderByDesc('updated_at')
-            ->orderByDesc('id')
-            ->get();
-
-        $postsBySlug = [];
-        $postsById = [];
-        $postsByMenu = [];
-
-        foreach ($posts as $post) {
-            $postsById[$post->id] = $post;
-            if (! empty($post->url) && ! isset($postsBySlug[$post->url])) {
-                $postsBySlug[$post->url] = $post;
-            }
-            if (! empty($post->menu_id) && ! isset($postsByMenu[$post->menu_id])) {
-                $postsByMenu[$post->menu_id] = $post;
-            }
-        }
-
-        $resolved = [];
-        foreach ($menus as $menu) {
-            $lookup = $routeLookupByMenu[$menu->id] ?? null;
-            if ($lookup !== null) {
-                if ($lookup['slug'] !== '' && isset($postsBySlug[$lookup['slug']])) {
-                    $resolved[$menu->id] = $postsBySlug[$lookup['slug']];
-                    continue;
-                }
-                if ($lookup['id'] !== null && isset($postsById[$lookup['id']])) {
-                    $resolved[$menu->id] = $postsById[$lookup['id']];
-                    continue;
-                }
-            }
-
-            if (isset($postsByMenu[$menu->id])) {
-                $resolved[$menu->id] = $postsByMenu[$menu->id];
-            }
-        }
-
-        return $resolved;
-    }
-
-    private function extractSlugOrIdFromMenuRoute(string $route): ?array
-    {
-        $trimmed = trim($route);
-        if ($trimmed === '' || $trimmed === '#') {
-            return null;
-        }
-
-        if (preg_match('#/berita/(\d+)/([^/?\#]+)#i', $trimmed, $m)) {
-            return [
-                'id' => (int) $m[1],
-                'slug' => trim($m[2]),
-            ];
-        }
-
-        if (preg_match('#/berita/([^/?\#]+)#i', $trimmed, $m)) {
-            $segment = trim($m[1]);
-
-            return [
-                'id' => is_numeric($segment) ? (int) $segment : null,
-                'slug' => $segment,
-            ];
-        }
-
-        return null;
-    }
-
     private function extractSummaryFromHtml(string $html): string
     {
-        if (preg_match_all('/<p\b[^>]*>(.*?)<\/p>/isu', $html, $matches)) {
-            foreach ($matches[1] as $pInner) {
-                $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($pInner), ENT_QUOTES, 'UTF-8')) ?? '');
-                if ($text === '' || mb_strlen($text) < 40) {
-                    continue;
-                }
-
+        foreach (PortalHtml::extractParagraphs($html) as $text) {
+            if (mb_strlen($text) >= 40) {
                 return $text;
             }
         }
 
-        $fallback = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8')) ?? '');
-
-        return mb_strlen($fallback) > 220 ? (mb_substr($fallback, 0, 217) . '...') : $fallback;
+        return PortalHtml::trimByWord(PortalHtml::plainText($html), 220);
     }
 
     /**
@@ -365,7 +250,7 @@ class ServiceCatalogContentService
             ->orderBy('id')
             ->get();
 
-        $postsByMenuId = $this->resolvePostsForMenus($childMenus);
+        $postsByMenuId = $this->resolver->resolvePostsForMenus($childMenus);
 
         $tabs = [];
         $panes = [];
@@ -375,7 +260,7 @@ class ServiceCatalogContentService
             $label = $menu->localizedName();
             $key = $this->resolveIconsepTabKey(trim(strip_tags((string) $menu->name)), (int) $menu->id);
             $rawHtml = $post?->localizedKonten() ?: $menu->localizedContent();
-            $contentHtml = $this->profileContent->normalizeContentHtml($rawHtml);
+            $contentHtml = PortalHtml::normalizeContentHtml($rawHtml);
 
             $rawDate = $post?->tgl_tayang ?: $post?->created_at;
             $formattedDate = $rawDate
@@ -450,7 +335,7 @@ class ServiceCatalogContentService
             ->first();
 
         $rawHtml = $post?->localizedKonten() ?: ($menu?->localizedContent() ?: '');
-        $contentHtml = $this->profileContent->normalizeContentHtml((string) $rawHtml);
+        $contentHtml = PortalHtml::normalizeContentHtml((string) $rawHtml);
         $cards = $this->parseKontakCardsFromHtml($contentHtml);
         $localizedTitle = $post?->localizedJudul() ?? '';
         $isEnBlank = app()->getLocale() === 'en' && trim($localizedTitle) === '' && trim(strip_tags((string) $rawHtml)) === '';
@@ -597,7 +482,7 @@ class ServiceCatalogContentService
             ->first();
 
         $rawHtml = $post?->localizedKonten() ?: ($menu?->localizedContent() ?: '');
-        $contentHtml = $this->profileContent->normalizeContentHtml((string) $rawHtml);
+        $contentHtml = PortalHtml::normalizeContentHtml((string) $rawHtml);
         $localizedTitle = $post?->localizedJudul() ?? '';
         $isEnBlank = app()->getLocale() === 'en' && trim($localizedTitle) === '' && trim(strip_tags((string) $rawHtml)) === '';
 
