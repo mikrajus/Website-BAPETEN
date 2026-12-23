@@ -355,6 +355,7 @@ class HeaderNavigationService
             }
 
             $url = match ($menuId) {
+                57 => route('public.profil', ['tab' => 'program-prioritas']) . '#prioritas-menu-' . $leaf->id,
                 58, 59 => route('public.layanan', ['tab' => 'perizinan', 'sub' => 'menu-' . $leaf->id]),
                 60 => route('public.layanan', ['tab' => 'inspeksi', 'sub' => 'menu-' . $leaf->id]),
                 62 => route('public.layanan', ['tab' => 'penunjukan', 'sub' => 'menu-' . $leaf->id]),

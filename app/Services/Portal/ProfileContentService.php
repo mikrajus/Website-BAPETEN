@@ -150,6 +150,11 @@ class ProfileContentService
     }
 
     /**
+     * Memetakan Program Prioritas dengan arsitektur: 1 Berita (Post) = 1 Poin (I., II., III., ...).
+     * Sumber poin dikumpulkan dari:
+     * 1. Sub-menu aktif di bawah Menu Program Prioritas (#57), terurut menurut `menu.order`.
+     * 2. Berita aktif (`status_id = 1`) yang dikaitkan langsung ke `menu_id = 57` pada form Kelola Berita.
+     *
      * @param  Collection<int, Collection<int, Menu>>  $childrenByParent
      * @param  array<int, Post>  $postsByMenuId
      */
@@ -159,48 +164,140 @@ class ProfileContentService
         Collection $childrenByParent,
         array $postsByMenuId
     ): array {
-        $main['structured'] = $this->parser->parseProgramPrioritas((string) ($main['content_html'] ?? ''));
-        $parentId = (int) ($main['menu_id'] ?: 57);
+        $parentId = (int) ($mainMenu?->id ?? ($main['menu_id'] ?: 57));
         $isEn = app()->getLocale() === 'en';
 
-        $items = [];
+        // Hanya anggap Menu #57 punya post pengantar tersendiri jika `menu.route` eksplisit menunjuk slug/ID post
+        $explicitMainRoute = $this->resolver->extractSlugOrId($mainMenu?->route);
+        if ($explicitMainRoute === null) {
+            $rawMenuContent = $mainMenu ? $mainMenu->localizedContent() : '';
+            $normalizedMenuContent = PortalHtml::normalizeContentHtml((string) $rawMenuContent);
+            $isMenuEnBlank = $isEn && trim(strip_tags($normalizedMenuContent)) === '';
+
+            $main['id'] = null;
+            $main['slug'] = '';
+            $main['content_html'] = $normalizedMenuContent;
+            $main['title'] = $isMenuEnBlank
+                ? ''
+                : ($mainMenu ? ($isEn ? trim(strip_tags((string) $mainMenu->english_name)) : $mainMenu->localizedName()) : '');
+        }
+
+        $seenPostIds = [];
+        if (! empty($main['id'])) {
+            $seenPostIds[(int) $main['id']] = true;
+        }
+
+        $points = [];
+
+        // 1. Poin dari sub-menu aktif di bawah Menu #57
         foreach ($childrenByParent->get($parentId, collect()) as $child) {
             $post = $postsByMenuId[$child->id] ?? null;
+            if ($post && isset($seenPostIds[(int) $post->id])) {
+                continue;
+            }
+
             $html = $post?->localizedKonten() ?: ($child->localizedContent() ?: '');
             if (trim(strip_tags((string) $html)) === '') {
                 continue;
             }
 
+            if ($post) {
+                $seenPostIds[(int) $post->id] = true;
+            }
+
             $normalized = PortalHtml::normalizeContentHtml((string) $html);
-            $abstrak = PortalHtml::plainText((string) ($post?->localizedAbstrak() ?? ''));
-            $localizedJudul = $post?->localizedJudul() ?? '';
-            $childTitle = $localizedJudul !== ''
+            $abstrak = (string) ($post?->localizedAbstrak() ?? '');
+            $localizedJudul = trim((string) ($post?->localizedJudul() ?? ''));
+            $rawTitle = $localizedJudul !== ''
                 ? $localizedJudul
                 : ($isEn ? trim(strip_tags((string) $child->english_name)) : $child->localizedName());
 
-            $items[] = [
+            $position = count($points) + 1;
+            $parsedPoint = $this->parser->parseProgramPrioritasPoint($normalized, $rawTitle, $abstrak);
+
+            $points[] = [
                 'id' => $post?->id,
-                'menu_id' => $child->id,
-                'menu_route' => $child->route,
-                'short_label' => $isEn ? trim(strip_tags((string) $child->english_name)) : $child->localizedName(),
-                'title' => $childTitle,
-                'slug' => $post?->url ?? '',
-                'detail_url' => $post ? route('public.berita.detail', $post->url ?: $post->id) : '',
+                'menu_id' => (int) $child->id,
+                'anchor_id' => 'menu-' . $child->id,
+                'raw_title' => $rawTitle,
+                'label' => $this->parser->formatRomanPointLabel($rawTitle, $position),
+                'intro' => $parsedPoint['intro'],
+                'cards' => $parsedPoint['cards'],
+                'source' => $parsedPoint['source'],
                 'content_html' => $normalized,
-                'structured' => $this->parser->parseProgramPrioritas($normalized),
-                'summary_paragraphs' => $this->parser->extractProgramPrioritasSummary($normalized, $abstrak),
             ];
         }
 
-        if ($main['title'] === '' && ! empty($items) && $mainMenu) {
+        // 2. Poin dari berita aktif yang dikaitkan langsung ke Menu Terkait = Program Prioritas (menu_id = 57)
+        $directPostsQuery = Post::query()
+            ->where('menu_id', $parentId)
+            ->where('status_id', 1)
+            ->orderBy('tgl_tayang')
+            ->orderBy('id');
+
+        if ($isEn) {
+            $directPostsQuery->where(function ($q) {
+                $q->where('bahasa', '2')
+                    ->orWhere(function ($en) {
+                        $en->whereNotNull('judul_en')->where('judul_en', '!=', '');
+                    });
+            });
+        } else {
+            $directPostsQuery->where('bahasa', '1');
+        }
+
+        foreach ($directPostsQuery->get() as $directPost) {
+            if (isset($seenPostIds[(int) $directPost->id])) {
+                continue;
+            }
+
+            $html = (string) $directPost->localizedKonten();
+            $rawTitle = trim((string) $directPost->localizedJudul());
+            if ($rawTitle === '' && trim(strip_tags($html)) === '') {
+                continue;
+            }
+
+            $seenPostIds[(int) $directPost->id] = true;
+            $normalized = PortalHtml::normalizeContentHtml($html);
+            $abstrak = (string) ($directPost->localizedAbstrak() ?? '');
+            $position = count($points) + 1;
+            $parsedPoint = $this->parser->parseProgramPrioritasPoint($normalized, $rawTitle, $abstrak);
+
+            $points[] = [
+                'id' => (int) $directPost->id,
+                'menu_id' => $parentId,
+                'anchor_id' => 'post-' . $directPost->id,
+                'raw_title' => $rawTitle,
+                'label' => $this->parser->formatRomanPointLabel($rawTitle, $position),
+                'intro' => $parsedPoint['intro'],
+                'cards' => $parsedPoint['cards'],
+                'source' => $parsedPoint['source'],
+                'content_html' => $normalized,
+            ];
+        }
+
+        // Judul utama & paragraf subtitle halaman (di atas garis emas)
+        $main['structured'] = empty($points)
+            ? $this->parser->parseProgramPrioritas((string) ($main['content_html'] ?? ''))
+            : ['parsed' => false, 'intro' => [], 'sections' => [], 'source' => ''];
+
+        $main['intro_paragraphs'] = [];
+        if (! empty($main['content_html']) && empty($main['structured']['parsed'])) {
+            foreach (PortalHtml::extractParagraphs((string) $main['content_html']) as $pText) {
+                $main['intro_paragraphs'][] = e($pText);
+            }
+        }
+
+        if ($main['title'] === '' && ! empty($points) && $mainMenu) {
             $main['title'] = $isEn
-                ? trim(strip_tags((string) $mainMenu->english_name))
+                ? (trim(strip_tags((string) $mainMenu->english_name)) ?: __('portal.profil.tabs.program_prioritas'))
                 : $mainMenu->localizedName();
         }
 
         return [
             'main' => $main,
-            'items' => $items,
+            'points' => $points,
+            'items' => $points,
         ];
     }
 }

@@ -8,7 +8,8 @@
     document.execCommand('defaultParagraphSeparator', false, 'p');
     document.execCommand('styleWithCSS', false, true);
 
-    var URL_UNGAH = window.ADMIN_MEDIA_UPLOAD_URL || '';
+    var scriptEl = document.currentScript || document.querySelector('script[data-media-upload-url]');
+    var URL_UNGAH = (scriptEl && scriptEl.getAttribute('data-media-upload-url')) || window.ADMIN_MEDIA_UPLOAD_URL || '';
     var CSRF = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
 
     function bersihkanGayaTataLetak(root) {

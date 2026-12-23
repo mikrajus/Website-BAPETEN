@@ -6,12 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · Admin BAPETEN.Go.Id</title>
-    <link href="{{ asset('font-awesome/css/font-awesome.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/css/admin/admin-base.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/css/admin/admin-layout.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/css/admin/admin-components.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/css/admin/admin-tables.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/css/admin/admin-pages.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('font-awesome/css/font-awesome.min.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('assets/css/admin/admin-base.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('assets/css/admin/admin-layout.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('assets/css/admin/admin-components.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('assets/css/admin/admin-tables.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('assets/css/admin/admin-pages.css') }}" rel="stylesheet">
     @stack('styles')
     @yield('head')
 </head>
@@ -32,7 +32,7 @@
         @include('admin.partials.footer')
     </div>
 
-    <script src="{{ asset('assets/js/admin/admin-core.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/admin/admin-core.js') }}"></script>
     @stack('scripts')
     @yield('scripts')
 </body>

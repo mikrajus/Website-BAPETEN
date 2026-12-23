@@ -62,7 +62,7 @@
             </li>
 
             <li class="header">PENGATURAN</li>
-            <li class="treeview {{ request()->routeIs('admin.main-menu.*') || request()->routeIs('admin.menu.*') || request()->routeIs('admin.pengawasan.*') || request()->routeIs('admin.pimpinan.*') || request()->routeIs('admin.users.*') ? 'active' : '' }}">
+            <li class="treeview {{ request()->routeIs('admin.main-menu.*') || request()->routeIs('admin.menu.*') || request()->routeIs('admin.pengawasan.*') || request()->routeIs('admin.unit-kerja.*') || request()->routeIs('admin.pimpinan.*') || request()->routeIs('admin.users.*') ? 'active' : '' }}">
                 <a href="#">
                     <i class="fa fa-wrench"></i> <span>Pengaturan</span>
                     <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
@@ -76,6 +76,9 @@
                     </li>
                     <li class="{{ request()->routeIs('admin.pengawasan.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.pengawasan.index') }}"><i class="fa fa-search"></i> Pengawasan</a>
+                    </li>
+                    <li class="{{ request()->routeIs('admin.unit-kerja.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.unit-kerja.index') }}"><i class="fa fa-sitemap"></i> Unit Kerja</a>
                     </li>
                     <li class="{{ request()->routeIs('admin.pimpinan.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.pimpinan.index') }}"><i class="fa fa-users"></i> Pimpinan</a>

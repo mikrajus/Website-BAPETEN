@@ -4,9 +4,9 @@
 @section('title', __('portal.profil.page_title'))
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/portal-profil.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/portal-profil-sections.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/portal-organisasi.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/portal-profil.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/portal-profil-sections.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/portal-organisasi.css') }}">
 @endpush
 
 @section('content')

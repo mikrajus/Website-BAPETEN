@@ -43,7 +43,7 @@
                                 @php $w = Html::waktu($v->created_at); @endphp
                                 <tr>
                                     <td class="t-align-c">{{ $videos->firstItem() + $loop->index }}</td>
-                                    <td class="t-strong">
+                                    <td>
                                         {{ Str::limit($v->title, 50) }}
                                         @if ($v->description)
                                             <div class="t-sub">{{ Html::excerpt($v->description, 80) }}</div>

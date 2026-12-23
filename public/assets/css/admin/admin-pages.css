@@ -99,6 +99,11 @@
 
 .tabel-berita .judul-berita {
     word-break: break-word;
+    font-weight: 400;
+}
+
+.tabel-berita .judul-berita a {
+    font-weight: 400;
 }
 
 .tabel-berita a.t-url {
@@ -151,7 +156,7 @@ table.table-komentar > tbody > tr.grup-komentar > td.grup-judul-sel {
 }
 table.table-komentar > tbody > tr.grup-komentar > td.grup-judul-sel .grup-judul {
     display: block;
-    font-weight: 700;
+    font-weight: 400;
     margin-bottom: 5px;
 }
 table.table-komentar > tbody > tr.grup-komentar > td.grup-judul-sel .label { margin: 0 4px 4px 0; }

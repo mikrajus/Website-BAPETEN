@@ -92,7 +92,7 @@
                         @endphp
                         <tr>
                             <td><code>#{{ $p->id }}</code></td>
-                            <td class="t-strong">
+                            <td>
                                 {{ Str::limit($p->title, 80) }}
                                 @if ($p->description)
                                     <div class="t-sub">{{ Html::excerpt($p->description, 100) }}</div>

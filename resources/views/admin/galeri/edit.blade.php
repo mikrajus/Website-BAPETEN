@@ -192,14 +192,6 @@
 @endsection
 
 @section('scripts')
-<script>
-function toggleTipeFile() {
-    var isVideo = document.getElementById('tipe-2').checked;
-    document.getElementById('file-field').style.display = isVideo ? 'none' : '';
-    document.getElementById('url-field').style.display  = isVideo ? '' : 'none';
-    document.getElementById('file').required = !isVideo;
-    document.getElementById('file_url').required = isVideo;
-}
-</script>
-@include('admin/partials/gambar-unggah-script')
+    <script src="{{ \App\Support\Asset::url('assets/js/admin/galeri-form.js') }}"></script>
+    @include('admin.partials.gambar-unggah-script')
 @endsection

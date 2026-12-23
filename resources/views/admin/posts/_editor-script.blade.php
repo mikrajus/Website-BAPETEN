@@ -1,5 +1,4 @@
-<script>
-    window.ADMIN_MEDIA_UPLOAD_URL = @json(route('admin.posts.media'));
-</script>
-<script src="{{ asset('assets/js/admin/image-cropper.js') }}"></script>
-<script src="{{ asset('assets/js/admin/editor.js') }}"></script>
+<script src="{{ \App\Support\Asset::url('assets/js/admin/image-cropper.js') }}"></script>
+<script src="{{ \App\Support\Asset::url('assets/js/admin/editor.js') }}"
+        data-media-upload-url="{{ route('admin.posts.media') }}"></script>
+<script src="{{ \App\Support\Asset::url('assets/js/admin/bilingual-fields.js') }}"></script>

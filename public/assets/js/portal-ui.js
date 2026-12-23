@@ -1,3 +1,16 @@
+(function () {
+    if (!window.BAPETEN_I18N) {
+        const i18nEl = document.getElementById('bapeten-i18n-data');
+        if (i18nEl && i18nEl.textContent) {
+            try {
+                window.BAPETEN_I18N = JSON.parse(i18nEl.textContent);
+            } catch (e) {
+                window.BAPETEN_I18N = {};
+            }
+        }
+    }
+})();
+
 // Modal darurat 24 jam
 function openEmergencyModal() {
     const el = document.getElementById('emergencyModal');

@@ -199,6 +199,8 @@ return [
         'title' => 'Kontak Kami',
         'subtitle' => 'Hubungi kantor pusat, loket pelayanan perizinan, atau layanan kehumasan Badan Pengawas Tenaga Nuklir.',
         'map_title' => 'Lokasi Kantor Pusat BAPETEN',
+        'office_heading' => 'Kantor BAPETEN',
+        'banner_alt' => 'Gedung Kantor Pusat BAPETEN',
     ],
 
     'syarat' => [

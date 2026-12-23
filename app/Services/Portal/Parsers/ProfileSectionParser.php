@@ -520,65 +520,211 @@ class ProfileSectionParser
     }
 
     /**
-     * Ringkasan paragraf bersih dari post Program Prioritas legacy (tanpa H1/H2).
-     *
-     * @return list<string>
+     * Memformat judul berita menjadi label poin bernomor Romawi (misal: "I. ARAH KEBIJAKAN BAPETEN")
+     * apabila judul belum diawali penomoran Romawi atau angka.
      */
-    public function extractProgramPrioritasSummary(string $html, string $abstrak = ''): array
+    public function formatRomanPointLabel(string $title, int $position): string
     {
-        if ($abstrak !== '') {
-            return [PortalHtml::trimByWord($abstrak, 300)];
+        $trimmed = trim($title);
+        if ($trimmed === '') {
+            return '';
+        }
+
+        if (preg_match('/^(?:[IVXLCDM]+|\d+)\s*[\.\)]\s+/iu', $trimmed)) {
+            return $trimmed;
+        }
+
+        return $this->toRoman(max(1, $position)) . '. ' . $trimmed;
+    }
+
+    /**
+     * Memetakan 1 Berita (Post) menjadi 1 Poin Program Prioritas beserta grid kartu di dalamnya.
+     *
+     * Mendukung fleksibel berbagai gaya penulisan di editor admin:
+     * - Heading (H1 / H2 / H3) sebagai judul kartu (.pp-policy-title), dan sub-heading di bawahnya
+     *   maupun paragraf bold tunggal (<p><strong>Subfokus</strong></p>) sebagai sub-fokus (.pp-focus-title).
+     * - Post legacy tanpa H1-H3 yang menggunakan <p><strong>Subjudul</strong></p> sebagai pemisah kartu.
+     * - Post paragraf biasa tanpa subjudul sebagai 1 kartu lebar penuh (.pp-card-full).
+     *
+     * @return array{
+     *     intro: list<string>,
+     *     cards: list<array{title: string, blocks: list<array<string, mixed>>}>,
+     *     source: string
+     * }
+     */
+    public function parseProgramPrioritasPoint(string $html, string $postTitle = '', string $abstrak = ''): array
+    {
+        $result = [
+            'intro' => [],
+            'cards' => [],
+            'source' => '',
+        ];
+
+        $cleanAbstrak = PortalHtml::plainText($abstrak);
+        if ($cleanAbstrak !== '') {
+            $result['intro'][] = e($cleanAbstrak);
         }
 
         $loaded = PortalHtml::loadDomRoot($html);
         if ($loaded === null) {
-            return [];
+            return $result;
         }
 
-        $summary = [];
-        $totalChars = 0;
+        $flatNodes = [];
+        $this->collectProgramPrioritasNodes($loaded['root'], $flatNodes, $loaded['dom']);
+        if (empty($flatNodes)) {
+            return $result;
+        }
 
-        foreach ($loaded['root']->childNodes as $child) {
-            if (! $child instanceof DOMElement) {
+        // Abaikan H1 paling atas jika isinya sama dengan judul berita agar judul poin tidak tampil ganda
+        $normPostTitle = strtolower(preg_replace('/^(?:[ivxlcdm]+|\d+)\s*[\.\)]\s+/iu', '', trim($postTitle)) ?? trim($postTitle));
+        if ($flatNodes[0]['tag'] === 'h1' && $normPostTitle !== '') {
+            $normFirst = strtolower(preg_replace('/^(?:[ivxlcdm]+|\d+)\s*[\.\)]\s+/iu', '', $flatNodes[0]['plain']) ?? $flatNodes[0]['plain']);
+            if ($normFirst === $normPostTitle) {
+                array_shift($flatNodes);
+            }
+        }
+
+        $lastNonEmptyIdx = null;
+        $tagCounts = ['h1' => 0, 'h2' => 0, 'h3' => 0, 'h4' => 0, 'p_strong' => 0];
+        foreach ($flatNodes as $idx => $node) {
+            $t = $node['tag'];
+            if (isset($tagCounts[$t]) && $node['plain'] !== '') {
+                $tagCounts[$t]++;
+            } elseif ($t === 'p' && ! empty($node['is_standalone_strong'])) {
+                $tagCounts['p_strong']++;
+            }
+            if ($node['plain'] !== '' || ! empty($node['list_items'])) {
+                $lastNonEmptyIdx = $idx;
+            }
+        }
+
+        $cardMode = null;
+        $focusTags = [];
+        if ($tagCounts['h1'] >= 1) {
+            $cardMode = 'h1';
+            $focusTags = ['h2', 'h3', 'h4'];
+        } elseif ($tagCounts['h2'] >= 1) {
+            $cardMode = 'h2';
+            $focusTags = ['h3', 'h4'];
+        } elseif ($tagCounts['h3'] >= 1) {
+            $cardMode = 'h3';
+            $focusTags = ['h4'];
+        } elseif ($tagCounts['h4'] >= 1) {
+            $cardMode = 'h4';
+            $focusTags = [];
+        } elseif ($tagCounts['p_strong'] >= 1) {
+            $cardMode = 'p_strong';
+            $focusTags = [];
+        }
+
+        $cardIdx = null;
+        $focusIdx = null;
+
+        foreach ($flatNodes as $idx => $node) {
+            $tag = $node['tag'];
+            $plain = $node['plain'];
+
+            if ($idx === $lastNonEmptyIdx && $tag === 'p' && preg_match('/^(?:sumber|source)\s*:/iu', $plain)) {
+                $result['source'] = $plain;
                 continue;
             }
-            $tag = strtolower($child->nodeName);
 
-            if ($tag === 'p') {
-                $plain = PortalHtml::plainText($child->textContent ?? '');
-                if ($plain === '') {
-                    continue;
-                }
+            // Pembuat kartu baru
+            $isNewCard = ($cardMode !== null && $cardMode !== 'p_strong' && $tag === $cardMode && $plain !== '')
+                || ($cardMode === 'p_strong' && $tag === 'p' && ! empty($node['is_standalone_strong']) && $plain !== '');
 
-                $strongs = $child->getElementsByTagName('strong');
-                if ($strongs->length > 0
-                    && PortalHtml::plainText($strongs->item(0)->textContent ?? '') === $plain
-                    && mb_strlen($plain) <= 100
-                ) {
-                    continue;
-                }
-
-                $excerpt = PortalHtml::trimByWord($plain, 240);
-                $summary[] = $excerpt;
-                $totalChars += mb_strlen($excerpt);
-            } elseif (($tag === 'ul' || $tag === 'ol') && count($summary) < 2 && $totalChars < 200) {
-                foreach ($child->getElementsByTagName('li') as $li) {
-                    $liPlain = PortalHtml::plainText($li->textContent ?? '');
-                    if ($liPlain !== '') {
-                        $excerpt = PortalHtml::trimByWord($liPlain, 220);
-                        $summary[] = $excerpt;
-                        $totalChars += mb_strlen($excerpt);
-                        break;
-                    }
-                }
+            if ($isNewCard) {
+                $result['cards'][] = [
+                    'title' => rtrim($plain, ': '),
+                    'blocks' => [],
+                ];
+                $cardIdx = count($result['cards']) - 1;
+                $focusIdx = null;
+                continue;
             }
 
-            if (count($summary) >= 2 || $totalChars >= 360) {
-                break;
+            // Pembuat sub-fokus di dalam kartu (heading lebih kecil ATAU paragraf bold tunggal saat mode heading aktif)
+            $isFocusHeading = $cardIdx !== null && $plain !== '' && (
+                in_array($tag, $focusTags, true)
+                || ($cardMode !== 'p_strong' && $cardMode !== null && $tag === 'p' && ! empty($node['is_standalone_strong']))
+            );
+
+            if ($isFocusHeading) {
+                $result['cards'][$cardIdx]['blocks'][] = [
+                    'type' => 'focus',
+                    'title' => rtrim($plain, ': '),
+                    'paragraphs' => [],
+                ];
+                $focusIdx = count($result['cards'][$cardIdx]['blocks']) - 1;
+                continue;
+            }
+
+            // Daftar bullet / angka
+            if ($tag === 'ul' || $tag === 'ol') {
+                $listItems = $node['list_items'] ?? [];
+                if (empty($listItems)) {
+                    continue;
+                }
+                if ($cardIdx === null) {
+                    $result['cards'][] = ['title' => '', 'blocks' => []];
+                    $cardIdx = count($result['cards']) - 1;
+                }
+                $result['cards'][$cardIdx]['blocks'][] = [
+                    'type' => 'list',
+                    'ordered' => $tag === 'ol',
+                    'items' => $listItems,
+                ];
+                $focusIdx = null;
+                continue;
+            }
+
+            if ($plain === '') {
+                continue;
+            }
+
+            $inlineHtml = ($node['inline_html'] ?? '') !== '' ? $node['inline_html'] : e($plain);
+
+            if ($cardIdx === null) {
+                if ($cardMode === null) {
+                    // Post tanpa heading/subjudul sama sekali -> bungkus seluruh isi ke dalam 1 kartu penuh
+                    $result['cards'][] = [
+                        'title' => '',
+                        'blocks' => [['type' => 'p', 'html' => $inlineHtml]],
+                    ];
+                    $cardIdx = 0;
+                } elseif ($cleanAbstrak === '' || $plain !== $cleanAbstrak) {
+                    $result['intro'][] = $inlineHtml;
+                }
+            } elseif ($focusIdx !== null) {
+                $result['cards'][$cardIdx]['blocks'][$focusIdx]['paragraphs'][] = $inlineHtml;
+            } else {
+                $result['cards'][$cardIdx]['blocks'][] = [
+                    'type' => 'p',
+                    'html' => $inlineHtml,
+                ];
             }
         }
 
-        return $summary;
+        return $result;
+    }
+
+    private function toRoman(int $number): string
+    {
+        $map = [
+            'M' => 1000, 'CM' => 900, 'D' => 500, 'CD' => 400,
+            'C' => 100, 'XC' => 90, 'L' => 50, 'XL' => 40,
+            'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1,
+        ];
+        $out = '';
+        foreach ($map as $roman => $val) {
+            while ($number >= $val) {
+                $out .= $roman;
+                $number -= $val;
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -801,10 +947,19 @@ class ProfileSectionParser
                 $innerHtml = PortalHtml::innerHtml($child, $dom);
                 $plain = PortalHtml::plainText($innerHtml);
                 if ($plain !== '') {
+                    $isStandaloneStrong = false;
+                    if ($tag === 'p' && mb_strlen($plain) <= 140) {
+                        $strongNodes = $child->getElementsByTagName('strong');
+                        if ($strongNodes->length === 1 && PortalHtml::plainText($strongNodes->item(0)->textContent ?? '') === $plain) {
+                            $isStandaloneStrong = true;
+                        }
+                    }
+
                     $flatNodes[] = [
                         'tag' => $tag === 'blockquote' ? 'p' : $tag,
                         'plain' => $plain,
                         'inline_html' => PortalHtml::sanitizeInlineHtml($innerHtml),
+                        'is_standalone_strong' => $isStandaloneStrong,
                     ];
                 }
             }

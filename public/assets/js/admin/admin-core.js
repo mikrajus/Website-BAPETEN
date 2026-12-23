@@ -3,7 +3,8 @@
  * 1. Sidebar Toggle & Mobile Backdrop
  * 2. Sidebar Treeview Menu
  * 3. Virtual Login Countdown Timer
- * 4. GridView Inline Filter Form Auto-Submit
+ * 4. GridView & Search Filter Form Helpers
+ * 5. Toast Notification Auto-Dismiss
  */
 (function () {
     'use strict';
@@ -61,8 +62,18 @@
         }, 1000);
     }
 
-    // 4. GridView Inline Filter Form Auto-Submit
+    // 4. GridView & Search Filter Form Helpers
     document.addEventListener('DOMContentLoaded', function () {
+        var searchFilterForm = document.getElementById('filter-form');
+        if (searchFilterForm) {
+            searchFilterForm.addEventListener('submit', function () {
+                var q = searchFilterForm.querySelector('input[name="q"]');
+                if (q) {
+                    q.setAttribute('autocomplete', 'off');
+                }
+            });
+        }
+
         var filterForm = document.getElementById('grid-filter-form');
         if (!filterForm) return;
 
@@ -81,4 +92,38 @@
             });
         });
     });
+
+    // 5. Toast Notification Auto-Dismiss
+    var toastWrap = document.getElementById('toastWrap');
+    if (toastWrap) {
+        var closeToast = function (el) {
+            if (!el || el.classList.contains('toast-hide')) { return; }
+            el.classList.add('toast-hide');
+            el.addEventListener('animationend', function () {
+                if (el.parentNode) { el.parentNode.removeChild(el); }
+            });
+        };
+
+        Array.prototype.forEach.call(toastWrap.querySelectorAll('.toast'), function (el) {
+            var timer = null;
+            var startTimer = function () {
+                timer = window.setTimeout(function () { closeToast(el); }, 5000);
+            };
+            var stopTimer = function () {
+                if (timer) { window.clearTimeout(timer); timer = null; }
+            };
+
+            var closeBtn = el.querySelector('.toast-close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function () { stopTimer(); closeToast(el); });
+            }
+
+            el.addEventListener('mouseenter', stopTimer);
+            el.addEventListener('mouseleave', function () {
+                if (!el.classList.contains('toast-hide')) { stopTimer(); startTimer(); }
+            });
+
+            startTimer();
+        });
+    }
 })();

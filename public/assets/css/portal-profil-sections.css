@@ -336,7 +336,7 @@
 }
 
 .profil-body .content-card .pp-section-label {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
     color: #0b467a;
     text-transform: uppercase;
@@ -344,6 +344,7 @@
     margin: 0 0 12px;
 }
 
+.pp-point-section-spaced,
 .profil-body .content-card .pp-section-label-spaced {
     margin-top: 24px;
 }
@@ -368,11 +369,11 @@
 
 .pp-policy-card,
 .pp-national-card {
-    background: #f5f3ec;
-    border: 1px solid #cbd5e1;
+    background: #f2f0ea;
+    border: 1px solid #b8c4d0;
     border-radius: 7px;
-    padding: 14px 16px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    padding: 14px 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     display: flex;
     flex-direction: column;
 }
@@ -383,17 +384,17 @@
 
 .profil-body .content-card .pp-policy-title,
 .profil-body .content-card .pp-national-title {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
     color: #0b467a;
     text-transform: uppercase;
-    line-height: 1.42;
-    margin: 0 0 6px;
+    line-height: 1.4;
+    margin: 0 0 5px;
 }
 
 .profil-body .content-card .pp-policy-desc {
-    font-size: 13px;
-    line-height: 1.55;
+    font-size: 13.5px;
+    line-height: 1.52;
     color: #1f2937;
     margin: 0;
 }
@@ -405,8 +406,8 @@
 .pp-policy-list {
     margin: 8px 0 0;
     padding-left: 18px;
-    font-size: 13px;
-    line-height: 1.55;
+    font-size: 13.5px;
+    line-height: 1.52;
     color: #1f2937;
 }
 
@@ -414,30 +415,16 @@
     margin-top: 4px;
 }
 
-.pp-card-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: auto;
-    padding-top: 10px;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: #0b467a;
-    text-decoration: none;
-    align-self: flex-start;
-}
-
-.pp-card-more:hover {
-    text-decoration: underline;
-    color: #08345c;
-}
-
 .profil-body .content-card .pp-national-intro,
 .profil-body .content-card .pp-focus-desc {
-    font-size: 13px;
-    line-height: 1.55;
+    font-size: 13.5px;
+    line-height: 1.52;
     color: #1f2937;
-    margin-bottom: 0;
+    margin: 0;
+}
+
+.profil-body .content-card .pp-focus-desc + .pp-focus-desc {
+    margin-top: 6px;
 }
 
 .profil-body .content-card .pp-national-intro {
@@ -445,14 +432,15 @@
 }
 
 .pp-focus-item {
-    margin-top: 10px;
+    margin-top: 12px;
 }
 
 .pp-focus-title {
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 700;
     color: #0b467a;
-    margin-bottom: 2px;
+    line-height: 1.42;
+    margin: 0 0 2px;
 }
 
 .pp-source-note {

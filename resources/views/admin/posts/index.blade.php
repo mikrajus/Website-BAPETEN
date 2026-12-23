@@ -172,7 +172,7 @@
                             </td>
                             <td>{{ $bhs ?: '-' }}</td>
                             <td class="judul-berita">
-                                <a href="{{ route('admin.posts.show', $post->id) }}" class="t-strong">
+                                <a href="{{ route('admin.posts.show', $post->id) }}">
                                     {{ Html::excerpt($post->judul, 90) }}
                                 </a>
                             </td>
@@ -249,18 +249,5 @@
 @endsection
 
 @section('scripts')
-    <script>
-        (function () {
-            var form = document.getElementById('filter-form');
-            if (form) {
-                form.addEventListener('submit', function () {
-                    var q = form.querySelector('input[name="q"]');
-                    if (q) {
-                        q.setAttribute('autocomplete', 'off');
-                    }
-                });
-            }
-        })();
-    </script>
     @include('admin.partials.dropdown-script')
 @endsection

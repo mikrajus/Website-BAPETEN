@@ -199,6 +199,8 @@ return [
         'title' => 'Contact Us',
         'subtitle' => 'Contact the headquarters, licensing service counter, or public relations service of the Nuclear Energy Regulatory Agency.',
         'map_title' => 'BAPETEN Headquarters Location',
+        'office_heading' => 'BAPETEN Office',
+        'banner_alt' => 'BAPETEN Headquarters Building',
     ],
 
     'syarat' => [

@@ -53,7 +53,7 @@ class DashboardReportService
             ->groupBy('bulan', 'post.unit_id', 'kategori_nama')
             ->get();
 
-        $dbUnits = UnitKerja::pluck('nama_id', 'id')->all();
+        $dbUnits = UnitKerja::pluck('nama_unit', 'id')->all();
 
         return [
             'categories' => $this->buildMonthlySeries($rows, fn (object $row): string => (string) $row->kategori_nama),

@@ -10,25 +10,56 @@ class Pimpinan extends Model
     protected $table = 'data_pimpinan';
 
     protected $fillable = [
-        'nama',
-        'id_unit_kerja',
+        'kategori_id',
+        'nama_pimpinan',
         'unit_kerja_id',
-        'unit_kerja_en',
-        'deskripsi',
         'konten',
         'foto',
         'urutan',
     ];
 
+    protected $casts = [
+        'kategori_id' => 'integer',
+        'unit_kerja_id' => 'integer',
+        'urutan' => 'integer',
+    ];
+
     public function unitKerjaRel(): BelongsTo
     {
-        return $this->belongsTo(UnitKerja::class, 'id_unit_kerja');
+        return $this->belongsTo(UnitKerja::class, 'unit_kerja_id');
+    }
+
+    public function getNamaAttribute(): string
+    {
+        return (string) ($this->attributes['nama_pimpinan'] ?? '');
+    }
+
+    public function getNamaUnitAttribute(): string
+    {
+        return (string) ($this->unitKerjaRel?->nama_unit ?? '');
+    }
+
+    public function getTugasAttribute(): ?string
+    {
+        $tugas = trim((string) ($this->unitKerjaRel?->tugas ?? ''));
+
+        return $tugas !== '' ? $tugas : null;
+    }
+
+    public function getBahasaIdAttribute(): int
+    {
+        return (int) ($this->unitKerjaRel?->bahasa_id ?? UnitKerja::BAHASA_ID);
+    }
+
+    public function getBahasaLabelAttribute(): string
+    {
+        return $this->bahasa_id === UnitKerja::BAHASA_EN ? 'Inggris' : 'Indonesia';
     }
 
     public function getFotoUrlAttribute(): string
     {
         if (is_string($this->foto) && $this->foto !== '') {
-            $relative = 'uploads/'.ltrim($this->foto, '/');
+            $relative = 'uploads/' . ltrim($this->foto, '/');
             if (is_file(public_path($relative))) {
                 return asset($relative);
             }
@@ -37,29 +68,22 @@ class Pimpinan extends Model
         return asset('assets/img/default-pimpinan.svg');
     }
 
-    public function unitKerja(bool $isEn = false): string
+    public function unitKerja(): string
     {
-        if ($this->unitKerjaRel) {
-            if ($isEn && is_string($this->unitKerjaRel->nama_en) && trim($this->unitKerjaRel->nama_en) !== '') {
-                return $this->unitKerjaRel->nama_en;
-            }
-
-            return (string) $this->unitKerjaRel->nama_id;
-        }
-
-        if ($isEn && is_string($this->unit_kerja_en) && trim($this->unit_kerja_en) !== '') {
-            return $this->unit_kerja_en;
-        }
-
-        return (string) $this->unit_kerja_id;
+        return $this->nama_unit;
     }
 
     public function isKepalaBapeten(): bool
     {
-        if ($this->unitKerjaRel && strtoupper((string) $this->unitKerjaRel->kode) === 'KEPALA') {
+        $katId = (int) ($this->kategori_id ?: ($this->unitKerjaRel?->kategori_id ?? 0));
+        if ($katId === 1) {
             return true;
         }
 
-        return strtolower(trim($this->unitKerja(false))) === 'kepala bapeten';
+        return in_array(
+            strtolower(trim($this->nama_unit)),
+            ['kepala bapeten', 'chairman of bapeten'],
+            true
+        );
     }
 }

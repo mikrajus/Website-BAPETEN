@@ -29,7 +29,7 @@
 @endsection
 
 @section('scripts')
-    @include('admin/partials/gambar-unggah-script')
+    <script src="{{ \App\Support\Asset::url('assets/js/admin/pimpinan-form.js') }}"></script>
+    @include('admin.partials.gambar-unggah-script')
     @include('admin.posts._editor-script')
 @endsection
-

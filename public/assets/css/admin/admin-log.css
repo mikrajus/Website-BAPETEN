@@ -1,0 +1,231 @@
+.log-stat-box {
+    background: #fff;
+    border-top: 3px solid #00c0ef;
+    border-radius: 3px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+    padding: 18px 20px 24px;
+    margin-bottom: 20px;
+}
+.log-stat-heading {
+    font-size: 18px;
+    font-weight: 400;
+    color: #444;
+    margin: 0 0 14px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.log-tabs {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px 0;
+    border-bottom: 1px solid #f4f4f4;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+.log-tabs li {
+    margin-bottom: -1px;
+}
+.log-tabs li a {
+    display: block;
+    padding: 10px 16px;
+    color: #444;
+    font-size: 13.5px;
+    border: 1px solid transparent;
+    border-top-width: 3px;
+    border-radius: 3px 3px 0 0;
+    background: transparent;
+}
+.log-tabs li a:hover {
+    color: #222;
+    background: #f9fafb;
+}
+.log-tabs li.active a {
+    color: #555;
+    background-color: #fff;
+    border-color: #3c8dbc #f4f4f4 transparent #f4f4f4;
+    border-top: 3px solid #3c8dbc;
+    font-weight: 500;
+}
+
+.log-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.btn-print-log {
+    height: 34px;
+    padding: 6px 14px;
+    background: #f4f4f4;
+    color: #444;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-print-log:hover {
+    background: #e7e7e7;
+}
+.log-date-form {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+}
+.log-date-input {
+    height: 34px;
+    width: 170px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: #555;
+    background: #fff;
+    border: 1px solid #d2d6de;
+    border-right: 0;
+    outline: none;
+}
+.log-date-input:first-of-type {
+    border-radius: 3px 0 0 3px;
+}
+.log-date-input:focus {
+    border-color: #3c8dbc;
+}
+.btn-date-search {
+    height: 34px;
+    padding: 0 13px;
+    background: #2574a9;
+    color: #fff;
+    border: 1px solid #20638f;
+    border-radius: 0 3px 3px 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-date-search:hover {
+    background: #1f618d;
+}
+
+/* Chart Area */
+.chart-wrap {
+    position: relative;
+    padding: 12px 4px 18px;
+    margin-bottom: 18px;
+}
+.chart-header {
+    position: relative;
+    text-align: center;
+    margin-bottom: 12px;
+}
+.chart-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: #333;
+    margin: 0;
+}
+.chart-menu-btn {
+    position: absolute;
+    right: 8px;
+    top: -2px;
+    background: transparent;
+    border: none;
+    color: #666;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 3px;
+}
+.chart-menu-btn:hover {
+    background: #f0f0f0;
+    color: #222;
+}
+.chart-svg-container {
+    width: 100%;
+    overflow-x: auto;
+    position: relative;
+}
+.chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #7cb5ec;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #333;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    display: none;
+    z-index: 20;
+    white-space: nowrap;
+}
+.chart-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #333;
+}
+.chart-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #7cb5ec;
+    display: inline-block;
+}
+
+/* Summary & Table */
+.log-summary {
+    font-size: 13px;
+    color: #333;
+    margin: 14px 0 12px;
+}
+.table-log-stat {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #f4f4f4;
+}
+.table-log-stat thead th {
+    color: #3c8dbc;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 10px;
+    border: 1px solid #f4f4f4;
+    border-bottom: 2px solid #f4f4f4;
+    background: #fff;
+    text-align: left;
+}
+.table-log-stat tbody td {
+    padding: 12px 10px;
+    font-size: 13px;
+    color: #333;
+    border: 1px solid #f4f4f4;
+    vertical-align: middle;
+}
+.table-log-stat tbody tr:nth-child(odd) {
+    background-color: #f9f9f9;
+}
+.table-log-stat tbody tr:hover {
+    background-color: #f1f5f9;
+}
+.td-emoticon {
+    text-align: center;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+@media print {
+    .main-sidebar, .main-header, .log-toolbar, .box-footer {
+        display: none !important;
+    }
+    .content-wrapper {
+        margin-left: 0 !important;
+    }
+}

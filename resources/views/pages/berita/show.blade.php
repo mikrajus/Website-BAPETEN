@@ -4,7 +4,7 @@
 @section('title', ($post->display_judul !== '' ? ($post->display_judul . ' — ') : '') . 'BAPETEN')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/portal-publikasi.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/portal-publikasi.css') }}">
 @endpush
 
 @section('content')

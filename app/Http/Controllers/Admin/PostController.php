@@ -128,6 +128,7 @@ class PostController extends Controller
         $data['lihat'] = 0;
 
         Post::create($data);
+        \App\Services\Portal\HeaderNavigationService::clearCache();
 
         return redirect()->route('admin.posts.index')->with('success', 'Berita berhasil ditambahkan.');
     }
@@ -236,6 +237,7 @@ class PostController extends Controller
         $data['updated_by'] = Auth::id();
 
         $post->update($data);
+        \App\Services\Portal\HeaderNavigationService::clearCache();
 
         return redirect()->route('admin.posts.index')->with('success', 'Berita berhasil diperbarui.');
     }
@@ -249,6 +251,7 @@ class PostController extends Controller
             $this->deleteMedia($imagePath);
         }
         $post->delete();
+        \App\Services\Portal\HeaderNavigationService::clearCache();
 
         return redirect()->route('admin.posts.index')->with('success', 'Berita berhasil dihapus.');
     }
@@ -271,26 +274,44 @@ class PostController extends Controller
     }
 
     /**
-     * Daftar menu siap pakai untuk dropdown, sudah dibersihkan dari tag HTML
-     * dan diberi indentasi sesuai tingkatannya.
+     * Daftar menu Frontend siap pakai untuk dropdown Menu Terkait,
+     * diurutkan secara hierarkis (induk diikuti sub-menunya) dan dibersihkan dari tag HTML.
      */
     private function menuOptions(): array
     {
-        $menus = Menu::orderBy('id')->get(['id', 'name', 'parent']);
+        $menus = Menu::query()
+            ->where('type', '2')
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get(['id', 'name', 'parent']);
 
-        $level = [];
+        $byParent = [];
+        $allIds = [];
         foreach ($menus as $menu) {
-            $level[$menu->id] = $menu->parent === null ? 1 : min(($level[$menu->parent] ?? 1) + 1, 3);
+            $allIds[$menu->id] = true;
+        }
+        foreach ($menus as $menu) {
+            $pid = ($menu->parent && isset($allIds[$menu->parent])) ? (int) $menu->parent : 0;
+            $byParent[$pid][] = $menu;
         }
 
-        return $menus->map(function ($menu) use ($level) {
-            $name = trim(strip_tags((string) $menu->name));
+        $options = [];
+        $walk = function (int $parentId, int $depth) use (&$walk, &$byParent, &$options): void {
+            foreach ($byParent[$parentId] ?? [] as $item) {
+                $name = trim(strip_tags((string) $item->name));
+                $options[] = [
+                    'id' => $item->id,
+                    'label' => str_repeat('— ', min($depth, 3)) . ($name !== '' ? $name : 'Menu #' . $item->id) . ' (#' . $item->id . ')',
+                ];
+                if ($depth < 4 && isset($byParent[$item->id])) {
+                    $walk((int) $item->id, $depth + 1);
+                }
+            }
+        };
 
-            return [
-                'id' => $menu->id,
-                'label' => str_repeat('— ', max($level[$menu->id] - 1, 0)).($name !== '' ? $name : 'Menu #'.$menu->id),
-            ];
-        })->values()->all();
+        $walk(0, 0);
+
+        return $options;
     }
 
     private function validateRequest(Request $request): array

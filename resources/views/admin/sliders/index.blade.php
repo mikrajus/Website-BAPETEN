@@ -94,7 +94,7 @@
                                     <span class="thumb-sm"><i class="fa fa-image"></i></span>
                                 @endif
                             </td>
-                            <td class="t-strong">
+                            <td>
                                 {{ Str::limit($s->title, 50) }}
                                 @if ($s->file)
                                     <div class="t-sub">{{ $s->file }}</div>

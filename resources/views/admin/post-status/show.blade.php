@@ -45,7 +45,7 @@
                     @forelse ($beritas as $b)
                         @php $w = Html::waktu($b->tgl_tayang ?: $b->created_at); @endphp
                         <tr>
-                            <td class="t-strong">
+                            <td>
                                 <a href="{{ route('admin.posts.show', $b->id) }}">{{ Html::excerpt($b->judul, 80) }}</a>
                             </td>
                             <td>

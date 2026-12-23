@@ -1,4 +1,4 @@
-{{-- Notifikasi popup (toast) di pojok kanan atas. Dirender sekali di layout admin. --}}
+{{-- Notifikasi popup (toast) di pojok kanan atas. Dirender sekali di layout admin, perilaku ditangani oleh admin-core.js. --}}
 @php
     $toastBag = $errors ?? null;
     $toastData = [];
@@ -36,42 +36,4 @@
             </div>
         @endforeach
     </div>
-
-    <script>
-        (function () {
-            var wrap = document.getElementById('toastWrap');
-            if (!wrap) { return; }
-
-            function tutup(el) {
-                if (!el || el.classList.contains('toast-hide')) { return; }
-                el.classList.add('toast-hide');
-                el.addEventListener('animationend', function () {
-                    if (el.parentNode) { el.parentNode.removeChild(el); }
-                });
-            }
-
-            Array.prototype.forEach.call(wrap.querySelectorAll('.toast'), function (el) {
-                var timer = null;
-
-                var mulai = function () {
-                    timer = window.setTimeout(function () { tutup(el); }, 5000);
-                };
-                var henti = function () {
-                    if (timer) { window.clearTimeout(timer); timer = null; }
-                };
-
-                var tombol = el.querySelector('.toast-close');
-                if (tombol) {
-                    tombol.addEventListener('click', function () { henti(); tutup(el); });
-                }
-
-                el.addEventListener('mouseenter', henti);
-                el.addEventListener('mouseleave', function () {
-                    if (!el.classList.contains('toast-hide')) { henti(); mulai(); }
-                });
-
-                mulai();
-            });
-        })();
-    </script>
 @endif

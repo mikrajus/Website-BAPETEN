@@ -4,8 +4,8 @@
 @section('title', __('portal.publikasi.page_title'))
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/portal-profil.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/portal-publikasi.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/portal-profil.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/portal-publikasi.css') }}">
 @endpush
 
 @section('content')

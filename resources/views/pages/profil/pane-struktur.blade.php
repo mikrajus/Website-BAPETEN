@@ -32,18 +32,18 @@
                         <article class="pimpinan-card {{ $pimpinan->isKepalaBapeten() ? 'is-featured' : '' }}"
                                  role="button"
                                  tabindex="0"
-                                 data-unit="{{ $pimpinan->unitKerja($isEn ?? false) }}"
-                                 data-nama="{{ $pimpinan->nama }}"
+                                 data-unit="{{ $pimpinan->nama_unit }}"
+                                 data-nama="{{ $pimpinan->nama_pimpinan }}"
                                  data-foto="{{ $pimpinan->foto_url }}"
                                  onclick="openPimpinanModal(this)"
                                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPimpinanModal(this);}">
                             <div class="pimpinan-photo-box">
-                                <img src="{{ $pimpinan->foto_url }}" alt="{{ $pimpinan->nama }}">
+                                <img src="{{ $pimpinan->foto_url }}" alt="{{ $pimpinan->nama_pimpinan }}">
                             </div>
-                            <span class="pimpinan-unit-badge">{{ $pimpinan->unitKerja($isEn ?? false) }}</span>
-                            <div class="pimpinan-name">{{ $pimpinan->nama }}</div>
-                            @if($pimpinan->deskripsi)
-                                <p class="pimpinan-desc">{{ $pimpinan->deskripsi }}</p>
+                            <span class="pimpinan-unit-badge">{{ $pimpinan->nama_unit }}</span>
+                            <div class="pimpinan-name">{{ $pimpinan->nama_pimpinan }}</div>
+                            @if($pimpinan->tugas)
+                                <p class="pimpinan-desc">{{ $pimpinan->tugas }}</p>
                             @endif
                             @include('pages.profil._pimpinan-konten-source', ['pejabat' => $pimpinan, 'unit' => null])
                         </article>
@@ -56,10 +56,10 @@
     <div id="orgViewList" class="org-unit-table is-hidden">
         @foreach($unitKerjaList as $unit)
             @php($pejabat = $unit->resolvePejabat($pimpinanList))
-            @php($unitTitle = ($isEn ?? false) ? trim((string) ($unit->nama_en ?? '')) : trim((string) ($unit->nama_id ?? '')))
+            @php($unitTitle = trim((string) ($unit->nama_unit ?? '')))
             <article class="org-unit-card org-unit-searchable"
                      data-unit="{{ $unitTitle }}"
-                     data-nama="{{ $pejabat?->nama ?? __('portal.profil.no_official') }}"
+                     data-nama="{{ $pejabat?->nama_pimpinan ?? __('portal.profil.no_official') }}"
                      data-foto="{{ $pejabat?->foto_url ?? asset('assets/img/default-pimpinan.svg') }}">
                 <div class="org-unit-card-head">
                     <div class="org-unit-title-id">{{ $unitTitle }}</div>
@@ -67,7 +67,7 @@
                 <div class="org-unit-divider"></div>
                 <div class="org-unit-official-block">
                     <div class="org-unit-official-label">{{ __('portal.profil.current_official') }}</div>
-                    <div class="org-unit-official-name">{{ $pejabat?->nama }}</div>
+                    <div class="org-unit-official-name">{{ $pejabat?->nama_pimpinan }}</div>
                 </div>
                 <button type="button"
                         class="org-unit-profile-btn"

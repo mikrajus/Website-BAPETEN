@@ -1,42 +1,96 @@
-{{-- Tab Program Prioritas: murni menarik konten dari Menu Program Prioritas (#57) dan sub-menunya, mendukung format H1 (section) -> H2 (judul kartu) -> P (isi kartu) --}}
+{{-- Tab Program Prioritas: 1 Berita (Post) menjadi 1 Poin (I., II., III., ...) di dalam satu kartu utama --}}
 <div class="tab-pane {{ $tab === 'program-prioritas' ? 'active' : '' }}" id="pane-program-prioritas">
     @php
-        $pp = $profilData['program_prioritas'];
-        $main = $pp['main'];
+        $pp = $profilData['program_prioritas'] ?? [];
+        $main = $pp['main'] ?? [];
         $mainStructured = $main['structured'] ?? ['parsed' => false];
-        $items = $pp['items'] ?? [];
-        $structuredItems = array_values(array_filter($items, fn (array $item): bool => ! empty($item['structured']['parsed'])));
-        $legacyItems = array_values(array_filter($items, fn (array $item): bool => empty($item['structured']['parsed'])));
-        $hasMainContent = ! empty($main['content_html']);
+        $introParagraphs = $main['intro_paragraphs'] ?? [];
+        $points = $pp['points'] ?? ($pp['items'] ?? []);
     @endphp
 
-    @if (! empty($mainStructured['parsed']))
-        <div class="content-card pp-outer-card" @if (! empty($structuredItems)) style="margin-bottom: 20px;" @endif>
+    <div class="content-card pp-outer-card">
+        @if (! empty($points))
+            @if (! empty($main['title']))
+                <h2 class="pp-main-title">{{ $main['title'] }}</h2>
+            @endif
+
+            @if (! empty($introParagraphs))
+                <div class="pp-subtitle-group">
+                    @foreach ($introParagraphs as $introHtml)
+                        <p class="pp-subtitle">{!! $introHtml !!}</p>
+                    @endforeach
+                </div>
+            @endif
+
+            @if (! empty($main['title']) || ! empty($introParagraphs))
+                <div class="pp-divider"></div>
+            @endif
+
+            @foreach ($points as $point)
+                <section class="pp-point-section {{ ! $loop->first ? 'pp-point-section-spaced' : '' }}"
+                         id="prioritas-{{ $point['anchor_id'] ?? $point['menu_id'] }}">
+                    @if (! empty($point['label']))
+                        <h3 class="pp-section-label">{{ $point['label'] }}</h3>
+                    @endif
+
+                    @if (! empty($point['intro']))
+                        @foreach ($point['intro'] as $pointIntroHtml)
+                            <p class="pp-section-intro">{!! $pointIntroHtml !!}</p>
+                        @endforeach
+                    @endif
+
+                    @if (! empty($point['cards']))
+                        @php($cardCount = count($point['cards']))
+                        <div class="pp-policy-grid">
+                            @foreach ($point['cards'] as $card)
+                                @php($isFull = ($cardCount % 2 === 1) && $loop->last)
+                                <article class="pp-policy-card {{ $isFull ? 'pp-card-full' : '' }}">
+                                    @if (! empty($card['title']))
+                                        <h4 class="pp-policy-title">{{ $card['title'] }}</h4>
+                                    @endif
+
+                                    @foreach ($card['blocks'] as $block)
+                                        @if ($block['type'] === 'p')
+                                            <p class="pp-policy-desc">{!! $block['html'] !!}</p>
+                                        @elseif ($block['type'] === 'focus')
+                                            <div class="pp-focus-item">
+                                                <div class="pp-focus-title">{{ $block['title'] }}</div>
+                                                @foreach ($block['paragraphs'] as $focusParagraph)
+                                                    <p class="pp-focus-desc">{!! $focusParagraph !!}</p>
+                                                @endforeach
+                                            </div>
+                                        @elseif ($block['type'] === 'list')
+                                            @if ($block['ordered'])
+                                                <ol class="pp-policy-list">
+                                                    @foreach ($block['items'] as $listItem)
+                                                        <li>{!! $listItem !!}</li>
+                                                    @endforeach
+                                                </ol>
+                                            @else
+                                                <ul class="pp-policy-list">
+                                                    @foreach ($block['items'] as $listItem)
+                                                        <li>{!! $listItem !!}</li>
+                                                    @endforeach
+                                                </ul>
+                                            @endif
+                                        @endif
+                                    @endforeach
+                                </article>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    @if (! empty($point['source']))
+                        <p class="pp-source-note">{{ $point['source'] }}</p>
+                    @endif
+                </section>
+            @endforeach
+        @elseif (! empty($mainStructured['parsed']))
             @include('pages.profil._program-prioritas-structured', [
                 'title' => $main['title'] ?? '',
                 'structured' => $mainStructured,
             ])
-
-            @if (! empty($legacyItems))
-                @php($legacyCount = count($legacyItems))
-                <div class="pp-policy-grid pp-policy-grid-spaced">
-                    @foreach ($legacyItems as $item)
-                        @php($isFull = ($legacyCount % 2 === 1) && $loop->last)
-                        <article class="pp-policy-card {{ $isFull ? 'pp-card-full' : '' }}" id="prioritas-{{ $item['menu_id'] }}">
-                            <h4 class="pp-policy-title">{{ $item['title'] }}</h4>
-                            @foreach ($item['summary_paragraphs'] as $paragraph)
-                                <p class="pp-policy-desc">{{ $paragraph }}</p>
-                            @endforeach
-                            @if (! empty($item['detail_url']))
-                                <a href="{{ $item['detail_url'] }}" class="pp-card-more">{{ __('portal.home.strategic.read_more') }} &rarr;</a>
-                            @endif
-                        </article>
-                    @endforeach
-                </div>
-            @endif
-        </div>
-    @elseif ($hasMainContent)
-        <div class="content-card pp-outer-card" @if (! empty($structuredItems)) style="margin-bottom: 20px;" @endif>
+        @elseif (! empty($main['content_html']))
             @if (! empty($main['title']))
                 <h2 class="pp-main-title">{{ $main['title'] }}</h2>
                 <div class="pp-divider"></div>
@@ -44,58 +98,6 @@
             <div class="profil-db-content">
                 {!! $main['content_html'] !!}
             </div>
-
-            @if (! empty($legacyItems))
-                @php($legacyCount = count($legacyItems))
-                <div class="pp-policy-grid pp-policy-grid-spaced">
-                    @foreach ($legacyItems as $item)
-                        @php($isFull = ($legacyCount % 2 === 1) && $loop->last)
-                        <article class="pp-policy-card {{ $isFull ? 'pp-card-full' : '' }}" id="prioritas-{{ $item['menu_id'] }}">
-                            <h4 class="pp-policy-title">{{ $item['title'] }}</h4>
-                            @foreach ($item['summary_paragraphs'] as $paragraph)
-                                <p class="pp-policy-desc">{{ $paragraph }}</p>
-                            @endforeach
-                            @if (! empty($item['detail_url']))
-                                <a href="{{ $item['detail_url'] }}" class="pp-card-more">{{ __('portal.home.strategic.read_more') }} &rarr;</a>
-                            @endif
-                        </article>
-                    @endforeach
-                </div>
-            @endif
-        </div>
-    @elseif (! empty($legacyItems))
-        <div class="content-card pp-outer-card" @if (! empty($structuredItems)) style="margin-bottom: 20px;" @endif>
-            @if (! empty($main['title']))
-                <h2 class="pp-main-title">{{ $main['title'] }}</h2>
-                <div class="pp-divider"></div>
-            @endif
-
-            @php($legacyCount = count($legacyItems))
-            <div class="pp-policy-grid">
-                @foreach ($legacyItems as $item)
-                    @php($isFull = ($legacyCount % 2 === 1) && $loop->last)
-                    <article class="pp-policy-card {{ $isFull ? 'pp-card-full' : '' }}" id="prioritas-{{ $item['menu_id'] }}">
-                        <h3 class="pp-policy-title">{{ $item['title'] }}</h3>
-                        @foreach ($item['summary_paragraphs'] as $paragraph)
-                            <p class="pp-policy-desc">{{ $paragraph }}</p>
-                        @endforeach
-                        @if (! empty($item['detail_url']))
-                            <a href="{{ $item['detail_url'] }}" class="pp-card-more">{{ __('portal.home.strategic.read_more') }} &rarr;</a>
-                        @endif
-                    </article>
-                @endforeach
-            </div>
-        </div>
-    @elseif (empty($structuredItems))
-        <div class="content-card pp-outer-card"></div>
-    @endif
-
-    @foreach ($structuredItems as $item)
-        <div class="content-card pp-outer-card" id="prioritas-{{ $item['menu_id'] }}" @if (! $loop->last) style="margin-bottom: 20px;" @endif>
-            @include('pages.profil._program-prioritas-structured', [
-                'title' => $item['title'] ?? '',
-                'structured' => $item['structured'],
-            ])
-        </div>
-    @endforeach
+        @endif
+    </div>
 </div>

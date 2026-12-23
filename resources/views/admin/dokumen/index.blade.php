@@ -66,7 +66,7 @@
                                         </ul>
                                     </div>
                                 </td>
-                                <td class="t-strong">{{ $dokumen->GroupId }}</td>
+                                <td>{{ $dokumen->GroupId }}</td>
                                 <td><span class="t-sub">-</span></td>
                                 <td class="t-align-c"><span class="label label-success">Ya</span></td>
                                 </tr>

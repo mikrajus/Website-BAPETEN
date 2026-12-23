@@ -366,9 +366,10 @@ class PublicPortalService
             ->get();
     }
 
-    public function getPimpinanList(): Collection
+    public function getPimpinanList(string $locale = 'id'): Collection
     {
         $items = Pimpinan::with('unitKerjaRel')
+            ->whereHas('unitKerjaRel', fn ($q) => $q->forLocale($locale))
             ->orderBy('urutan')
             ->orderBy('id')
             ->get();
@@ -379,23 +380,25 @@ class PublicPortalService
                 return $kepalaCmp;
             }
 
+            $urutanCmp = ((int) $a->urutan ?: ($a->unitKerjaRel?->urutan ?? PHP_INT_MAX))
+                <=> ((int) $b->urutan ?: ($b->unitKerjaRel?->urutan ?? PHP_INT_MAX));
+            if ($urutanCmp !== 0) {
+                return $urutanCmp;
+            }
+
             $unitCmp = ($a->unitKerjaRel?->urutan ?? PHP_INT_MAX) <=> ($b->unitKerjaRel?->urutan ?? PHP_INT_MAX);
             if ($unitCmp !== 0) {
                 return $unitCmp;
             }
 
-            $unitIdCmp = ($a->unitKerjaRel?->id ?? PHP_INT_MAX) <=> ($b->unitKerjaRel?->id ?? PHP_INT_MAX);
-            if ($unitIdCmp !== 0) {
-                return $unitIdCmp;
-            }
-
-            return ((int) $a->urutan <=> (int) $b->urutan) ?: ((int) $a->id <=> (int) $b->id);
+            return ((int) $a->id <=> (int) $b->id);
         })->values();
     }
 
-    public function getUnitKerjaList(): Collection
+    public function getUnitKerjaList(string $locale = 'id'): Collection
     {
         return UnitKerja::with('pimpinan')
+            ->forLocale($locale)
             ->orderBy('urutan')
             ->orderBy('id')
             ->get();

@@ -64,5 +64,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('assets/js/admin/dual-listbox.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/admin/dual-listbox.js') }}"></script>
 @endpush

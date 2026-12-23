@@ -64,8 +64,8 @@ class HomeController extends Controller
             'sub' => $this->safeQueryString($request, 'sub', 'sejarah'),
             'profilData' => $profilData,
             'pillItems' => $pillItems,
-            'pimpinanList' => $this->portalService->getPimpinanList(),
-            'unitKerjaList' => $this->portalService->getUnitKerjaList(),
+            'pimpinanList' => $this->portalService->getPimpinanList($locale),
+            'unitKerjaList' => $this->portalService->getUnitKerjaList($locale),
             'orgChartImageUrl' => $orgChartUrl !== '' ? $orgChartUrl : null,
         ]);
     }

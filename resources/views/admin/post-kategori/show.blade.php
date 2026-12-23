@@ -136,7 +136,7 @@
                         @php $nama = $b->status->nama_status ?? ''; @endphp
                         <tr>
                             <td><code>#{{ $b->id }}</code></td>
-                            <td class="t-strong">
+                            <td>
                                 <a href="{{ route('admin.posts.show', $b->id) }}" title="Buka detail berita">{{ Html::excerpt($b->judul, 90) }}</a>
                             </td>
                             <td class="t-align-c">

@@ -4,8 +4,8 @@
 @section('title', __('portal.layanan.page_title'))
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/portal-profil.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/portal-layanan.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/portal-profil.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/portal-layanan.css') }}">
 @endpush
 
 @section('content')
