@@ -195,7 +195,7 @@ class PostKomentarController extends Controller
                 'parent' => $induk->id,
                 'approved' => '1',
                 'author' => $user?->username ?? 'helpdesk',
-                'author_email' => $user?->email ?? 'helpdesk@bapeten.go.id',
+                'author_email' => $user?->email ?? (string) config('portal.contact.helpdesk_email', 'helpdesk@bapeten.go.id'),
                 'user_id' => $user?->id,
                 'konten' => $data['konten'],
                 'author_ip' => $request->ip(),

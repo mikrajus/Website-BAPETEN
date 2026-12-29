@@ -7,22 +7,6 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardReportService
 {
-    private const UNIT_NAME_MAP = [
-        111000 => 'Direktorat Pengaturan Pengawasan FRZR',
-        112000 => 'Direktorat Pengaturan Pengawasan IBN',
-        113000 => 'Pusat Pengkajian Sistem dan Teknologi Pengawasan FRZR',
-        114000 => 'Pusat Pengkajian Sistem dan Teknologi Pengawasan IBN',
-        115000 => 'Direktorat Keteknikan dan Kesiapsiagaan Nuklir',
-        121000 => 'Direktorat Perizinan Fasilitas Radiasi dan Zat Radioaktif',
-        123000 => 'Direktorat Inspeksi Fasilitas Radiasi dan Zat Radioaktif',
-        124000 => 'Direktorat Inspeksi Instalasi dan Bahan Nuklir',
-        131000 => 'Biro Perencanaan, Informasi, dan Keuangan',
-        131100 => 'Bagian Data dan Informasi',
-        132000 => 'Biro Organisasi dan Umum',
-        133000 => 'Biro Hukum, Kerjasama dan Komunikasi Publik',
-        161100 => 'Inspektorat',
-    ];
-
     /**
      * Return distinct publication years ordered newest-first.
      */
@@ -97,8 +81,9 @@ class DashboardReportService
         }
 
         $id = (int) $unitId;
+        $legacyMap = (array) config('portal.legacy_unit_map', []);
 
-        return $dbUnits[$id] ?? self::UNIT_NAME_MAP[$id] ?? 'Other';
+        return $dbUnits[$id] ?? $legacyMap[$id] ?? 'Other';
     }
 }
 

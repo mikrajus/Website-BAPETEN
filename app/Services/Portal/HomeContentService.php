@@ -58,7 +58,7 @@ class HomeContentService
                 'title' => __('portal.home.service_cards.lapor.title', [], $locale),
                 'desc' => __('portal.home.service_cards.lapor.desc', [], $locale),
                 'cta' => __('portal.home.service_cards.lapor.cta', [], $locale),
-                'url' => 'https://www.lapor.go.id',
+                'url' => (string) config('portal.links.lapor_url', 'https://www.lapor.go.id'),
                 'external' => true,
                 'emergency' => false,
             ],
@@ -90,9 +90,9 @@ class HomeContentService
     {
         $isEn = $locale === 'en';
 
-        // 1. Tautan Pintas: ditarik dari tabel `menu` dengan parent = 79 (Tautan BAPETEN)
+        // 1. Tautan Pintas: ditarik dari tabel `menu`
         $quickMenus = Menu::query()
-            ->where('parent', 79)
+            ->where('parent', (int) config('portal.menus.shortcuts.quick_links_parent', 79))
             ->where('is_active', 1)
             ->orderBy('order')
             ->orderBy('id')
@@ -103,9 +103,9 @@ class HomeContentService
             $quickLinks[] = $this->mapMenuToShortcutCard($m, $idx, $isEn);
         }
 
-        // 2. Tautan Internasional: ditarik dari tabel `menu` dengan parent = 86 (Tautan Internasional)
+        // 2. Tautan Internasional: ditarik dari tabel `menu`
         $intlMenus = Menu::query()
-            ->where('parent', 86)
+            ->where('parent', (int) config('portal.menus.shortcuts.intl_links_parent', 86))
             ->where('is_active', 1)
             ->orderBy('order')
             ->orderBy('id')

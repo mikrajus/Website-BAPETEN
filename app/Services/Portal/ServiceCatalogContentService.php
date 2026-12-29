@@ -61,14 +61,7 @@ class ServiceCatalogContentService
      */
     private function buildAllExtraPanes(): array
     {
-        $parentConfig = [
-            'perizinan' => ['id' => 58, 'extra_ids' => [59], 'include_parent_as_sub' => true],
-            'inspeksi' => ['id' => 60, 'extra_ids' => [], 'include_parent_as_sub' => true],
-            'penunjukan' => ['id' => 62, 'extra_ids' => [], 'include_parent_as_sub' => true],
-            'pekerja-radiasi' => ['id' => 63, 'extra_ids' => [], 'include_parent_as_sub' => false],
-            'petugas-ibn' => ['id' => 199, 'extra_ids' => [], 'include_parent_as_sub' => false],
-            'sertifikasi' => ['id' => 201, 'extra_ids' => [], 'include_parent_as_sub' => false],
-        ];
+        $parentConfig = (array) config('portal.menus.layanan', []);
 
         $allLookupIds = [];
         foreach ($parentConfig as $cfg) {

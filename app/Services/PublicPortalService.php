@@ -184,7 +184,7 @@ class PublicPortalService
         $kategorisById = $activeKategoris->keyBy('id');
 
         $pubMenus = \App\Models\Menu::query()
-            ->where('parent', 8)
+            ->where('parent', (int) config('portal.menus.publikasi_parent', 8))
             ->where('type', '2')
             ->where('is_active', 1)
             ->orderBy('order')
@@ -402,32 +402,5 @@ class PublicPortalService
             ->orderBy('urutan')
             ->orderBy('id')
             ->get();
-    }
-
-    public function getOrgChartImageUrl(): ?string
-    {
-        $menu = \App\Models\Menu::find(54);
-        $slugFromRoute = '';
-        if ($menu && preg_match('#/berita/(?:\d+/)?([^/?\#]+)#i', (string) $menu->route, $m)) {
-            $slugFromRoute = trim($m[1]);
-        }
-
-        $post = ($slugFromRoute !== '' ? Post::where('url', $slugFromRoute)->orderByDesc('updated_at')->orderByDesc('id')->first() : null)
-            ?? Post::where('menu_id', 54)->orderByDesc('updated_at')->orderByDesc('id')->first()
-            ?? Post::where('url', 'struktur-organisasi-bapeten-114017')->orderByDesc('id')->first()
-            ?? Post::whereRaw('LOWER(TRIM(judul)) = ?', ['struktur organisasi bapeten'])->orderByDesc('id')->first();
-
-        if (! $post) {
-            return null;
-        }
-
-        $konten = $post->localizedKonten();
-        if (is_string($konten) && $konten !== '' && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $konten, $match)) {
-            $src = html_entity_decode($match[1], ENT_QUOTES, 'UTF-8');
-
-            return preg_replace('#^https?://(?:127\.0\.0\.1|localhost)(?::\d+)?/uploads/#i', '/uploads/', $src) ?? $src;
-        }
-
-        return null;
     }
 }

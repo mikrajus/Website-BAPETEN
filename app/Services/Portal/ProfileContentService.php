@@ -14,16 +14,6 @@ use Illuminate\Support\Collection;
  */
 class ProfileContentService
 {
-    private const MENU_ALIASES = [
-        51 => ['sejarah'],
-        52 => ['tusi', 'tugas dan fungsi', 'tugas pokok dan fungsi'],
-        53 => ['visi & misi', 'visi dan misi', 'visi misi'],
-        54 => ['struktur organisasi'],
-        55 => ['lingkup kegiatan', 'ruang lingkup'],
-        56 => ['arti simbol', 'arti logo'],
-        57 => ['program prioritas'],
-    ];
-
     public function __construct(
         private readonly MenuPostResolver $resolver,
         private readonly ProfileSectionParser $parser
@@ -31,7 +21,8 @@ class ProfileContentService
 
     public function getProfilData(): array
     {
-        $batch = $this->resolver->loadBatchTree(self::MENU_ALIASES, [55, 57]);
+        $menuAliases = (array) config('portal.menus.profil', []);
+        $batch = $this->resolver->loadBatchTree($menuAliases, [55, 57]);
         $menus = $batch['menusByDefaultId'];
         $childrenByParent = $batch['childrenByParent'];
         $posts = $batch['postsByMenuId'];
