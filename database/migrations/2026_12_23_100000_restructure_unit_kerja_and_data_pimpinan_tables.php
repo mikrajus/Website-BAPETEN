@@ -7,33 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Terjemahan resmi tugas unit kerja BAPETEN untuk baris Bahasa Inggris (bahasa_id = 2)
-     * saat memigrasikan data unit kerja bawaan.
-     *
-     * @var array<string, string>
-     */
-    private const DEFAULT_TUGAS_EN_BY_NAMA_EN = [
-        'Chairman of BAPETEN' => 'Leads the implementation of national nuclear regulatory duties and functions.',
-        'Executive Secretary' => 'Coordinates work program planning, budgeting, civil servant human resources, legal affairs, and administrative support.',
-        'Deputy Chairman of Licensing and Inspection' => 'Formulates and implements policies in the field of nuclear and radiation licensing and inspection.',
-        'Deputy Chairman of Nuclear Safety Assessment' => 'Conducts nuclear safety assessments, regulatory drafting, and nuclear emergency preparedness.',
-        'Bureau of Planning, Information, and Finance' => 'Coordinates strategic planning, budget management, and information systems.',
-        'Bureau of Legal Affairs, Co-Operation, and Public Communication' => 'Drafts legal instruments, manages international cooperation, public information services (PPID), and public relations.',
-        'Bureau of Organization and General Services' => 'Manages human resources, organizational governance, archives, and general administration.',
-        'Directorate of Licensing of Radiation Facility and Radioactive Materials' => 'Evaluates and issues licenses for radiation facilities and radioactive materials.',
-        'Directorate of Licensing of Nuclear Installation and Materials' => 'Evaluates and issues licenses for nuclear installations and nuclear materials.',
-        'Directorate of Inspection of Radiation Facility and Radioactive Materials' => 'Conducts radiation safety inspections for medical and industrial facilities.',
-        'Directorate of Inspection of Nuclear Installation and Materials' => 'Conducts nuclear installation inspections and nuclear safeguards verification.',
-        'Directorate of Technical Support and Nuclear Emergency Preparedness' => 'Manages nuclear emergency preparedness (NDSC) and radiation detection networks (RPM / I-CoNSEP).',
-        'Centre for Regulatory Assessment of RFRM' => 'Assesses regulatory systems and technologies for radiation facilities and radioactive materials.',
-        'Centre for Regulatory Assessment of NIM' => 'Assesses safety of nuclear reactors, nuclear installations, and radioactive waste.',
-        'Directorate of Regulation of RFRM' => 'Formulates regulatory standards for radiation facilities and radioactive materials.',
-        'Directorate of Regulation of NIM' => 'Formulates regulatory standards for nuclear installations and nuclear materials.',
-        'Internal Auditors' => 'Conducts internal audits on organizational performance and financial accountability.',
-        'Education and Training Division' => 'Organizes education and training to develop nuclear regulatory human resource competencies.',
-    ];
-
     public function up(): void
     {
         $this->restructureUnitKerja();
@@ -103,7 +76,7 @@ return new class extends Migration
                             'bahasa_id' => 2,
                             'nama_unit' => $namaEn,
                             'nama_id' => $namaEn,
-                            'tugas' => self::DEFAULT_TUGAS_EN_BY_NAMA_EN[$namaEn] ?? null,
+                            'tugas' => null,
                             'urutan' => (int) ($row->urutan ?? 0),
                             'created_at' => $row->created_at ?? now(),
                             'updated_at' => $row->updated_at ?? now(),
