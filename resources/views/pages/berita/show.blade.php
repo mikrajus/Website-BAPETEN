@@ -68,7 +68,7 @@
                 <div class="detail-meta-bar">
                     <div class="detail-meta-left">
                         <span><i class="fa fa-calendar-o"></i> {{ $post->formatted_date }}</span>
-                        <span><i class="fa fa-building-o"></i> {{ $post->sumber ?: 'BHKK BAPETEN' }}</span>
+                        <span><i class="fa fa-building-o"></i> {{ $post->sumber ?: config('portal.contact.default_source') }}</span>
                         <span><i class="fa fa-eye"></i> {{ $post->formatted_views }} {{ __('portal.detail.views_suffix') }}</span>
                     </div>
                     <div class="detail-listen-wrap">

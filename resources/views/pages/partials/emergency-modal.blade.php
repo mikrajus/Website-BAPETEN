@@ -18,18 +18,18 @@
             </p>
 
             <div class="em-contact-grid">
-                <a href="tel:08111045200" class="em-contact-card">
+                <a href="tel:{{ config('portal.emergency.phone_tel') }}" class="em-contact-card">
                     <div class="em-card-icon"><i class="fa fa-phone"></i></div>
                     <div>
                         <div class="em-card-label">{{ __('portal.emergency_modal.hotline_label') }}</div>
-                        <div class="em-card-val">0811-1045-200</div>
+                        <div class="em-card-val">{{ config('portal.emergency.phone_display') }}</div>
                     </div>
                 </a>
-                <a href="https://wa.me/628111045200" target="_blank" rel="noopener" class="em-contact-card wa">
+                <a href="{{ config('portal.emergency.whatsapp_url') }}" target="_blank" rel="noopener" class="em-contact-card wa">
                     <div class="em-card-icon"><i class="fa fa-whatsapp"></i></div>
                     <div>
                         <div class="em-card-label">{{ __('portal.emergency_modal.whatsapp_label') }}</div>
-                        <div class="em-card-val">0811-1045-200</div>
+                        <div class="em-card-val">{{ config('portal.emergency.phone_display') }}</div>
                     </div>
                 </a>
             </div>
