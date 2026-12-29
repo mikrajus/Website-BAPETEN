@@ -41,12 +41,12 @@
                             <input type="hidden" name="remove_thumbnail" value="0" data-gambar-hapus-flag>
                             <label class="control-label" for="thumbnail">Thumbnail</label>
                             <input type="file" id="thumbnail" name="thumbnail" class="form-control" accept="image/*" data-gambar-input>
-                            <span class="form-hint">jpg/jpeg/png/gif/webp. Kosongkan bila tidak diganti; jika dihapus atau kosong akan menggunakan gambar default.</span>
+                            <span class="form-hint">jpg/jpeg/png/gif/webp. Kosongkan bila tidak diganti; jika dihapus atau kosong maka bagian thumbnail akan dibiarkan kosong.</span>
                             @if ($post->thumbnail && $post->thumbnail_url)
                                 <div class="gambar-unggah-prev" data-gambar-lama>
                                     <img class="gambar-unggah-img" src="{{ $post->thumbnail_url }}" alt="Thumbnail saat ini">
                                     <span class="gambar-unggah-label">Thumbnail saat ini</span>
-                                    <button type="button" class="gambar-unggah-hapus" data-gambar-hapus-lama title="Hapus thumbnail saat ini dan gunakan gambar default">
+                                    <button type="button" class="gambar-unggah-hapus" data-gambar-hapus-lama title="Hapus thumbnail saat ini">
                                         <i class="fa fa-trash"></i> Hapus Thumbnail
                                     </button>
                                 </div>
@@ -73,13 +73,16 @@
                             <div class="gambar-multi-warn" data-gambar-multi-warn hidden></div>
                             <div class="gambar-multi-grid" data-gambar-multi-grid>
                                 @foreach ($existingImageNews as $imgPath)
-                                    <div class="gambar-multi-item" data-gambar-multi-lama>
-                                        <input type="hidden" name="keep_image_news[]" value="{{ $imgPath }}">
-                                        <img src="{{ \App\Support\MediaUrl::src($imgPath, 'image-news') }}" alt="Gambar berita tersimpan">
-                                        <button type="button" class="gambar-multi-remove" data-gambar-multi-remove-lama title="Hapus gambar ini">
-                                            <i class="fa fa-times"></i>
-                                        </button>
-                                    </div>
+                                    @php($imgSrc = \App\Support\MediaUrl::src($imgPath, 'image-news'))
+                                    @if ($imgSrc)
+                                        <div class="gambar-multi-item" data-gambar-multi-lama>
+                                            <input type="hidden" name="keep_image_news[]" value="{{ $imgPath }}">
+                                            <img src="{{ $imgSrc }}" alt="Gambar berita tersimpan">
+                                            <button type="button" class="gambar-multi-remove" data-gambar-multi-remove-lama title="Hapus gambar ini">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </div>
+                                    @endif
                                 @endforeach
                             </div>
                         </div>

@@ -5,9 +5,11 @@
 
 <div class="bt-card">
     <div class="bt-card-main">
-        <a href="{{ $card['url'] }}" class="bt-thumb">
-            <img src="{{ $card['thumb'] }}" alt="{{ $card['title'] }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/default-news-thumb.svg') }}'">
-        </a>
+        @if(!empty($card['thumb']))
+            <a href="{{ $card['url'] }}" class="bt-thumb">
+                <img src="{{ $card['thumb'] }}" alt="{{ $card['title'] }}">
+            </a>
+        @endif
         <div class="bt-card-right">
             <h4 class="bt-title">
                 <a href="{{ $card['url'] }}">{{ $card['title'] }}</a>

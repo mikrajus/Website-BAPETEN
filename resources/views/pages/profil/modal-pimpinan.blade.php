@@ -3,8 +3,8 @@
         <button type="button" class="pimpinan-modal-close" onclick="closePimpinanModal()" aria-label="{{ __('portal.profil.close') }}">&times;</button>
 
         <div class="pimpinan-modal-layout">
-            <div class="pimpinan-modal-photo">
-                <img id="pimpinanModalPhoto" src="{{ asset('assets/img/default-pimpinan.svg') }}" alt="">
+            <div class="pimpinan-modal-photo" hidden>
+                <img id="pimpinanModalPhoto" alt="" hidden>
             </div>
 
             <div class="pimpinan-modal-body">

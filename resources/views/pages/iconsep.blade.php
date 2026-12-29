@@ -16,7 +16,7 @@
     {{-- Banner Slider Dinamis dari tabel `slider` --}}
     <section class="hero-slider ic-hero-slider" id="heroSlider">
         @forelse($sliders as $s)
-            <div class="hero-slide hero-slide-dynamic {{ $loop->first ? 'active' : '' }}" data-bg="{{ $s->thumb_url }}"></div>
+            <div class="hero-slide hero-slide-dynamic {{ $loop->first ? 'active' : '' }}" @if($s->thumb_url) data-bg="{{ $s->thumb_url }}" @endif></div>
         @empty
             <div class="hero-slide active hero-slide-default"></div>
         @endforelse
@@ -87,11 +87,12 @@
                     <div class="ic-related-grid">
                         @foreach($beritaLainnya as $rel)
                             <article class="ic-rel-card">
-                                <a href="{{ $rel->detail_url }}" class="ic-rel-thumb">
-                                    <img src="{{ $rel->thumbnail_url }}"
-                                         alt="{{ $rel->display_judul }}"
-                                         onerror="this.onerror=null;this.src='{{ asset('assets/img/default-news-thumb.svg') }}'">
-                                </a>
+                                @if(!empty($rel->thumbnail_url))
+                                    <a href="{{ $rel->detail_url }}" class="ic-rel-thumb">
+                                        <img src="{{ $rel->thumbnail_url }}"
+                                             alt="{{ $rel->display_judul }}">
+                                    </a>
+                                @endif
                                 <div class="ic-rel-body">
                                     <h3 class="ic-rel-title">
                                         <a href="{{ $rel->detail_url }}">{{ $rel->short_title }}</a>

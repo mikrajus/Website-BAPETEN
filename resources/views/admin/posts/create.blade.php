@@ -38,7 +38,7 @@
                         <div class="form-group" data-gambar-unggah>
                             <label class="control-label" for="thumbnail">Thumbnail</label>
                             <input type="file" id="thumbnail" name="thumbnail" class="form-control" accept="image/*" data-gambar-input>
-                            <span class="form-hint">jpg/jpeg/png/gif/webp. Jika dikosongkan akan menggunakan gambar default.</span>
+                            <span class="form-hint">jpg/jpeg/png/gif/webp. Jika dikosongkan maka bagian thumbnail akan dibiarkan kosong.</span>
                             <div class="gambar-unggah-prev" data-gambar-prev hidden>
                                 <img class="gambar-unggah-img" data-gambar-thumb alt="Pratinjau thumbnail">
                                 <button type="button" class="gambar-unggah-hapus" data-gambar-hapus title="Batalkan pilihan thumbnail">

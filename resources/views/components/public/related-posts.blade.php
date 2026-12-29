@@ -17,9 +17,11 @@
 <div class="related-grid">
     @foreach($posts as $rel)
         <div class="rel-card">
-            <a href="{{ $rel->detail_url }}" class="rel-thumb">
-                <img src="{{ $rel->thumbnail_url }}" alt="{{ $rel->display_judul }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/default-news-thumb.svg') }}'">
-            </a>
+            @if(!empty($rel->thumbnail_url))
+                <a href="{{ $rel->detail_url }}" class="rel-thumb">
+                    <img src="{{ $rel->thumbnail_url }}" alt="{{ $rel->display_judul }}">
+                </a>
+            @endif
             <div class="rel-body">
                 <div>
                     <div class="rel-date">{{ $rel->short_date }}</div>

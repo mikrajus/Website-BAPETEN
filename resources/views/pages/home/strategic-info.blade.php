@@ -26,11 +26,12 @@
                 </div>
                 <div class="sp-featured-wrap">
                     @if(!empty($strategic['featured']))
-                        <div class="sp-img-box">
-                            <img src="{{ $strategic['featured']['image'] }}"
-                                 alt="{{ $strategic['featured']['title'] }}"
-                                 onerror="this.onerror=null;this.src='{{ asset('assets/img/default-news.svg') }}'">
-                        </div>
+                        @if(!empty($strategic['featured']['image']))
+                            <div class="sp-img-box">
+                                <img src="{{ $strategic['featured']['image'] }}"
+                                     alt="{{ $strategic['featured']['title'] }}">
+                            </div>
+                        @endif
 
                         <div class="sp-card-body">
                             <div class="sp-meta-row">

@@ -16,30 +16,31 @@ class MediaUrl
         return in_array($ext, self::IMAGE_EXT, true);
     }
 
-    public static function src(?string $name, string $subdir = ''): string
+    public static function src(?string $name, string $subdir = ''): ?string
     {
-        $fallback = $subdir === 'thumb'
-            ? asset('assets/img/default-news-thumb.svg')
-            : asset('assets/img/default-news.svg');
-
         if (! $name) {
-            return $fallback;
+            return null;
         }
+
         $name = basename($name);
+        if ($name === '') {
+            return null;
+        }
+
         $subdir = trim($subdir, '/');
-        $path = $subdir !== '' ? $subdir.'/'.$name : $name;
+        $path = $subdir !== '' ? $subdir . '/' . $name : $name;
 
         $base = (string) config('legacy_media.base_url', '');
         if ($base !== '') {
             $segments = array_map('rawurlencode', explode('/', $path));
 
-            return rtrim($base, '/').'/'.implode('/', $segments);
+            return rtrim($base, '/') . '/' . implode('/', $segments);
         }
 
-        if (is_file(public_path('uploads/'.$path))) {
-            return url('uploads/'.$path);
+        if (is_file(public_path('uploads/' . $path))) {
+            return url('uploads/' . $path);
         }
 
-        return $fallback;
+        return null;
     }
 }

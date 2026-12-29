@@ -20,53 +20,50 @@
 
             @php
                 $galleryImages = $post->image_news_urls;
-                if ($galleryImages === []) {
-                    $galleryImages = [$post->image_news_url];
-                }
                 $hasMultiGallery = count($galleryImages) > 1;
             @endphp
 
             <article class="detail-card" data-read-tracker-post="{{ $post->id }}">
-                <div class="detail-hero-gallery" @if($hasMultiGallery) data-detail-gallery tabindex="0" @endif>
-                    <div class="detail-hero-img">
-                        <img src="{{ $galleryImages[0] }}"
-                             alt="{{ $post->display_judul }}"
-                             data-detail-gallery-main
-                             onerror="this.onerror=null;this.src='{{ asset('assets/img/default-news.svg') }}'">
+                @if(!empty($galleryImages))
+                    <div class="detail-hero-gallery" @if($hasMultiGallery) data-detail-gallery tabindex="0" @endif>
+                        <div class="detail-hero-img">
+                            <img src="{{ $galleryImages[0] }}"
+                                 alt="{{ $post->display_judul }}"
+                                 data-detail-gallery-main>
+
+                            @if($hasMultiGallery)
+                                <button type="button"
+                                        class="detail-gallery-nav prev"
+                                        data-detail-gallery-prev
+                                        aria-label="{{ __('portal.detail.prev_image') }}">
+                                    <i class="fa fa-angle-left" aria-hidden="true"></i>
+                                </button>
+                                <button type="button"
+                                        class="detail-gallery-nav next"
+                                        data-detail-gallery-next
+                                        aria-label="{{ __('portal.detail.next_image') }}">
+                                    <i class="fa fa-angle-right" aria-hidden="true"></i>
+                                </button>
+                            @endif
+                        </div>
 
                         @if($hasMultiGallery)
-                            <button type="button"
-                                    class="detail-gallery-nav prev"
-                                    data-detail-gallery-prev
-                                    aria-label="{{ __('portal.detail.prev_image') }}">
-                                <i class="fa fa-angle-left" aria-hidden="true"></i>
-                            </button>
-                            <button type="button"
-                                    class="detail-gallery-nav next"
-                                    data-detail-gallery-next
-                                    aria-label="{{ __('portal.detail.next_image') }}">
-                                <i class="fa fa-angle-right" aria-hidden="true"></i>
-                            </button>
+                            <div class="detail-gallery-thumbs" role="tablist" aria-label="{{ __('portal.detail.gallery_aria') }}">
+                                @foreach($galleryImages as $idx => $imgUrl)
+                                    <button type="button"
+                                            class="detail-gallery-thumb {{ $idx === 0 ? 'active' : '' }}"
+                                            data-detail-gallery-thumb="{{ $idx }}"
+                                            data-src="{{ $imgUrl }}"
+                                            aria-label="{{ __('portal.detail.show_image', ['number' => $idx + 1]) }}"
+                                            aria-current="{{ $idx === 0 ? 'true' : 'false' }}">
+                                        <img src="{{ $imgUrl }}"
+                                             alt="{{ $post->display_judul }} ({{ $idx + 1 }})">
+                                    </button>
+                                @endforeach
+                            </div>
                         @endif
                     </div>
-
-                    @if($hasMultiGallery)
-                        <div class="detail-gallery-thumbs" role="tablist" aria-label="{{ __('portal.detail.gallery_aria') }}">
-                            @foreach($galleryImages as $idx => $imgUrl)
-                                <button type="button"
-                                        class="detail-gallery-thumb {{ $idx === 0 ? 'active' : '' }}"
-                                        data-detail-gallery-thumb="{{ $idx }}"
-                                        data-src="{{ $imgUrl }}"
-                                        aria-label="{{ __('portal.detail.show_image', ['number' => $idx + 1]) }}"
-                                        aria-current="{{ $idx === 0 ? 'true' : 'false' }}">
-                                    <img src="{{ $imgUrl }}"
-                                         alt="{{ $post->display_judul }} ({{ $idx + 1 }})"
-                                         onerror="this.onerror=null;this.src='{{ asset('assets/img/default-news-thumb.svg') }}'">
-                                </button>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
+                @endif
 
                 <div class="detail-meta-bar">
                     <div class="detail-meta-left">

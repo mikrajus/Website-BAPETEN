@@ -294,8 +294,19 @@ function openPimpinanModal(cardEl) {
     if (unit) unit.textContent = cardEl.dataset.unit || '';
     if (name) name.textContent = cardEl.dataset.nama || '';
     if (photo) {
-        photo.src = cardEl.dataset.foto || '';
-        photo.alt = cardEl.dataset.nama || '';
+        const fotoUrl = (cardEl.dataset.foto || '').trim();
+        const photoWrap = photo.closest('.pimpinan-modal-photo');
+        if (fotoUrl) {
+            photo.src = fotoUrl;
+            photo.alt = cardEl.dataset.nama || '';
+            photo.hidden = false;
+            if (photoWrap) photoWrap.hidden = false;
+        } else {
+            photo.removeAttribute('src');
+            photo.alt = '';
+            photo.hidden = true;
+            if (photoWrap) photoWrap.hidden = true;
+        }
     }
     if (content && source) content.innerHTML = source.innerHTML;
     if (modal) modal.classList.add('open');

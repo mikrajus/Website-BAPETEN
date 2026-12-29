@@ -34,11 +34,13 @@
                                  tabindex="0"
                                  data-unit="{{ $pimpinan->nama_unit }}"
                                  data-nama="{{ $pimpinan->nama_pimpinan }}"
-                                 data-foto="{{ $pimpinan->foto_url }}"
+                                 data-foto="{{ $pimpinan->foto_url ?? '' }}"
                                  onclick="openPimpinanModal(this)"
                                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPimpinanModal(this);}">
                             <div class="pimpinan-photo-box">
-                                <img src="{{ $pimpinan->foto_url }}" alt="{{ $pimpinan->nama_pimpinan }}">
+                                @if($pimpinan->foto_url)
+                                    <img src="{{ $pimpinan->foto_url }}" alt="{{ $pimpinan->nama_pimpinan }}">
+                                @endif
                             </div>
                             <span class="pimpinan-unit-badge">{{ $pimpinan->nama_unit }}</span>
                             <div class="pimpinan-name">{{ $pimpinan->nama_pimpinan }}</div>
@@ -60,7 +62,7 @@
             <article class="org-unit-card org-unit-searchable"
                      data-unit="{{ $unitTitle }}"
                      data-nama="{{ $pejabat?->nama_pimpinan ?? __('portal.profil.no_official') }}"
-                     data-foto="{{ $pejabat?->foto_url ?? asset('assets/img/default-pimpinan.svg') }}">
+                     data-foto="{{ $pejabat?->foto_url ?? '' }}">
                 <div class="org-unit-card-head">
                     <div class="org-unit-title-id">{{ $unitTitle }}</div>
                 </div>

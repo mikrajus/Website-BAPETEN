@@ -118,17 +118,17 @@
         <input type="file" id="foto_file" name="foto_file" class="form-control" accept="image/*" data-gambar-input>
         <input type="hidden" name="hapus_foto" value="0" data-gambar-hapus-flag>
 
-        @if ($hasExistingFoto)
+        @if ($hasExistingFoto && $pimpinan->foto_url)
             <div class="gambar-unggah-prev" data-gambar-lama>
                 <img class="gambar-unggah-img" src="{{ $pimpinan->foto_url }}" alt="{{ $pimpinan->nama_pimpinan }}">
                 <span class="gambar-unggah-label">Foto saat ini: {{ basename($pimpinan->foto) }}</span>
-                <button type="button" class="gambar-unggah-hapus" data-gambar-hapus-lama title="Hapus foto dan gunakan foto default">
+                <button type="button" class="gambar-unggah-hapus" data-gambar-hapus-lama title="Hapus foto saat ini">
                     <i class="fa fa-trash"></i> Hapus Foto
                 </button>
             </div>
         @endif
 
-        <span class="form-hint">Format JPG/PNG/WEBP. Maksimal 2 MB. Jika dikosongkan akan memakai foto default.</span>
+        <span class="form-hint">Format JPG/PNG/WEBP. Maksimal 2 MB. Jika dikosongkan maka bagian foto akan dibiarkan kosong.</span>
         <div class="gambar-unggah-prev" data-gambar-prev hidden>
             <img class="gambar-unggah-img" data-gambar-thumb alt="Pratinjau foto">
             <button type="button" class="gambar-unggah-hapus" data-gambar-hapus title="Batalkan pilihan foto">

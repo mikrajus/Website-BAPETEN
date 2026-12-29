@@ -56,7 +56,7 @@ class Pimpinan extends Model
         return $this->bahasa_id === UnitKerja::BAHASA_EN ? 'Inggris' : 'Indonesia';
     }
 
-    public function getFotoUrlAttribute(): string
+    public function getFotoUrlAttribute(): ?string
     {
         if (is_string($this->foto) && $this->foto !== '') {
             $relative = 'uploads/' . ltrim($this->foto, '/');
@@ -65,7 +65,7 @@ class Pimpinan extends Model
             }
         }
 
-        return asset('assets/img/default-pimpinan.svg');
+        return null;
     }
 
     public function unitKerja(): string

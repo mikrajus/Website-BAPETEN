@@ -76,7 +76,11 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <img src="{{ $item->foto_url }}" alt="{{ $item->nama_pimpinan }}" class="thumb-sm">
+                                    @if ($item->foto_url)
+                                        <img src="{{ $item->foto_url }}" alt="{{ $item->nama_pimpinan }}" class="thumb-sm">
+                                    @else
+                                        <span class="thumb-sm"><i class="fa fa-user"></i></span>
+                                    @endif
                                 </td>
                                 <td>{{ $item->nama_pimpinan }}</td>
                                 <td>

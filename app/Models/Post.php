@@ -138,9 +138,12 @@ class Post extends Model
      */
     public function getImageNewsUrlsAttribute(): array
     {
-        return array_values(array_map(
-            static fn (string $path) => MediaUrl::src($path, 'image-news'),
-            $this->image_news_list
+        return array_values(array_filter(
+            array_map(
+                static fn (string $path) => MediaUrl::src($path, 'image-news'),
+                $this->image_news_list
+            ),
+            static fn (?string $url) => is_string($url) && $url !== ''
         ));
     }
 
